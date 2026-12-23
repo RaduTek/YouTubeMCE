@@ -1,14 +1,42 @@
 <Mcml xmlns="http://schemas.microsoft.com/2008/mcml"
       xmlns:a="assembly://YouTubeMCE/YouTubeMCE"
       xmlns:c="resx://YouTubeMCE/YouTubeMCE.Resources/Controls"
-      xmlns:ctl="res://Microsoft.MediaCenter.Shell!Controls.mcml">
+      xmlns:d="resx://YouTubeMCE/YouTubeMCE.Resources/Details"
+      xmlns:e="resx://YouTubeMCE/YouTubeMCE.Resources/EditBox"
+      xmlns:me="Me">
 
-  <!-- Like the home page, with Media Center's own edit box at the top (it brings the -->
-  <!-- on-screen keyboard with it) and the sort orders in the selector.               -->
+  <!-- Like the home page, with an edit box at the top and the sort orders in the selector. -->
   <UI Name="Search">
     <Properties>
       <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
     </Properties>
+    <Content>
+      <Panel Layout="Form">
+        <Children>
+          <d:DetailsLayer Gallery="[Gallery]">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </d:DetailsLayer>
+          <me:SearchGallery Gallery="[Gallery]">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </me:SearchGallery>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- Takes no input while the details are open, or it would get the focus now and then. -->
+  <UI Name="SearchGallery">
+    <Properties>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+    </Properties>
+    <Rules>
+      <Binding Source="[Gallery.TakesInput]" Target="[Input.Enabled]"/>
+    </Rules>
     <Content>
       <Panel Layout="Form" Navigation="Column">
         <Children>
@@ -24,7 +52,7 @@
                            MinimumSize="29,24" MaximumSize="29,24"/>
                 </Children>
               </Panel>
-              <ctl:Edit Model="[Gallery.SearchText]" ContentMinSize="420,32" ContentMaxSize="420,32"/>
+              <e:EditBox Model="[Gallery.SearchText]"/>
             </Children>
           </Panel>
           <c:GalleryBody Gallery="[Gallery]" FocusOrder="1">

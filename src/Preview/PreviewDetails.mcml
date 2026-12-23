@@ -1,16 +1,20 @@
 <Mcml xmlns="http://schemas.microsoft.com/2008/mcml"
       xmlns:a="assembly://YouTubeMCE/YouTubeMCE"
-      xmlns:d="resx://YouTubeMCE/YouTubeMCE.Resources/Details">
+      xmlns:h="resx://YouTubeMCE/YouTubeMCE.Resources/Home">
 
-  <!-- Dev-only: the details page in McmlPad, without Media Center or an install. -->
+  <!-- Dev-only: the home page with a video's details open, in McmlPad. -->
   <UI Name="PreviewDetails">
     <Locals>
       <a:PreviewModel Name="Model"/>
     </Locals>
     <Content>
-      <ColorFill Content="255,8,40,96">
+      <ColorFill Content="255,8,40,96" Layout="Form">
         <Children>
-          <d:DetailsPage Details="[Model.Details]"/>
+          <h:Home Gallery="[Model.WithDetails]">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </h:Home>
         </Children>
       </ColorFill>
     </Content>

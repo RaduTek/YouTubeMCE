@@ -21,19 +21,19 @@ $token = -join ($name.GetPublicKeyToken() | ForEach-Object { $_.ToString('x2') }
     Replace('__TOKEN__', $token).
     Replace('__VERSION__', $version) |
     Set-Content (Join-Path $bin 'Registration.xml') -Encoding UTF8
-Copy-Item (Join-Path $src 'Application.png'), (Join-Path $root 'install.ps1') $bin -Force
+Copy-Item (Join-Path $src '*.png'), (Join-Path $root 'install.ps1') $bin -Force
 Write-Host "Version $version, public key token $token"
 
 # 2. Optionally validate the markup with the SDK's MCML verifier.
 if (-not $NoVerify -and (Test-Path $verifier)) {
     # Must run from ehome so the native EhUI.dll can be found.
-    # Files that use Media Center's built-in shell controls are skipped: the verifier
-    # cannot load res://Microsoft.MediaCenter.Shell markup outside ehshell.
+    # Files that use Media Center's built-in shell controls or handlers are skipped: the
+    # verifier cannot load Microsoft.MediaCenter.Shell. That includes pages with an EditBox.
     $verifyDir = Join-Path $obj 'verify'
     if (Test-Path $verifyDir) { Remove-Item -Recurse -Force $verifyDir }
     New-Item -ItemType Directory $verifyDir | Out-Null
     Get-ChildItem (Join-Path $src 'Markup\*.mcml') | ForEach-Object {
-        if (Select-String -Path $_.FullName -Pattern 'res://Microsoft.MediaCenter.Shell!' -Quiet) {
+        if (Select-String -Path $_.FullName -Pattern '://Microsoft.MediaCenter.Shell[!/]|Resources/EditBox' -Quiet) {
             Write-Host "  verifier skips $($_.Name) (uses shell controls)"
         } else { Copy-Item $_.FullName $verifyDir }
     }

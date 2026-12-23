@@ -7,7 +7,7 @@ namespace YouTubeMCE
     public class PreviewModel : ModelItem
     {
         private readonly GalleryModel home;
-        private readonly VideoDetails details;
+        private readonly GalleryModel withDetails;
 
         public PreviewModel()
         {
@@ -16,11 +16,12 @@ namespace YouTubeMCE
             var video = new Video();
             video.Id = "dQw4w9WgXcQ";
             video.Title = "Loading";
-            details = new VideoDetails(app, new VideoItem(home, video), home);
+            withDetails = GalleryModel.CreateHome(app);
+            withDetails.ShowDetails(new VideoItem(withDetails, video));
         }
 
         public GalleryModel Home { get { return home; } }
-        public VideoDetails Details { get { return details; } }
+        public GalleryModel WithDetails { get { return withDetails; } }
     }
 }
 #endif

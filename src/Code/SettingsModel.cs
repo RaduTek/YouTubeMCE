@@ -6,18 +6,19 @@ namespace YouTubeMCE
     /// <summary>The settings page. Changes are saved as they are made.</summary>
     public class SettingsModel : ModelItem
     {
-        private readonly EditableText server;
+        private readonly UpdateModel updates;
+        private readonly TextField server;
         private readonly Choice qualityChoice;
         private string serverAddress;
 
         /// <summary>Raised when a different server has been saved.</summary>
         public event EventHandler ServerChanged;
 
-        public SettingsModel(IModelItemOwner owner) : base(owner, "settings")
+        public SettingsModel(App app) : base(app, "settings")
         {
+            updates = new UpdateModel(app);
             serverAddress = AppSettings.ReadServer();
-            server = new EditableText(this, "");
-            server.Value = serverAddress;
+            server = new TextField(this, app, serverAddress);
             server.Submitted += delegate { SaveServer(); };
 
             qualityChoice = new Choice(this, "", AppSettings.QualityNames);
@@ -25,7 +26,8 @@ namespace YouTubeMCE
             qualityChoice.ChosenChanged += delegate { AppSettings.WriteQuality(Quality); };
         }
 
-        public EditableText Server { get { return server; } }
+        public UpdateModel Updates { get { return updates; } }
+        public TextField Server { get { return server; } }
         public Choice QualityChoice { get { return qualityChoice; } }
 
         public string ServerAddress { get { return serverAddress; } }
@@ -34,7 +36,7 @@ namespace YouTubeMCE
         private void SaveServer()
         {
             string address = GDataClient.NormalizeServer(server.Value);
-            if (address.Length == 0) address = AppSettings.DefaultServer;
+            if (address.Length == 0) address = AppSettings.ReadDefaultServer();
             if (server.Value != address) server.Value = address;
             if (address == serverAddress) return;
             serverAddress = address;

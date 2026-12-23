@@ -58,6 +58,20 @@ namespace YouTubeMCE
             return count + " " + unit + (count == 1 ? "" : "s") + " ago";
         }
 
+        /// <summary>
+        /// Whether the text has letters that Media Center's font doesn't have, such as Korean, Thai,
+        /// symbols or emoji. Windows takes them from another font, and that makes the whole line taller.
+        /// </summary>
+        public static bool HasTallLetters(string text)
+        {
+            foreach (char c in text)
+            {
+                // Latin, Greek and Cyrillic, then their extensions and punctuation.
+                if (c >= '\u0530' && (c < '\u1E00' || c >= '\u2190')) return true;
+            }
+            return false;
+        }
+
         /// <summary>Joins the non-empty parts with a separator.</summary>
         public static string Join(params string[] parts)
         {

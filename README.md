@@ -1,13 +1,18 @@
 # YouTube for Windows Media Center
 
-A Media Center add-in for browsing, searching and watching YouTube videos. It gets everything from a [BackTube](https://github.com/RaduTek/BackTube) server through its GData v2 feeds, and follows the layout of Media Center's own gallery and details pages.
+A Media Center add-in for browsing, searching and watching YouTube videos. It gets everything from a [BackTube](https://github.com/RaduTek/BackTube) server through its GData v2 feeds, and follows the layout of Media Center's own galleries and details panel.
 
 - **Home:** featured and most popular videos, by category.
 - **Search:** sorted by relevance, upload date, view count or rating.
-- **Details:** a synopsis tab with Play, and a comments tab. Left and Right switch between them.
+- **Details:** a panel over the gallery, with a synopsis tab with Play, and a comments tab. Left and Right switch between them. Back, Esc or a click next to the panel closes it.
+- **Now playing:** backing out of a video keeps it playing in the bottom left corner, like everywhere in Media Center. Move down to it and press OK to go back to full screen.
 - **Settings:** the server's address (`http://localhost:5000` by default) and the video quality.
 
+To enter text with the remote, press the number keys to type letters like on a phone (Right accepts a letter at once), or OK for the on-screen keyboard. Double-clicking the box opens it too.
+
 BackTube downloads a video completely before it can be played, so the first play of a long video takes a while. Select Play again to cancel.
+
+The Play key plays the focused video directly, without opening its details. Pressing it again cancels while the video is being prepared. A combined play/pause key does the same, unless something is already playing: then it pauses that.
 
 ## Requirements
 
@@ -20,13 +25,11 @@ On Windows 7, use an `http://` server address. `https://` only works once Window
 
 ## Install
 
-Copy the `bin` folder of a build to the PC and run this in it:
+Run `YouTubeMCE-Setup-<version>.exe`, enter the address of your BackTube server, then open Media Center. The start menu has a **YouTube** row with tiles for browsing videos and for searching, and YouTube is also in **Extras**. If you don't want the row, hide it in Media Center's start menu settings.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File install.ps1
-```
+The plugin looks for a new version once a day. When there is one, **update available** appears on the home page and in the settings. Selecting it downloads and installs the update, after Windows asks for permission. Media Center closes and reopens. You can also run a newer installer over an old one.
 
-It asks for administrator rights. Then open **Extras > YouTube**. Close and reopen Media Center after reinstalling, since it keeps the old DLL loaded. `install.ps1 -Uninstall` removes the add-in.
+To remove the add-in, use Programs and Features.
 
 ## Build
 
@@ -41,7 +44,20 @@ powershell -ExecutionPolicy Bypass -File build.ps1     # everything goes to bin
 
 Or open `YouTubeMCE.sln` in Visual Studio 2019 or later and build there. The result also goes to `bin`, so run `install.ps1` afterwards. F5 then opens the installed plugin in Media Center with the debugger attached. New pages go in the `Markup` item list in `YouTubeMCE.csproj`.
 
+To try a build on the same PC, run `install.ps1`, and `install.ps1 -Uninstall` to remove it. Do that before switching to the installer, since both use the same folder. Close and reopen Media Center after reinstalling, since it keeps the old DLL loaded.
+
+`package.ps1` builds the plugin and its installer, `dist\YouTubeMCE-Setup-<version>.exe`. It needs the Unicode version of [Inno Setup](https://jrsoftware.org/isinfo.php) 5.6.
+
 The code is C# 5, because it is built with the compiler that comes with Windows.
+
+## Publish an update
+
+1. Run `package.ps1`, and try the installer.
+2. Run `publish.ps1 -Notes "What's new"`. It copies the newest installer in `dist` to the web server, with a signed `latest.xml`, and checks that they can be downloaded. It also puts the download page from `web` there, and a copy of the installer as `YouTubeMCE-Setup.exe`, so a link to that name always gets the latest version.
+
+The plugin only accepts updates signed with the key in `%USERPROFILE%\.youtubemce\update-key.xml`, since the downloads are plain http. **Back that file up and never commit it.** Without it, installed plugins can't be updated any more. `tools\new-update-key.ps1` made it, together with `src\Code\UpdateKey.cs`.
+
+A debug build looks for updates at the address in the string value `UpdateUrl` in `HKCU\Software\YouTubeMCE`, if there is one.
 
 ## Tests
 
@@ -53,16 +69,19 @@ The code is C# 5, because it is built with the compiler that comes with Windows.
 | --- | --- |
 | `src\Code\GData*.cs` | Server requests and feed parsing, without any Media Center types |
 | `src\Code\*Model.cs`, `Video*.cs` | Models the pages bind to |
-| `src\Markup` | Pages (`Home`, `Search`, `Details`, `Settings`) and shared `Controls` and `Styles` |
+| `src\Markup` | Pages (`Home`, `Search`, `Settings`), the `Details` panel on top of the galleries, and shared `Controls` and `Styles` |
+| `src\Registration.xml` | What Media Center shows: the entry in Extras, and the start menu row. A new tile needs an entry point here, and a page for its `context` in `App.Start` |
 | `tools\pack-markup.ps1`, `finish-build.ps1` | Build steps shared by `build.ps1` and the Visual Studio project |
 | `src\Preview` | Pages for McmlPad only |
 
-`build.ps1 -DebugBuild` followed by `tools\preview.ps1` shows the home page in McmlPad without installing anything. `-Page PreviewDetails` shows the details page. Search and Settings use Media Center's own edit box and spinner (`ShellControls.cs`), which McmlPad can't load.
+`build.ps1 -DebugBuild` followed by `tools\preview.ps1` shows the home page in McmlPad without installing anything. `-Page PreviewDetails` shows it with the details open. The video in the corner only shows up in Media Center. Search and Settings can't be shown there: the edit box (`EditBox.mcml`) and Media Center's own spinner (`ShellControls.cs`) need Media Center's shell DLL, which McmlPad can't load.
 
-An installed debug build can load the pages from the source folder. Set the string value `DevMarkup` in `HKCU\Software\YouTubeMCE` to `file://<repo>\src\Markup\`, and changes show up when a page is reopened. `Controls` and `Styles` still come from the DLL.
+An installed debug build can load the pages from the source folder. Set the string value `DevMarkup` in `HKCU\Software\YouTubeMCE` to `file://<repo>\src\Markup\`, and changes show up when a page is reopened. `Details`, `Controls` and `Styles` still come from the DLL.
 
 Things to know when changing the markup:
 
 - A `Default` rule wins over a `Condition` that sets the same property. Put the normal value on the element, or set it from a second condition.
 - A UI can't have the same name as one of its properties if other markup uses it.
+- Default values under `Properties` are shared by all instances of a UI. Put a `Command` that belongs to one instance under `Locals`.
+- Media Center's own `Edit` control crashes add-ins when it opens the on-screen keyboard. Use `EditBox`.
 - `FlowLayout` silently drops children that don't fit.

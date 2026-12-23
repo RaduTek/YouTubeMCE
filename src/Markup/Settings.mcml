@@ -1,8 +1,10 @@
 <Mcml xmlns="http://schemas.microsoft.com/2008/mcml"
       xmlns:a="assembly://YouTubeMCE/YouTubeMCE"
       xmlns:c="resx://YouTubeMCE/YouTubeMCE.Resources/Controls"
+      xmlns:e="resx://YouTubeMCE/YouTubeMCE.Resources/EditBox"
       xmlns:s="resx://YouTubeMCE/YouTubeMCE.Resources/Styles"
-      xmlns:ctl="res://Microsoft.MediaCenter.Shell!Controls.mcml">
+      xmlns:ctl="res://Microsoft.MediaCenter.Shell!Controls.mcml"
+      xmlns:me="Me">
 
   <UI Name="Settings">
     <Properties>
@@ -26,15 +28,32 @@
               <Text Content="BackTube server" Font="font://s:ItemTitle" Color="color://s:OffWhite"/>
               <Text Content="The address of the computer that runs BackTube, such as http://192.168.1.10:5000."
                     Font="font://s:Command" Color="color://s:LightBlue" WordWrap="true"/>
-              <ctl:Edit Model="[Settings.Server]" ContentMinSize="520,32" ContentMaxSize="520,32"/>
+              <e:EditBox Model="[Settings.Server]" BoxSize="520,32"/>
               <Text Content="Video quality" Font="font://s:ItemTitle" Color="color://s:OffWhite" Margins="0,28,0,0"/>
               <Text Content="Higher qualities take longer to start. Videos that don't have the chosen quality play in the next best one."
                     Font="font://s:Command" Color="color://s:LightBlue" WordWrap="true"/>
               <ctl:Spinner Model="[Settings.QualityChoice]" ShowLabel="false" LabelMinSize="80,0"/>
+              <c:UpdateStatus Updates="[Settings.Updates]" Margins="0,28,0,0"/>
             </Children>
           </Panel>
+          <me:SettingsInset MinimumSize="861,200" MaximumSize="861,200">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Bottom="Parent,1"/>
+            </LayoutInput>
+          </me:SettingsInset>
         </Children>
       </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- What is playing. It can't have the focus here: it would move over the settings. -->
+  <UI Name="SettingsInset">
+    <Rules>
+      <Default Target="[Input.Enabled]" Value="false"/>
+    </Rules>
+    <Content>
+      <NowPlaying ShowFullMetadata="Never"/>
     </Content>
   </UI>
 

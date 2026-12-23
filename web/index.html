@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube for Windows Media Center</title>
+  <meta name="description" content="Browse, search and watch YouTube videos in Windows Media Center.">
+  <!-- Has to work in Internet Explorer 8, which comes with Windows 7. publish.ps1 fills in the version. -->
+  <style>
+    body { margin: 0; background: #fff; color: #333; font: 16px/1.5 "Segoe UI", Tahoma, Arial, sans-serif; }
+    .page { max-width: 860px; margin: 0 auto; padding: 32px 20px; }
+    h1 { margin: 0; color: #0b3a75; font-size: 34px; font-weight: normal; line-height: 1.2; }
+    h2 { margin: 36px 0 8px; color: #0b3a75; font-size: 22px; font-weight: normal; }
+    p { margin: 8px 0 16px; }
+    ul, ol { margin: 8px 0; padding-left: 24px; }
+    li { margin: 4px 0; }
+    a { color: #0a5db0; }
+    img { display: block; width: 100%; height: auto; border: 0; }
+    .download { display: inline-block; padding: 10px 24px; background: #0a5db0; color: #fff; font-size: 18px; text-decoration: none; }
+    .download:hover, .download:focus { background: #0b3a75; }
+    .note { color: #666; font-size: 14px; }
+    .shot { margin: 24px 0; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>YouTube for Windows Media Center</h1>
+    <p>Browse, search and watch YouTube videos with your remote, in an add-in that looks like the rest of Media Center.</p>
+    <p><a class="download" href="YouTubeMCE-Setup.exe">Download</a></p>
+    <p class="note">Version __VERSION__</p>
+
+    <div class="shot">
+      <a href="screenshots/start-menu.jpg"><img src="screenshots/start-menu.jpg" width="1366" height="768" alt="The YouTube row on the Media Center start menu, with the tiles browse videos and search"></a>
+      <p class="note">YouTube on the start menu</p>
+    </div>
+    <div class="shot">
+      <a href="screenshots/home.jpg"><img src="screenshots/home.jpg" width="1366" height="768" alt="The home page, with the most popular videos"></a>
+      <p class="note">Popular videos, by category</p>
+    </div>
+    <div class="shot">
+      <a href="screenshots/details.jpg"><img src="screenshots/details.jpg" width="1366" height="768" alt="The details of a video, with its synopsis and the Play button"></a>
+      <p class="note">Details and comments of a video</p>
+    </div>
+
+    <h2>What you need</h2>
+    <ul>
+      <li>Windows 7 with Media Center, or a newer Windows with Media Center 6.3</li>
+      <li>A <a href="https://github.com/RaduTek/BackTube">BackTube</a> server, which the add-in gets its videos from</li>
+    </ul>
+
+    <h2>Install</h2>
+    <ol>
+      <li>Run the installer and enter the address of your BackTube server.</li>
+      <li>Open Media Center. YouTube has its own row on the start menu, and is also in Extras.</li>
+    </ol>
+    <p>The add-in tells you when there is a new version, and can install it for you.</p>
+  </div>
+</body>
+</html>

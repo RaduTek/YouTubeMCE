@@ -3,7 +3,7 @@
 
   <!-- Media Center's own colors, fonts and artwork. The values are copied from  -->
   <!-- Colors.mcml and FontNames.mcml in Microsoft.MediaCenter.Shell.dll, so the -->
-  <!-- gallery and details pages don't depend on the shell's private markup.     -->
+  <!-- galleries and details don't depend on the shell's private markup.         -->
 
   <Color Name="OffWhite" Color="255,242,242,242"/>
   <Color Name="LightBlue" Color="255,151,217,255"/>
@@ -15,6 +15,7 @@
   <Font Name="TabTitle" FontName="Segoe Media Center Light" FontSize="30"/>
   <Font Name="PivotChosen" FontName="Segoe Media Center Semibold" FontSize="22"/>
   <Font Name="ItemTitle" FontName="Segoe Media Center Semibold" FontSize="20"/>
+  <Font Name="ItemTitleSmall" FontName="Segoe Media Center Semibold" FontSize="16"/>
   <Font Name="Body" FontName="Segoe Media Center" FontSize="20"/>
   <Font Name="Command" FontName="Segoe Media Center" FontSize="18"/>
   <Font Name="CommandFocus" FontName="Segoe Media Center Semibold" FontSize="18"/>
@@ -33,6 +34,16 @@
     <Keyframes>
       <AlphaKeyframe Time="0" Value="1" RelativeTo="Current"/>
       <AlphaKeyframe Time="0.2" Value="0"/>
+    </Keyframes>
+  </Animation>
+
+  <Animation Name="CaretBlink" Type="Show" Loop="-1">
+    <Keyframes>
+      <AlphaKeyframe Time="0" Value="0" Interpolation="SCurve"/>
+      <AlphaKeyframe Time="0.5" Value="0" Interpolation="SCurve"/>
+      <AlphaKeyframe Time="0.6" Value="1" Interpolation="SCurve"/>
+      <AlphaKeyframe Time="1.1" Value="1" Interpolation="SCurve"/>
+      <AlphaKeyframe Time="1.2" Value="0"/>
     </Keyframes>
   </Animation>
 

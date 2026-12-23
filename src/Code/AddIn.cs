@@ -13,8 +13,13 @@ namespace YouTubeMCE
     /// <summary>Entry point that Media Center instantiates (named in Registration.xml).</summary>
     public class AddIn : IAddInModule, IAddInEntryPoint
     {
+        // The entry point's context attribute: which page its tile opens.
+        private string context;
+
         public void Initialize(Dictionary<string, object> appInfo, Dictionary<string, object> entryPointInfo)
         {
+            object value;
+            if (entryPointInfo != null && entryPointInfo.TryGetValue("Context", out value)) context = value as string;
         }
 
         public void Uninitialize()
@@ -27,7 +32,7 @@ namespace YouTubeMCE
             var session = new AppSession();
             var app = new App(session, host);
             session.App = app;
-            app.Start();
+            app.Start(context);
         }
     }
 

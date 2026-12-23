@@ -43,11 +43,12 @@ try {
     $installDir = Join-Path $env:ProgramFiles 'YouTubeMCE'
     $dll = Join-Path $installDir 'YouTubeMCE.dll'
     $xml = Join-Path $installDir 'Registration.xml'
+    $images = 'Application.png', 'Tile.Focused.png', 'Tile.Unfocused.png', 'Tile.Search.Focused.png', 'Tile.Search.Unfocused.png'
     [Reflection.Assembly]::LoadWithPartialName('System.EnterpriseServices') | Out-Null
     $gac = New-Object System.EnterpriseServices.Internal.Publish
 
     if (-not $Uninstall) {
-        foreach ($file in 'YouTubeMCE.dll', 'Registration.xml', 'Application.png') {
+        foreach ($file in @('YouTubeMCE.dll', 'Registration.xml') + $images) {
             if (-not (Test-Path (Join-Path $source $file))) { throw "$file not found in $source - run build.ps1 first." }
         }
     }
@@ -59,12 +60,16 @@ try {
     if (Test-Path $xml) { & $register /allusers $xml /u | Out-Null }
     if (Test-Path $dll) { $gac.GacRemove($dll) }
     if (Test-Path $installDir) { Remove-Item -Recurse -Force $installDir }
+    # Media Center's own copy of the Extras icon. It compares local time with UTC, so east of
+    # Greenwich it can keep showing an old icon after a reinstall.
+    $icon = Join-Path $env:APPDATA 'Microsoft\eHome\mcl_images\8b66ec09-f290-422c-855a-5f02bb42d73f.png'
+    if (Test-Path $icon) { Remove-Item -Force $icon }
 
     if ($Uninstall) {
         Write-Log 'Uninstalled.'
     } else {
         New-Item -ItemType Directory -Force $installDir | Out-Null
-        Copy-Item (Join-Path $source 'YouTubeMCE.dll'), (Join-Path $source 'Application.png') $installDir
+        foreach ($file in @('YouTubeMCE.dll') + $images) { Copy-Item (Join-Path $source $file) $installDir }
         $text = [IO.File]::ReadAllText((Join-Path $source 'Registration.xml'))
         [IO.File]::WriteAllText($xml, $text.Replace('__INSTALLDIR__', $installDir))
 
@@ -74,7 +79,7 @@ try {
 
         & $register /allusers $xml | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "RegisterMCEApp failed ($LASTEXITCODE)" }
-        Write-Log 'Installed. Open Media Center > Extras (or Extras Library) > YouTube.'
+        Write-Log 'Installed. Open Media Center: YouTube is on the start menu, and in Extras (or Extras Library).'
     }
 } catch {
     Write-Log "ERROR: $_"

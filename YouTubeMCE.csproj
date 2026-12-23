@@ -72,10 +72,15 @@
     <Compile Include="src\Code\SettingsModel.cs" />
     <Compile Include="src\Code\ShellControls.cs" />
     <Compile Include="src\Code\SingleItemTransformer.cs" />
+    <Compile Include="src\Code\TextField.cs" />
     <Compile Include="src\Code\TileRaiser.cs" />
+    <Compile Include="src\Code\UpdateKey.cs" />
+    <Compile Include="src\Code\UpdateModel.cs" />
+    <Compile Include="src\Code\Updates.cs" />
     <Compile Include="src\Code\VideoDetails.cs" />
     <Compile Include="src\Code\VideoFeed.cs" />
     <Compile Include="src\Code\VideoItem.cs" />
+    <Compile Include="src\Code\VideoPlayer.cs" />
     <Compile Include="src\Code\Worker.cs" />
   </ItemGroup>
   <!-- Pages: packed into the DLL by the PackMarkup target below. -->
@@ -83,6 +88,7 @@
     <AvailableItemName Include="Markup" />
     <Markup Include="src\Markup\Controls.mcml" />
     <Markup Include="src\Markup\Details.mcml" />
+    <Markup Include="src\Markup\EditBox.mcml" />
     <Markup Include="src\Markup\Home.mcml" />
     <Markup Include="src\Markup\Search.mcml" />
     <Markup Include="src\Markup\Settings.mcml" />
@@ -93,6 +99,10 @@
     <None Include="src\Preview\Preview.mcml" />
     <None Include="src\Preview\PreviewDetails.mcml" />
     <None Include="src\Registration.xml" />
+    <None Include="src\Tile.Focused.png" />
+    <None Include="src\Tile.Search.Focused.png" />
+    <None Include="src\Tile.Search.Unfocused.png" />
+    <None Include="src\Tile.Unfocused.png" />
     <None Include="src\YouTubeMCE.snk" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

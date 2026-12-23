@@ -1,6 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
 using YouTubeMCE;
 
 /// <summary>
@@ -55,6 +61,10 @@ internal static class Tests
         Equal("short K", "999K", Format.Short(999999));
         Equal("short M", "1.2M", Format.Short(1234567));
         Equal("short B", "5.5B", Format.Short(5500000000));
+        Equal("tall Korean", true, Format.HasTallLetters("PSY - GANGNAM STYLE(\uAC15\uB0A8\uC2A4\uD0C0\uC77C) M/V"));
+        Equal("tall emoji", true, Format.HasTallLetters("Best moments \uD83D\uDE02"));
+        Equal("tall symbol", true, Format.HasTallLetters("\u2605 Star"));
+        Equal("not tall", false, Format.HasTallLetters("Beyonc\u00E9 \u2013 \u201CHalo\u201D \u041C\u043E\u0441\u043A\u0432\u0430"));
         Equal("ago years", "2 years ago", Format.Ago(served.AddDays(-730), served));
         Equal("ago year", "1 year ago", Format.Ago(served.AddDays(-365), served));
         Equal("ago month", "1 month ago", Format.Ago(served.AddDays(-30), served));
@@ -65,10 +75,117 @@ internal static class Tests
         Equal("server scheme", "http://media:5000", GDataClient.NormalizeServer(" media:5000/ "));
         Equal("server https", "https://media", GDataClient.NormalizeServer("https://media"));
 
+        UpdateTests();
+
         if (args.Length > 1 && args[1] == "live") Live();
 
         Console.WriteLine(failures == 0 ? "All tests passed." : failures + " test(s) FAILED.");
         return failures == 0 ? 0 : 1;
+    }
+
+    /// <summary>Publishes signed updates on a local web server, then tampers with them.</summary>
+    private static void UpdateTests()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "YouTubeMCE-tests-" + Guid.NewGuid());
+        byte[] installer = Encoding.ASCII.GetBytes("installer");
+        string manifest = "<update><version>1.0.10.2</version><file>Setup.exe</file><size>9</size><sha256>" + HashOf(installer) +
+                          "</sha256><notes>Fast &amp; new</notes></update>";
+        using (var rsa = new RSACryptoServiceProvider(2048, new CspParameters(24)))
+        using (var server = new FileServer())
+        {
+            rsa.PersistKeyInCsp = false;
+            string key = rsa.ToXmlString(false);
+            Action<string> publish = delegate(string text)
+            {
+                byte[] bytes = Encoding.UTF8.GetBytes(text);
+                server.Files["/latest.xml"] = bytes;
+                server.Files["/latest-signature.txt"] = Encoding.ASCII.GetBytes(Convert.ToBase64String(rsa.SignData(bytes, "SHA256")));
+            };
+
+            publish(manifest);
+            server.Files["/Setup.exe"] = installer;
+            UpdateInfo info = Updates.GetLatest(server.Url, key);
+            Equal("update version", new Version(1, 0, 10, 2), info.Version);
+            True("update order", info.Version > new Version(1, 0, 9, 30000));
+            Equal("update notes", "Fast & new", info.Notes);
+            string path = Updates.Download(server.Url, info, folder);
+            Equal("update download", "installer", File.ReadAllText(path));
+
+            server.Files["/Setup.exe"] = Encoding.ASCII.GetBytes("Installer");
+            Throws("changed installer", delegate { Updates.Download(server.Url, info, folder); });
+            True("changed installer deleted", !File.Exists(path));
+            server.Files["/Setup.exe"] = Encoding.ASCII.GetBytes("installer and more");
+            Throws("longer installer", delegate { Updates.Download(server.Url, info, folder); });
+
+            server.Files["/latest.xml"] = Encoding.UTF8.GetBytes(manifest.Replace("1.0.10.2", "1.0.10.3"));
+            Throws("changed manifest", delegate { Updates.GetLatest(server.Url, key); });
+            publish(manifest);
+            using (var other = new RSACryptoServiceProvider(2048, new CspParameters(24)))
+            {
+                other.PersistKeyInCsp = false;
+                Throws("other key", delegate { Updates.GetLatest(server.Url, other.ToXmlString(false)); });
+            }
+            publish(manifest.Replace("Setup.exe", "..\\Setup.exe"));
+            Throws("file outside the folder", delegate { Updates.GetLatest(server.Url, key); });
+            server.Files.Clear();
+            Throws("nothing published", delegate { Updates.GetLatest(server.Url, key); });
+        }
+        Directory.Delete(folder, true);
+    }
+
+    private static string HashOf(byte[] data)
+    {
+        return BitConverter.ToString(new SHA256Managed().ComputeHash(data)).Replace("-", "");
+    }
+
+    private static void Throws(string name, Action action)
+    {
+        bool thrown = false;
+        try { action(); }
+        catch (Exception) { thrown = true; }
+        True(name + " refused", thrown);
+    }
+
+    /// <summary>A minimal web server. HttpListener would need administrator rights on some PCs.</summary>
+    private sealed class FileServer : IDisposable
+    {
+        public readonly Dictionary<string, byte[]> Files = new Dictionary<string, byte[]>();
+        private readonly TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+
+        public FileServer()
+        {
+            listener.Start();
+            var thread = new Thread(Serve);
+            thread.IsBackground = true;
+            thread.Start();
+        }
+
+        public string Url { get { return "http://127.0.0.1:" + ((IPEndPoint)listener.LocalEndpoint).Port + "/"; } }
+
+        public void Dispose() { listener.Stop(); }
+
+        private void Serve()
+        {
+            try
+            {
+                while (true)
+                    using (TcpClient client = listener.AcceptTcpClient())
+                    using (NetworkStream stream = client.GetStream())
+                    {
+                        var reader = new StreamReader(stream);
+                        string path = (reader.ReadLine() ?? "").Split(' ')[1];
+                        while (!string.IsNullOrEmpty(reader.ReadLine())) { }
+                        byte[] body;
+                        bool found = Files.TryGetValue(path, out body);
+                        if (!found) body = new byte[0];
+                        byte[] head = Encoding.ASCII.GetBytes("HTTP/1.1 " + (found ? "200 OK" : "404 Not Found") +
+                            "\r\nConnection: close\r\nContent-Length: " + body.Length + "\r\n\r\n");
+                        stream.Write(head, 0, head.Length);
+                        stream.Write(body, 0, body.Length);
+                    }
+            }
+            catch (SocketException) { }   // Dispose
+        }
     }
 
     private static void Live()

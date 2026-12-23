@@ -1,9 +1,33 @@
-<application title="YouTube" id="{0fb03130-4486-4120-a8d6-1762ba082a72}">
+<application title="YouTube" id="{0fb03130-4486-4120-a8d6-1762ba082a72}"
+             StartMenuStripTitle="YouTube"
+             StartMenuStripCategory="Custom Start Menu\YouTubeMCE">
+  <!-- Extras. -->
   <entrypoint id="{8b66ec09-f290-422c-855a-5f02bb42d73f}"
               addin="YouTubeMCE.AddIn, YouTubeMCE, Culture=Neutral, Version=__VERSION__, PublicKeyToken=__TOKEN__"
               title="YouTube"
               description="Browse, search and watch YouTube videos through a BackTube server."
               ImageUrl="__INSTALLDIR__\Application.png">
     <category category="More Programs"/>
+  </entrypoint>
+  <!-- The row on the start menu: up to five tiles, sorted by order. context tells App.Start which page to open. -->
+  <entrypoint id="{c0a4f6d2-81e7-4b39-b6d5-2f9e3a714c08}"
+              addin="YouTubeMCE.AddIn, YouTubeMCE, Culture=Neutral, Version=__VERSION__, PublicKeyToken=__TOKEN__"
+              title="browse videos"
+              description="Browse YouTube videos."
+              context="home"
+              order="1"
+              ImageUrl="__INSTALLDIR__\Tile.Focused.png"
+              InactiveImageUrl="__INSTALLDIR__\Tile.Unfocused.png">
+    <category category="Custom Start Menu\YouTubeMCE" order="1"/>
+  </entrypoint>
+  <entrypoint id="{e7b3190d-46fc-4d8a-8c12-a95d0e6b27f3}"
+              addin="YouTubeMCE.AddIn, YouTubeMCE, Culture=Neutral, Version=__VERSION__, PublicKeyToken=__TOKEN__"
+              title="search"
+              description="Search for YouTube videos."
+              context="search"
+              order="2"
+              ImageUrl="__INSTALLDIR__\Tile.Search.Focused.png"
+              InactiveImageUrl="__INSTALLDIR__\Tile.Search.Unfocused.png">
+    <category category="Custom Start Menu\YouTubeMCE" order="2"/>
   </entrypoint>
 </application>

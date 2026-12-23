@@ -15,7 +15,8 @@ namespace YouTubeMCE
         private readonly AppSession session;
         private readonly AddInHost host;
         private readonly SettingsModel settings;
-        private VideoDetails details;
+        private readonly VideoPlayer player;
+        private GalleryModel search;
 
         /// <summary>Used by the McmlPad preview, where there is no Media Center.</summary>
         public App() : this(null, null) { }
@@ -25,9 +26,11 @@ namespace YouTubeMCE
             this.session = session;
             this.host = host;
             settings = new SettingsModel(this);
+            player = new VideoPlayer(this);
         }
 
         public SettingsModel Settings { get { return settings; } }
+        public VideoPlayer Player { get { return player; } }
 
         public GDataClient CreateClient()
         {
@@ -36,14 +39,18 @@ namespace YouTubeMCE
 
         // ---- Navigation -------------------------------------------------------
 
-        public void Start()
+        /// <summary>Opens the first page: the one named by the start menu tile, or else the home page.</summary>
+        public void Start(string page)
         {
-            GoTo("Home", "Gallery", GalleryModel.CreateHome(this));
+            if (page == "search") ShowSearch();
+            else GoTo("Home", "Gallery", GalleryModel.CreateHome(this));
+            settings.Updates.CheckDaily();
         }
 
         public void ShowSearch()
         {
-            GoTo("Search", "Gallery", GalleryModel.CreateSearch(this));
+            search = GalleryModel.CreateSearch(this);
+            GoTo("Search", "Gallery", search);
         }
 
         public void ShowSettings()
@@ -51,21 +58,17 @@ namespace YouTubeMCE
             GoTo("Settings", "Settings", settings);
         }
 
-        public void ShowDetails(VideoItem item, GalleryModel gallery)
-        {
-            details = new VideoDetails(this, item, gallery);
-            GoTo("Details", "Details", details);
-        }
-
         public void OnNavigatedBack()
         {
-            // Don't start playing a video the user has walked away from.
-            if (details != null) details.CancelPlay();
-            details = null;
+            player.Cancel();
+            // The search page may have been left with a video's details still open.
+            if (search != null) search.CloseDetails();
+            search = null;
         }
 
         private void GoTo(string page, string property, object value)
         {
+            player.Cancel();
             var properties = new Dictionary<string, object>();
             properties[property] = value;
             if (session != null) session.GoToPage(MarkupRoot + page + MarkupExtension, properties);
@@ -84,6 +87,35 @@ namespace YouTubeMCE
 #endif
 
         // ---- Media Center -----------------------------------------------------
+
+        /// <summary>Asks a yes or no question in Media Center's own dialog.</summary>
+        public bool Confirm(string text, string caption)
+        {
+            return ShowDialog(text, caption, DialogButtons.Yes | DialogButtons.No) == DialogResult.Yes;
+        }
+
+        public void Tell(string text, string caption)
+        {
+            ShowDialog(text, caption, DialogButtons.Ok);
+        }
+
+        private DialogResult ShowDialog(string text, string caption, DialogButtons buttons)
+        {
+            if (host == null)
+            {
+                Debug.WriteLine("YouTubeMCE: dialog " + text);
+                return DialogResult.No;
+            }
+            // 0: stays open until it is answered.
+            return host.MediaCenterEnvironment.Dialog(text, caption, buttons, 0, true);
+        }
+
+        /// <summary>Opens Media Center's on-screen keyboard. The text changes while the user types.</summary>
+        public void ShowKeyboard(EditableText text)
+        {
+            if (host == null) Debug.WriteLine("YouTubeMCE: show keyboard");
+            else host.MediaCenterEnvironment.ShowOnscreenKeyboard(text, false, 255);
+        }
 
         /// <summary>Plays a video full screen. Returns false if Media Center refused it.</summary>
         public bool Play(string url)

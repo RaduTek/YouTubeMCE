@@ -1,0 +1,82 @@
+<Mcml xmlns="http://schemas.microsoft.com/2008/mcml"
+      xmlns:a="assembly://YouTubeMCE/YouTubeMCE"
+      xmlns:s="resx://YouTubeMCE/YouTubeMCE.Resources/Styles"
+      xmlns:shell="assembly://Microsoft.MediaCenter.Shell/Microsoft.MediaCenter.Shell">
+
+  <!-- Looks like the Edit control in Media Center's Controls.mcml. That one can't be used:  -->
+  <!-- it opens the on-screen keyboard through a service that only ehshell.exe has, so OK, a -->
+  <!-- number key or a double click would crash the add-in.                                  -->
+  <!-- Here the number keys of the remote type letters, like on a phone, right in the box.   -->
+  <!-- The number keys of a keyboard still type numbers.                                     -->
+  <UI Name="EditBox">
+    <Properties>
+      <a:TextField Name="Model" TextField="$Required"/>
+      <Size Name="BoxSize" Size="420,32"/>
+    </Properties>
+    <Locals>
+      <TypingHandler Name="Typer"/>
+      <!-- OK on the remote. Enter on a keyboard goes to the typing handler, which submits. -->
+      <shell:RemoteKeyHandler Name="OkHandler" Key="Enter" HandlerStage="Routed"/>
+      <ClickHandler Name="Clicker" HandlerStage="Direct" HandleEnterSpaceKeys="false"/>
+    </Locals>
+    <Rules>
+      <Default Target="[Typer.TypingPolicy]" Value="TripleTap"/>
+      <Default Target="[Typer.MaxLength]" Value="255"/>
+      <Binding Source="[Model]" Target="[Typer.EditableText]"/>
+      <Binding Source="[Typer.DisplayValue]" Target="[Value.Content]"/>
+
+      <Changed Source="[OkHandler.Invoked]">
+        <Actions>
+          <Invoke Target="[Model.ShowKeyboard]"/>
+        </Actions>
+      </Changed>
+      <!-- Opens the keyboard on a double click. -->
+      <Changed Source="[Clicker.Invoked]">
+        <Actions>
+          <Invoke Target="[Model.Click]"/>
+        </Actions>
+      </Changed>
+
+      <!-- Submits when the focus leaves, and when it comes back from the on-screen keyboard. -->
+      <Changed Source="[Input.KeyFocus]">
+        <Actions>
+          <Invoke Target="[Model.Submit]"/>
+        </Actions>
+      </Changed>
+
+      <!-- Never in overtype mode, unlike Media Center's own control: that selects all text on -->
+      <!-- focus, and the first key, even Backspace, clears it. Here typing adds to the end.   -->
+      <Condition Source="[Input.KeyFocus]" SourceValue="true">
+        <Actions>
+          <Set Target="[Model.Overtype]" Value="false"/>
+          <Set Target="[Background.Content]" Value="res://ehres!Find.EditBox.png"/>
+          <Set Target="[Caret.Visible]" Value="true"/>
+        </Actions>
+      </Condition>
+    </Rules>
+    <Content>
+      <Graphic Name="Background" Content="res://ehres!Find.EditBox.NoFocus.png" Margins="15,0,0,0" Padding="15,7,15,7"
+               SizingPolicy="SizeToChildren">
+        <Children>
+          <Panel MinimumSize="[BoxSize]" MaximumSize="[BoxSize]">
+            <Layout><FlowLayout Orientation="Horizontal" ItemAlignment="Far"/></Layout>
+            <Children>
+              <Panel MinimumSize="0,30">
+                <Children>
+                  <Text Name="Value" Font="font://s:Body" Color="color://s:ThumbFill" HorizontalAlignment="Far"/>
+                </Children>
+              </Panel>
+              <!-- Media Center's own caret image has the color of the box. -->
+              <ColorFill Name="Caret" Content="color://s:ThumbFill" Visible="false" MinimumSize="12,3" MaximumSize="12,3">
+                <Animations>
+                  <Animation Animation="animation://s:CaretBlink"/>
+                </Animations>
+              </ColorFill>
+            </Children>
+          </Panel>
+        </Children>
+      </Graphic>
+    </Content>
+  </UI>
+
+</Mcml>

@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using Microsoft.MediaCenter.UI;
 
@@ -51,18 +50,6 @@ namespace YouTubeMCE
         {
             get { return failed; }
             private set { if (failed != value) { failed = value; FirePropertyChanged("Failed"); } }
-        }
-
-        /// <summary>The columns around the focused video, for the dimmed gallery behind the details.</summary>
-        public IList Surrounding
-        {
-            get
-            {
-                var around = new ArrayList();
-                int start = Math.Max(0, focusIndex / 2 - 2) * 2;
-                for (int i = start; i < items.Count && i < start + 12; i++) around.Add(items[i]);
-                return around;
-            }
         }
 
         public bool HasItems { get { return items.Count > 0; } }

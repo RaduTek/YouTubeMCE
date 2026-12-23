@@ -1,12 +1,42 @@
 <Mcml xmlns="http://schemas.microsoft.com/2008/mcml"
       xmlns:a="assembly://YouTubeMCE/YouTubeMCE"
-      xmlns:c="resx://YouTubeMCE/YouTubeMCE.Resources/Controls">
+      xmlns:c="resx://YouTubeMCE/YouTubeMCE.Resources/Controls"
+      xmlns:d="resx://YouTubeMCE/YouTubeMCE.Resources/Details"
+      xmlns:me="Me">
 
   <!-- Standard feeds, with "search" and "settings" at the top. -->
   <UI Name="Home">
     <Properties>
       <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
     </Properties>
+    <Content>
+      <Panel Layout="Form">
+        <Children>
+          <d:DetailsLayer Gallery="[Gallery]">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </d:DetailsLayer>
+          <me:HomeGallery Gallery="[Gallery]">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </me:HomeGallery>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- Takes no input while the details are open, or it would get the focus now and then. -->
+  <UI Name="HomeGallery">
+    <Properties>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+    </Properties>
+    <Rules>
+      <Binding Source="[Gallery.TakesInput]" Target="[Input.Enabled]"/>
+      <Binding Source="[Gallery.Updates.Available]" Target="[Update.Visible]"/>
+    </Rules>
     <Content>
       <Panel Layout="Form" Navigation="Column">
         <Children>
@@ -22,6 +52,7 @@
               <c:CommandButton Command="[Gallery.GoSettings]"
                                Icon="res://ehres!Browse.Cmd.Settings.png"
                                IconFocus="res://ehres!Browse.Cmd.Settings.Focus.png"/>
+              <c:CommandButton Name="Update" Command="[Gallery.Updates.Command]" Visible="false"/>
             </Children>
           </Panel>
           <c:GalleryBody Gallery="[Gallery]" FocusOrder="0">

@@ -11,7 +11,7 @@ $net20 = Join-Path $env:windir 'Microsoft.NET\Framework\v2.0.50727'
 $net35 = "${env:ProgramFiles(x86)}\Reference Assemblies\Microsoft\Framework\v3.5"
 New-Item -ItemType Directory -Force $obj | Out-Null
 
-$code = 'GDataModels', 'GDataParser', 'GDataClient', 'Format', 'HomeFeed', 'AppSettings' |
+$code = 'GDataModels', 'GDataParser', 'GDataClient', 'Format', 'HomeFeed', 'AppSettings', 'Updates' |
     ForEach-Object { Join-Path $root "src\Code\$_.cs" }
 $exe = Join-Path $obj 'Tests.exe'
 & $csc /nologo /noconfig /nostdlib "/out:$exe" `

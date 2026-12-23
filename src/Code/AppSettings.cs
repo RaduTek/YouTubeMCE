@@ -3,7 +3,10 @@ using Microsoft.Win32;
 
 namespace YouTubeMCE
 {
-    /// <summary>Reads and writes the saved settings in HKCU\Software\YouTubeMCE.</summary>
+    /// <summary>
+    /// Reads and writes the saved settings in HKCU\Software\YouTubeMCE. The installer saves the
+    /// server for all users, under the same path in HKLM.
+    /// </summary>
     public static class AppSettings
     {
         public const string DefaultServer = "http://localhost:5000";
@@ -18,6 +21,13 @@ namespace YouTubeMCE
         public static string ReadServer()
         {
             string server = GDataClient.NormalizeServer(Read("Server"));
+            return server.Length > 0 ? server : ReadDefaultServer();
+        }
+
+        /// <summary>The server that was entered during setup.</summary>
+        public static string ReadDefaultServer()
+        {
+            string server = GDataClient.NormalizeServer(Read(Registry.LocalMachine, "Server"));
             return server.Length > 0 ? server : DefaultServer;
         }
 
@@ -31,17 +41,19 @@ namespace YouTubeMCE
         public static void WriteQuality(string quality) { Write("Quality", quality); }
 
         /// <summary>A saved value, or an empty string. Never throws: settings are best-effort.</summary>
-        public static string Read(string name)
+        public static string Read(string name) { return Read(Registry.CurrentUser, name); }
+
+        private static string Read(RegistryKey root, string name)
         {
             try
             {
-                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RegistryPath))
+                using (RegistryKey key = root.OpenSubKey(RegistryPath))
                     return key == null ? "" : (key.GetValue(name) as string ?? "");
             }
             catch (Exception) { return ""; }
         }
 
-        private static void Write(string name, string value)
+        public static void Write(string name, string value)
         {
             try
             {

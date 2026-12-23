@@ -17,9 +17,11 @@ namespace YouTubeMCE
         private readonly Command goSettings;
         private readonly ArrayListDataSet options;
         private readonly Choice feeds;
-        private readonly EditableText searchText;
+        private readonly TextField searchText;
         private readonly Timer chooseTimer;
         private string searchedText = "";
+        private VideoDetails details;
+        private bool insetFocused;
 
         private GalleryModel(App app, string title) : base(app, title)
         {
@@ -29,8 +31,7 @@ namespace YouTubeMCE
             goSettings = new Command(this, "settings", delegate { this.app.ShowSettings(); });
             options = new ArrayListDataSet(this);
             feeds = new Choice(this, "feeds");
-            searchText = new EditableText(this, "");
-            searchText.Value = "";
+            searchText = new TextField(this, app, "");
             chooseTimer = new Timer(this);
             chooseTimer.Interval = ChooseDelayMs;
             chooseTimer.AutoRepeat = false;
@@ -39,7 +40,7 @@ namespace YouTubeMCE
 
         public static GalleryModel CreateHome(App app)
         {
-            var model = new GalleryModel(app, "youtube");
+            var model = new GalleryModel(app, "YouTube");
             foreach (HomeFeed feed in HomeFeed.All) model.options.Add(new VideoFeed(model, feed.Title, feed.Path, 50));
             model.Begin();
             // A new server means new videos.
@@ -90,6 +91,7 @@ namespace YouTubeMCE
         public string Title { get { return Description; } }
         public Command GoSearch { get { return goSearch; } }
         public Command GoSettings { get { return goSettings; } }
+        public UpdateModel Updates { get { return app.Settings.Updates; } }
         public Choice Feeds { get { return feeds; } }
         public VideoFeed Current { get { return (VideoFeed)feeds.Chosen; } }
 
@@ -99,15 +101,79 @@ namespace YouTubeMCE
         /// </summary>
         public bool FocusVideos { get; set; }
 
-        public EditableText SearchText { get { return searchText; } }
+        // ---- Details ----------------------------------------------------------
+
+        /// <summary>The details shown on top of this gallery, or null.</summary>
+        public VideoDetails Details
+        {
+            get { return details; }
+            private set
+            {
+                if (details == value) return;
+                details = value;
+                FirePropertyChanged("TakesInput");
+                FirePropertyChanged("Details");
+            }
+        }
+
+        /// <summary>Whether the gallery itself can have the focus: not while details cover it.</summary>
+        public bool TakesInput { get { return details == null; } }
+
+        public void ShowDetails(VideoItem item)
+        {
+            CloseDetails();
+            // The same video can go on: the panel shows that it is being prepared.
+            app.Player.CancelOthers(item);
+            Details = new VideoDetails(app, item, this);
+        }
+
+        public void CloseDetails()
+        {
+            if (details == null) return;
+            // Don't start playing a video the user has walked away from.
+            app.Player.Cancel();
+            Details = null;
+        }
+
+        // ---- Now playing ------------------------------------------------------
+
+        /// <summary>Whether something is playing in the corner. Set by the markup.</summary>
+        public bool InsetActive { get; set; }
+
+        /// <summary>Whether the video in the corner has the focus. Set by the markup.</summary>
+        public bool InsetFocused
+        {
+            get { return insetFocused; }
+            set
+            {
+                if (insetFocused == value) return;
+                insetFocused = value;
+                FirePropertyChanged("InsetFocused");
+            }
+        }
+
+        /// <summary>
+        /// The combined play/pause key plays the focused video, but only when nothing is
+        /// playing yet. Otherwise it is needed to pause that.
+        /// </summary>
+        public void PlayPause(VideoItem item)
+        {
+            if (!InsetActive) item.Play.Invoke();
+        }
+
+        // ---- Search -----------------------------------------------------------
+
+        public TextField SearchText { get { return searchText; } }
 
         private void Search()
         {
             string text = (searchText.Value ?? "").Trim();
-            // The edit box also submits when it loses focus.
+            // The edit box also submits when it loses or gets the focus.
             if (text.Length == 0 || text == searchedText) return;
             searchedText = text;
             FocusVideos = true;
+            // Its video is about to leave the gallery.
+            app.Player.Cancel();
             for (int i = 0; i < SortValues.Length; i++)
                 FeedAt(i).Reset("videos?q=" + Uri.EscapeDataString(text) + "&orderby=" + SortValues[i]);
             Current.EnsureLoaded();

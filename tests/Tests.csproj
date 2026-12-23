@@ -56,6 +56,9 @@
     <Compile Include="..\src\Code\GDataParser.cs">
       <Link>Code\GDataParser.cs</Link>
     </Compile>
+    <Compile Include="..\src\Code\Updates.cs">
+      <Link>Updates.cs</Link>
+    </Compile>
     <Compile Include="..\src\Code\HomeFeed.cs">
       <Link>Code\HomeFeed.cs</Link>
     </Compile>

@@ -3,26 +3,66 @@ using Microsoft.MediaCenter.UI;
 
 namespace YouTubeMCE
 {
-    /// <summary>A video as shown in a gallery and on the details page.</summary>
+    /// <summary>A video as shown in a gallery and in the details panel.</summary>
     public class VideoItem : ModelItem
     {
+        private const string PlayText = "Play";
+        private const string PreparingText = "Preparing video... (select to cancel)";
+
         private readonly GalleryModel gallery;
         private readonly Command open;
+        private readonly Command play;
         private Video video;
         private Image thumbnail;
+        private bool preparing;
+        private string playError = "";
 
         public VideoItem(GalleryModel gallery, Video video) : base(gallery, video.Title)
         {
             this.gallery = gallery;
             this.video = video;
-            open = new Command(this, video.Title, delegate { this.gallery.App.ShowDetails(this, this.gallery); });
+            open = new Command(this, video.Title, delegate { this.gallery.ShowDetails(this); });
+            play = new Command(this, PlayText, delegate { this.gallery.App.Player.Toggle(this); });
         }
 
         public string Id { get { return video.Id; } }
         public Command Open { get { return open; } }
 
+        // ---- Playback ---------------------------------------------------------
+
+        /// <summary>Plays the video, or cancels while the server is still preparing it.</summary>
+        public Command Play { get { return play; } }
+
+        /// <summary>Whether the server is preparing the video, so that it can play.</summary>
+        public bool Preparing { get { return preparing; } }
+
+        /// <summary>Why the video didn't play, or empty.</summary>
+        public string PlayError { get { return playError; } }
+
+        /// <summary>What the gallery shows under the video: progress or an error.</summary>
+        public string PlayStatus
+        {
+            get { return preparing ? "Preparing video... (press Play again to cancel)" : playError; }
+        }
+
+        /// <summary>Called by the player.</summary>
+        public void SetPlayState(bool nowPreparing, string error)
+        {
+            preparing = nowPreparing;
+            playError = error;
+            play.Description = preparing ? PreparingText : PlayText;
+            FirePropertyChanged("Preparing");
+            FirePropertyChanged("PlayError");
+            FirePropertyChanged("PlayStatus");
+        }
+
+        // ---- Facts ------------------------------------------------------------
+
         public string Title { get { return video.Title; } }
         public string Author { get { return video.Author; } }
+        /// <summary>Whether the text has taller lines than usual, so that the details panel can make up for it.</summary>
+        public bool HasTallTitle { get { return Format.HasTallLetters(video.Title); } }
+        public bool HasTallAuthor { get { return Format.HasTallLetters(video.Author); } }
         public string Duration { get { return Format.Duration(video.DurationSeconds); } }
         public bool HasDuration { get { return video.DurationSeconds > 0; } }
         public string Synopsis { get { return video.Description; } }
@@ -44,7 +84,7 @@ namespace YouTubeMCE
             get { return video.ViewCount > 0 ? Format.Short(video.ViewCount) + (video.ViewCount == 1 ? " view" : " views") : ""; }
         }
 
-        /// <summary>"October 24, 2009 | 3:33", for the details page.</summary>
+        /// <summary>"October 24, 2009 | 3:33", for the details panel.</summary>
         public string DateAndDuration
         {
             get { return Format.Join(video.Published == null ? "" : video.Published.Value.ToLongDateString(), Duration); }
@@ -101,7 +141,7 @@ namespace YouTubeMCE
             video = full;
             foreach (string property in new[]
             {
-                "Title", "Author", "Duration", "HasDuration", "Synopsis", "Summary", "Info",
+                "Title", "HasTallTitle", "Author", "HasTallAuthor", "Duration", "HasDuration", "Synopsis", "Summary", "Info",
                 "DateAndDuration", "Audience", "HasRating", "Star1", "Star2", "Star3", "Star4", "Star5"
             }) FirePropertyChanged(property);
         }
