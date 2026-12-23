@@ -56,6 +56,8 @@
     <Locals>
       <Command Name="PreviousTab"/>
       <Command Name="NextTab"/>
+      <!-- From a click on the last title: two tabs ahead. -->
+      <Command Name="SkipTab"/>
       <KeyHandler Name="KeyLeft" Key="Left" HandlerStage="Routed" Handle="true"/>
       <KeyHandler Name="KeyRight" Key="Right" HandlerStage="Routed" Handle="true"/>
       <!-- Handled here, or they would leave the gallery page. -->
@@ -85,6 +87,18 @@
           <Invoke Target="[RelatedTab.AttachAnimation]" animation="animation://me:Tab.Right.Show" InvokePolicy="Synchronous" ExclusiveApply="false"/>
           <Invoke Target="[RelatedTab.AttachAnimation]" animation="animation://me:Tab.Right.Hide" InvokePolicy="Synchronous" ExclusiveApply="false"/>
           <Invoke Target="[Details.Tabs.NextValue]"/>
+        </Actions>
+      </Changed>
+      <!-- There are three tabs and they wrap, so two ahead is one back. It still moves forward. -->
+      <Changed Source="[SkipTab.Invoked]">
+        <Actions>
+          <Invoke Target="[SynopsisTab.AttachAnimation]" animation="animation://me:Tab.Right.Show" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+          <Invoke Target="[SynopsisTab.AttachAnimation]" animation="animation://me:Tab.Right.Hide" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+          <Invoke Target="[CommentsTab.AttachAnimation]" animation="animation://me:Tab.Right.Show" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+          <Invoke Target="[CommentsTab.AttachAnimation]" animation="animation://me:Tab.Right.Hide" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+          <Invoke Target="[RelatedTab.AttachAnimation]" animation="animation://me:Tab.Right.Show" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+          <Invoke Target="[RelatedTab.AttachAnimation]" animation="animation://me:Tab.Right.Hide" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+          <Invoke Target="[Details.Tabs.PreviousValue]"/>
         </Actions>
       </Changed>
       <Changed Source="[PreviousTab.Invoked]">
@@ -198,7 +212,7 @@
                 <LayoutInput>
                   <FormLayoutInput Right="Parent,1,-27" Top="Parent,0,54"/>
                 </LayoutInput>
-                <Layout><FlowLayout Orientation="Horizontal" Spacing="7,0"/></Layout>
+                <Layout><FlowLayout Orientation="Horizontal" Spacing="20,0"/></Layout>
                 <Children>
                   <me:Chevron Command="[PreviousTab]" Jiggle="animation://me:JiggleLeft"
                               Icon="res://ehres!Details.Left.Chevron.NoFocus.png"
@@ -210,10 +224,10 @@
               </Panel>
               <Clip Orientation="Horizontal" FadeSize="30" Layout="Form">
                 <LayoutInput>
-                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1,-90" Bottom="Parent,0,100"/>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1,-103" Bottom="Parent,0,100"/>
                 </LayoutInput>
                 <Children>
-                  <me:TabTitles Tabs="[Details.Tabs]" PreviousTab="[PreviousTab]" NextTab="[NextTab]">
+                  <me:TabTitles Tabs="[Details.Tabs]" PreviousTab="[PreviousTab]" NextTab="[NextTab]" SkipTab="[SkipTab]">
                     <LayoutInput>
                       <FormLayoutInput Left="Parent,0,71" Top="Parent,0,15" Right="Parent,1"/>
                     </LayoutInput>
@@ -322,9 +336,15 @@
       <Choice Name="Tabs" Choice="$Required"/>
       <Command Name="PreviousTab" Command="$Required"/>
       <Command Name="NextTab" Command="$Required"/>
+      <Command Name="SkipTab" Command="$Required"/>
     </Properties>
     <Rules>
       <Changed Source="[NextTab.Invoked]">
+        <Actions>
+          <Invoke Target="[Titles.AttachAnimation]" animation="animation://me:TitlesFromRight" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+        </Actions>
+      </Changed>
+      <Changed Source="[SkipTab.Invoked]">
         <Actions>
           <Invoke Target="[Titles.AttachAnimation]" animation="animation://me:TitlesFromRight" InvokePolicy="Synchronous" ExclusiveApply="false"/>
         </Actions>
@@ -337,15 +357,15 @@
       <Condition Source="[Tabs.ChosenIndex]" SourceValue="1">
         <Actions>
           <Set Target="[Chosen.Content]" Value="comments"/>
-          <Set Target="[Second.Content]" Value="related"/>
-          <Set Target="[Third.Content]" Value="synopsis"/>
+          <Set Target="[Second.Title]" Value="related"/>
+          <Set Target="[Third.Title]" Value="synopsis"/>
         </Actions>
       </Condition>
       <Condition Source="[Tabs.ChosenIndex]" SourceValue="2">
         <Actions>
           <Set Target="[Chosen.Content]" Value="related"/>
-          <Set Target="[Second.Content]" Value="synopsis"/>
-          <Set Target="[Third.Content]" Value="comments"/>
+          <Set Target="[Second.Title]" Value="synopsis"/>
+          <Set Target="[Third.Title]" Value="comments"/>
         </Actions>
       </Condition>
     </Rules>
@@ -354,11 +374,34 @@
         <Layout><FlowLayout Orientation="Horizontal" ItemAlignment="Far" Spacing="24,0"/></Layout>
         <Children>
           <Text Name="Chosen" Content="synopsis" Font="font://s:PageTitle" Color="color://s:OffWhite"/>
-          <Text Name="Second" Content="comments" Font="font://s:TabTitle" Color="color://s:OffWhite" Alpha="0.6"
-                Margins="0,0,0,6"/>
+          <me:TabTitle Name="Second" Title="comments" Command="[NextTab]" Margins="0,0,0,6"/>
           <!-- The right margin keeps the faded edge of the clip around the titles off the text. -->
-          <Text Name="Third" Content="related" Font="font://s:TabTitle" Color="color://s:OffWhite" Alpha="0.6"
-                Margins="0,0,40,6"/>
+          <me:TabTitle Name="Third" Title="related" Command="[SkipTab]" Margins="0,0,40,6"/>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- The title of a tab that isn't chosen. Mouse-only: a click goes to the tab. -->
+  <UI Name="TabTitle">
+    <Properties>
+      <cor:String Name="Title" String="$Required"/>
+      <Command Name="Command" Command="$Required"/>
+    </Properties>
+    <Locals>
+      <ClickHandler Name="Clicker"/>
+    </Locals>
+    <Rules>
+      <Default Target="[Input.KeyInteractive]" Value="false"/>
+      <Default Target="[Clicker.Command]" Value="[Command]"/>
+      <Binding Source="[Title]" Target="[Label.Content]"/>
+      <Condition Source="[Input.MouseFocus]" SourceValue="true" Target="[Label.Alpha]" Value="1"/>
+    </Rules>
+    <Content>
+      <Panel MouseInteractive="true">
+        <Children>
+          <Text Name="Label" Font="font://s:TabTitle" Color="color://s:OffWhite" Alpha="0.6"/>
         </Children>
       </Panel>
     </Content>
@@ -439,8 +482,8 @@
               <c:Stars Item="[Item]"/>
             </Children>
           </Panel>
-          <Text Name="Date" Font="font://s:Command" Color="color://s:OffWhite" MaximumLines="1"/>
-          <Text Name="Audience" Font="font://s:Command" Color="color://s:OffWhite" MaximumLines="1"/>
+          <Text Name="Date" Font="font://s:Small" Color="color://s:OffWhite" MaximumLines="1"/>
+          <Text Name="Audience" Font="font://s:Small" Color="color://s:OffWhite" MaximumLines="1"/>
         </Children>
       </Panel>
     </Content>
