@@ -580,7 +580,7 @@
       <a:VideoItem Name="Item" VideoItem="$Required"/>
     </Properties>
     <Locals>
-      <ScrollingHandler Name="ScrollingHandler" HandleDirectionalKeys="true"/>
+      <ScrollingHandler Name="ScrollingHandler" HandleDirectionalKeys="true" GesturePanEnabled="true"/>
       <ScrollingData Name="ScrollingData"/>
     </Locals>
     <Rules>
@@ -605,7 +605,7 @@
       <a:VideoDetails Name="Details" VideoDetails="$Required"/>
     </Properties>
     <Locals>
-      <ScrollingHandler Name="ScrollingHandler" HandlerStage="Bubbled"/>
+      <ScrollingHandler Name="ScrollingHandler" HandlerStage="Bubbled" GesturePanEnabled="true"/>
       <!-- The padding keeps the focused comment off the edge of the screen. -->
       <ScrollingData Name="ScrollingData" EndPadding="24"/>
     </Locals>
@@ -683,7 +683,7 @@
       <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
     </Properties>
     <Locals>
-      <ScrollingHandler Name="ScrollingHandler" HandlerStage="Bubbled"/>
+      <ScrollingHandler Name="ScrollingHandler" HandlerStage="Bubbled" GesturePanEnabled="true"/>
       <!-- The padding keeps the focused row off the edge of the screen. -->
       <ScrollingData Name="ScrollingData" EndPadding="24"/>
     </Locals>
@@ -731,6 +731,10 @@
     </Properties>
     <Locals>
       <ClickHandler Name="Clicker"/>
+      <!-- Like in the shell: a tap gives the focus and clicks at once, and then only selects. The next -->
+      <!-- one opens the video. A mouse gives the focus before the click, so there one click is enough.  -->
+      <cor:Boolean Name="IsSelectable" Boolean="false"/>
+      <Timer Name="IsSelectableTimer" Interval="50" AutoRepeat="false" Enabled="false"/>
       <a:MenuKeys Name="MenuKeys"/>
       <a:TileRaiser Name="Raiser"/>
     </Locals>
@@ -740,7 +744,6 @@
           <Invoke Target="[MenuKeys.Open]" view="[Frame]" item="[Item]" gallery="[Gallery]"/>
         </Actions>
       </Rule>
-      <Default Target="[Clicker.Command]" Value="[Item.Open]"/>
       <!-- With its menu open, the menu layer shows the video, in front of the panel. -->
       <!-- It goes at once, but comes back when the panel is nearly in place, or its text would be double. -->
       <Condition Source="[Item.InFront]" SourceValue="true">
@@ -755,13 +758,30 @@
           <Set Target="[Frame.Alpha]" Value="1"/>
         </Actions>
       </Condition>
-      <Changed Source="[Clicker.Invoked]">
+      <Changed Source="[IsSelectableTimer.Tick]">
         <Actions>
-          <PlaySound Sound="res://ehres!Select_a.wav"/>
+          <Set Target="[IsSelectable]" Value="true"/>
         </Actions>
       </Changed>
+      <Rule>
+        <Conditions>
+          <Modified Source="[Clicker.Invoked]"/>
+          <Equality Source="[IsSelectable]" Value="true"/>
+        </Conditions>
+        <Actions>
+          <PlaySound Sound="res://ehres!Select_a.wav"/>
+          <Invoke Target="[Item.Open.Invoke]"/>
+        </Actions>
+      </Rule>
+      <Condition Source="[Input.KeyFocus]" SourceValue="false">
+        <Actions>
+          <Set Target="[IsSelectable]" Value="false"/>
+          <Set Target="[IsSelectableTimer.Enabled]" Value="false"/>
+        </Actions>
+      </Condition>
       <Condition Source="[Input.KeyFocus]" SourceValue="true">
         <Actions>
+          <Invoke Target="[IsSelectableTimer.Start]"/>
           <Set Target="[Feed.FocusIndex]" Value="[Index.Value]"/>
           <Invoke Target="[Raiser.Enlarge]"/>
           <PlaySound Sound="res://ehres!Focus_a.wav"/>

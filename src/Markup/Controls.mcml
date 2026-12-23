@@ -104,12 +104,15 @@
       <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
     </Properties>
     <Locals>
-      <ScrollingHandler Name="ScrollingHandler" HandlerStage="Bubbled"/>
+      <ScrollingHandler Name="ScrollingHandler" HandlerStage="Bubbled" GesturePanEnabled="true"/>
       <ScrollingData Name="ScrollingData" LockedPosition="0" LockedAlignment="0"/>
     </Locals>
     <Rules>
       <Default Target="[ScrollingHandler.ScrollingData]" Value="[ScrollingData]"/>
       <Default Target="[ScrollingData.Repeater]" Value="[PivotRepeater]"/>
+      <!-- The row stays under the finger during a swipe, instead of easing after it. -->
+      <Condition Source="[ScrollingHandler.IsPanning]" SourceValue="true" Target="[PivotRepeater.AnimationsEnabled]" Value="false"/>
+      <Condition Source="[ScrollingHandler.IsPanning]" SourceValue="false" Target="[PivotRepeater.AnimationsEnabled]" Value="true"/>
       <Default Target="[PivotRepeater.DefaultFocusIndex]" Value="[Gallery.Feeds.ChosenIndex]"/>
       <Condition Source="[Input.DeepKeyFocus]" SourceValue="true" Target="[Gallery.NavigationFocused]" Value="true"/>
     </Rules>
@@ -253,6 +256,10 @@
     </Properties>
     <Locals>
       <ClickHandler Name="Clicker"/>
+      <!-- Like in the shell: a tap gives the focus and clicks at once, and then only selects. The next -->
+      <!-- one opens the video. A mouse gives the focus before the click, so there one click is enough.  -->
+      <cor:Boolean Name="IsSelectable" Boolean="false"/>
+      <Timer Name="IsSelectableTimer" Interval="50" AutoRepeat="false" Enabled="false"/>
       <a:TileRaiser Name="Raiser"/>
       <a:MenuKeys Name="MenuKeys"/>
       <ShortcutHandler Name="PlayKey" Shortcut="Play" Handle="true"/>
@@ -260,7 +267,6 @@
       <ShortcutHandler Name="PlayPauseKey" Shortcut="PlayPause"/>
     </Locals>
     <Rules>
-      <Default Target="[Clicker.Command]" Value="[Item.Open]"/>
       <Default Target="[PlayKey.Command]" Value="[Item.Play]"/>
       <Rule>
         <Actions>
@@ -278,15 +284,32 @@
       <!-- Its black would show through a thumbnail that isn't opaque. -->
       <Condition Source="[Gallery.StepsBack]" SourceValue="true" Target="[Fill.Alpha]" Value="0"/>
       <Condition Source="[Gallery.StepsBack]" SourceValue="false" Target="[Fill.Alpha]" Value="1"/>
-      <Changed Source="[Clicker.Invoked]">
+      <Changed Source="[IsSelectableTimer.Tick]">
         <Actions>
-          <PlaySound Sound="res://ehres!Select_a.wav"/>
+          <Set Target="[IsSelectable]" Value="true"/>
         </Actions>
       </Changed>
+      <Rule>
+        <Conditions>
+          <Modified Source="[Clicker.Invoked]"/>
+          <Equality Source="[IsSelectable]" Value="true"/>
+        </Conditions>
+        <Actions>
+          <PlaySound Sound="res://ehres!Select_a.wav"/>
+          <Invoke Target="[Item.Open.Invoke]"/>
+        </Actions>
+      </Rule>
+      <Condition Source="[Input.KeyFocus]" SourceValue="false">
+        <Actions>
+          <Set Target="[IsSelectable]" Value="false"/>
+          <Set Target="[IsSelectableTimer.Enabled]" Value="false"/>
+        </Actions>
+      </Condition>
       <Condition Source="[Raiser.IsLarge]" SourceValue="true" Target="[Tile.Scale]" Value="[FocusScale]"/>
       <Condition Source="[Raiser.IsLarge]" SourceValue="false" Target="[Tile.Scale]" Value="1,1,1"/>
       <Condition Source="[Input.KeyFocus]" SourceValue="true">
         <Actions>
+          <Invoke Target="[IsSelectableTimer.Start]"/>
           <Set Target="[Gallery.FocusVideos]" Value="true"/>
           <Set Target="[Feed.FocusIndex]" Value="[Index.Value]"/>
           <Invoke Target="[Raiser.Enlarge]"/>
@@ -414,12 +437,15 @@
       <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
     </Properties>
     <Locals>
-      <ScrollingHandler Name="ScrollingHandler" HandlerStage="Bubbled"/>
+      <ScrollingHandler Name="ScrollingHandler" HandlerStage="Bubbled" GesturePanEnabled="true"/>
       <ScrollingData Name="ScrollingData" EndPadding="140"/>
     </Locals>
     <Rules>
       <Default Target="[ScrollingHandler.ScrollingData]" Value="[ScrollingData]"/>
       <Default Target="[ScrollingData.Repeater]" Value="[TileRepeater]"/>
+      <!-- The row stays under the finger during a swipe, instead of easing after it. -->
+      <Condition Source="[ScrollingHandler.IsPanning]" SourceValue="true" Target="[TileRepeater.AnimationsEnabled]" Value="false"/>
+      <Condition Source="[ScrollingHandler.IsPanning]" SourceValue="false" Target="[TileRepeater.AnimationsEnabled]" Value="true"/>
       <Default Target="[TileRepeater.DefaultFocusIndex]" Value="[Feed.FocusIndex]"/>
       <Condition Source="[Input.DeepKeyFocus]" SourceValue="true" Target="[Gallery.NavigationFocused]" Value="false"/>
       <!-- When the videos arrive, or when the details close: focus where the user was. -->
