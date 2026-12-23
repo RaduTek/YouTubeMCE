@@ -1,0 +1,47 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.28729.10
+MinimumVisualStudioVersion = 15.0.26124.0
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "YouTubeMCE", "YouTubeMCE.csproj", "{30042613-80E4-4BC0-8594-D39DBC111693}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests", "tests\Tests.csproj", "{659C5B01-6AED-4D14-86D9-40551061A16C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{CF4A82F1-A511-4CDD-BE28-662843FDE1AC}"
+	ProjectSection(SolutionItems) = preProject
+		.gitignore = .gitignore
+		build.ps1 = build.ps1
+		install.ps1 = install.ps1
+		README.md = README.md
+		test.ps1 = test.ps1
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tools", "Tools", "{A248593E-627C-4DBF-8B99-EFC8C67EBE74}"
+	ProjectSection(SolutionItems) = preProject
+		tools\dbgcapture.ps1 = tools\dbgcapture.ps1
+		tools\dump-ehres.ps1 = tools\dump-ehres.ps1
+		tools\finish-build.ps1 = tools\finish-build.ps1
+		tools\pack-markup.ps1 = tools\pack-markup.ps1
+		tools\preview.ps1 = tools\preview.ps1
+		tools\screenshot.ps1 = tools\screenshot.ps1
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{30042613-80E4-4BC0-8594-D39DBC111693}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{30042613-80E4-4BC0-8594-D39DBC111693}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{30042613-80E4-4BC0-8594-D39DBC111693}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{30042613-80E4-4BC0-8594-D39DBC111693}.Release|Any CPU.Build.0 = Release|Any CPU
+		{659C5B01-6AED-4D14-86D9-40551061A16C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{659C5B01-6AED-4D14-86D9-40551061A16C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{659C5B01-6AED-4D14-86D9-40551061A16C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{659C5B01-6AED-4D14-86D9-40551061A16C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

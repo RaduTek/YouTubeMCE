@@ -1,0 +1,23 @@
+<Mcml xmlns="http://schemas.microsoft.com/2008/mcml"
+      xmlns:a="assembly://YouTubeMCE/YouTubeMCE"
+      xmlns:h="resx://YouTubeMCE/YouTubeMCE.Resources/Home">
+
+  <!-- Dev-only: the home page in McmlPad, without Media Center or an install. -->
+  <UI Name="Preview">
+    <Locals>
+      <a:PreviewModel Name="Model"/>
+    </Locals>
+    <Content>
+      <ColorFill Content="255,8,40,96" Layout="Form">
+        <Children>
+          <h:Home Gallery="[Model.Home]">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </h:Home>
+        </Children>
+      </ColorFill>
+    </Content>
+  </UI>
+
+</Mcml>

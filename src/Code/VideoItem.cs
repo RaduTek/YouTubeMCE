@@ -1,0 +1,109 @@
+using System;
+using Microsoft.MediaCenter.UI;
+
+namespace YouTubeMCE
+{
+    /// <summary>A video as shown in a gallery and on the details page.</summary>
+    public class VideoItem : ModelItem
+    {
+        private readonly GalleryModel gallery;
+        private readonly Command open;
+        private Video video;
+        private Image thumbnail;
+
+        public VideoItem(GalleryModel gallery, Video video) : base(gallery, video.Title)
+        {
+            this.gallery = gallery;
+            this.video = video;
+            open = new Command(this, video.Title, delegate { this.gallery.App.ShowDetails(this, this.gallery); });
+        }
+
+        public string Id { get { return video.Id; } }
+        public Command Open { get { return open; } }
+
+        public string Title { get { return video.Title; } }
+        public string Author { get { return video.Author; } }
+        public string Duration { get { return Format.Duration(video.DurationSeconds); } }
+        public bool HasDuration { get { return video.DurationSeconds > 0; } }
+        public string Synopsis { get { return video.Description; } }
+
+        /// <summary>The description on one line, for under the gallery.</summary>
+        public string Summary
+        {
+            get { return video.Description.Replace("\r", " ").Replace("\n", " "); }
+        }
+
+        /// <summary>"Author | 3:47 | 317M views | 16 years ago".</summary>
+        public string Info
+        {
+            get { return Format.Join(video.Author, Duration, ShortViews, Format.Ago(video.Published, DateTime.UtcNow)); }
+        }
+
+        private string ShortViews
+        {
+            get { return video.ViewCount > 0 ? Format.Short(video.ViewCount) + (video.ViewCount == 1 ? " view" : " views") : ""; }
+        }
+
+        /// <summary>"October 24, 2009 | 3:33", for the details page.</summary>
+        public string DateAndDuration
+        {
+            get { return Format.Join(video.Published == null ? "" : video.Published.Value.ToLongDateString(), Duration); }
+        }
+
+        /// <summary>"1,849,010,432 views | 19M likes".</summary>
+        public string Audience
+        {
+            get
+            {
+                return Format.Join(video.ViewCount > 0 ? Format.Count(video.ViewCount, "view", "views") : "",
+                    video.Likes > 0 ? Format.Short(video.Likes) + (video.Likes == 1 ? " like" : " likes") : "");
+            }
+        }
+
+        // ---- Rating, as five of Media Center's own star images ------------------
+
+        public bool HasRating { get { return video.RaterCount > 0 && video.Rating > 0; } }
+        public Image Star1 { get { return Star(1); } }
+        public Image Star2 { get { return Star(2); } }
+        public Image Star3 { get { return Star(3); } }
+        public Image Star4 { get { return Star(4); } }
+        public Image Star5 { get { return Star(5); } }
+
+        private static readonly Image FullStar = new Image("res://ehres!Common.Star.png");
+        private static readonly Image HalfStar = new Image("res://ehres!Common.StarHalf.png");
+        private static readonly Image EmptyStar = new Image("res://ehres!Common.StarEmpty.png");
+
+        private Image Star(int position)
+        {
+            double halves = Math.Round(video.Rating * 2, MidpointRounding.AwayFromZero);
+            return halves >= position * 2 ? FullStar : halves >= position * 2 - 1 ? HalfStar : EmptyStar;
+        }
+
+        /// <summary>Created on first use, so only thumbnails that get shown are downloaded.</summary>
+        public Image Thumbnail
+        {
+            get
+            {
+                if (thumbnail == null && video.ThumbnailUrl.Length > 0) thumbnail = new Image(video.ThumbnailUrl);
+                return thumbnail;
+            }
+        }
+
+        /// <summary>Replaces the feed data with the fuller single-video data.</summary>
+        public void Update(Video full)
+        {
+            if (full.Title.Length == 0) return;
+            if (full.ThumbnailUrl.Length == 0) full.ThumbnailUrl = video.ThumbnailUrl;
+            if (full.Description.Length == 0) full.Description = video.Description;
+            if (full.DurationSeconds == 0) full.DurationSeconds = video.DurationSeconds;
+            if (full.ViewCount == 0) full.ViewCount = video.ViewCount;
+            if (full.Published == null) full.Published = video.Published;
+            video = full;
+            foreach (string property in new[]
+            {
+                "Title", "Author", "Duration", "HasDuration", "Synopsis", "Summary", "Info",
+                "DateAndDuration", "Audience", "HasRating", "Star1", "Star2", "Star3", "Star4", "Star5"
+            }) FirePropertyChanged(property);
+        }
+    }
+}

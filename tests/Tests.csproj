@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <Platform Condition="'$(Platform)' == ''">AnyCPU</Platform>
+    <ProjectGuid>{659C5B01-6AED-4D14-86D9-40551061A16C}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>YouTubeMCE</RootNamespace>
+    <AssemblyName>Tests</AssemblyName>
+    <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <!-- build.ps1 and test.ps1 use the compiler that comes with Windows, which stops at C# 5. -->
+    <LangVersion>5</LangVersion>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <!-- Ctrl+F5 runs the tests. Add "live" to also call the server from the plugin's settings. -->
+  <PropertyGroup>
+    <StartArguments>"$(MSBuildProjectDirectory)\samples"</StartArguments>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Tests.cs" />
+    <Compile Include="..\src\Code\AppSettings.cs">
+      <Link>Code\AppSettings.cs</Link>
+    </Compile>
+    <Compile Include="..\src\Code\Format.cs">
+      <Link>Code\Format.cs</Link>
+    </Compile>
+    <Compile Include="..\src\Code\GDataClient.cs">
+      <Link>Code\GDataClient.cs</Link>
+    </Compile>
+    <Compile Include="..\src\Code\GDataModels.cs">
+      <Link>Code\GDataModels.cs</Link>
+    </Compile>
+    <Compile Include="..\src\Code\GDataParser.cs">
+      <Link>Code\GDataParser.cs</Link>
+    </Compile>
+    <Compile Include="..\src\Code\HomeFeed.cs">
+      <Link>Code\HomeFeed.cs</Link>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="samples\comments.xml" />
+    <None Include="samples\popular.xml" />
+    <None Include="samples\search.xml" />
+    <None Include="samples\video.xml" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

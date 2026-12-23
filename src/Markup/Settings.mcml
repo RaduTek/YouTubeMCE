@@ -1,0 +1,41 @@
+<Mcml xmlns="http://schemas.microsoft.com/2008/mcml"
+      xmlns:a="assembly://YouTubeMCE/YouTubeMCE"
+      xmlns:c="resx://YouTubeMCE/YouTubeMCE.Resources/Controls"
+      xmlns:s="resx://YouTubeMCE/YouTubeMCE.Resources/Styles"
+      xmlns:ctl="res://Microsoft.MediaCenter.Shell!Controls.mcml">
+
+  <UI Name="Settings">
+    <Properties>
+      <a:SettingsModel Name="Settings" SettingsModel="$Required"/>
+    </Properties>
+    <Content>
+      <Panel Layout="Form">
+        <Children>
+          <c:PageTitle Title="settings">
+            <LayoutInput>
+              <FormLayoutInput Right="Parent,1,-53" Top="Parent,0,28"/>
+            </LayoutInput>
+          </c:PageTitle>
+          <!-- Not "Column": that would keep Right from reaching the "+" of the quality setting. -->
+          <Panel Navigation="ContainVertical,RememberFocus">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0,224" Top="Parent,0,170" Right="Parent,1,-200"/>
+            </LayoutInput>
+            <Layout><FlowLayout Orientation="Vertical" Spacing="8,0"/></Layout>
+            <Children>
+              <Text Content="BackTube server" Font="font://s:ItemTitle" Color="color://s:OffWhite"/>
+              <Text Content="The address of the computer that runs BackTube, such as http://192.168.1.10:5000."
+                    Font="font://s:Command" Color="color://s:LightBlue" WordWrap="true"/>
+              <ctl:Edit Model="[Settings.Server]" ContentMinSize="520,32" ContentMaxSize="520,32"/>
+              <Text Content="Video quality" Font="font://s:ItemTitle" Color="color://s:OffWhite" Margins="0,28,0,0"/>
+              <Text Content="Higher qualities take longer to start. Videos that don't have the chosen quality play in the next best one."
+                    Font="font://s:Command" Color="color://s:LightBlue" WordWrap="true"/>
+              <ctl:Spinner Model="[Settings.QualityChoice]" ShowLabel="false" LabelMinSize="80,0"/>
+            </Children>
+          </Panel>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+</Mcml>

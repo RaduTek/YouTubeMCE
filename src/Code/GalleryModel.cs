@@ -1,0 +1,116 @@
+using System;
+using Microsoft.MediaCenter.UI;
+
+namespace YouTubeMCE
+{
+    /// <summary>A page with a horizontal selector and a grid of videos: home or search.</summary>
+    public class GalleryModel : ModelItem
+    {
+        // Moving quickly along the selector shouldn't request every feed on the way.
+        private const int ChooseDelayMs = 350;
+
+        private static readonly string[] SortNames = { "relevance", "upload date", "view count", "rating" };
+        private static readonly string[] SortValues = { "relevance", "published", "viewCount", "rating" };
+
+        private readonly App app;
+        private readonly Command goSearch;
+        private readonly Command goSettings;
+        private readonly ArrayListDataSet options;
+        private readonly Choice feeds;
+        private readonly EditableText searchText;
+        private readonly Timer chooseTimer;
+        private string searchedText = "";
+
+        private GalleryModel(App app, string title) : base(app, title)
+        {
+            this.app = app;
+            FocusVideos = true;
+            goSearch = new Command(this, "search", delegate { this.app.ShowSearch(); });
+            goSettings = new Command(this, "settings", delegate { this.app.ShowSettings(); });
+            options = new ArrayListDataSet(this);
+            feeds = new Choice(this, "feeds");
+            searchText = new EditableText(this, "");
+            searchText.Value = "";
+            chooseTimer = new Timer(this);
+            chooseTimer.Interval = ChooseDelayMs;
+            chooseTimer.AutoRepeat = false;
+            chooseTimer.Tick += delegate { Current.EnsureLoaded(); };
+        }
+
+        public static GalleryModel CreateHome(App app)
+        {
+            var model = new GalleryModel(app, "youtube");
+            foreach (HomeFeed feed in HomeFeed.All) model.options.Add(new VideoFeed(model, feed.Title, feed.Path, 50));
+            model.Begin();
+            // A new server means new videos.
+            app.Settings.ServerChanged += delegate
+            {
+                for (int i = 0; i < HomeFeed.All.Length; i++) model.FeedAt(i).Reset(HomeFeed.All[i].Path);
+                model.Current.EnsureLoaded();
+            };
+            return model;
+        }
+
+        public static GalleryModel CreateSearch(App app)
+        {
+            var model = new GalleryModel(app, "search");
+            foreach (string name in SortNames) model.options.Add(new VideoFeed(model, name, null, 20));
+            model.searchText.Submitted += delegate { model.Search(); };
+            model.Begin();
+            return model;
+        }
+
+        private void Begin()
+        {
+            feeds.Options = options;
+            feeds.ChosenIndex = 0;
+            feeds.ChosenChanged += delegate
+            {
+                FirePropertyChanged("Current");
+                chooseTimer.Stop();
+                if (!Current.HasItems) chooseTimer.Start();
+            };
+            Current.EnsureLoaded();
+        }
+
+        /// <summary>Called when an entry of the selector gets the focus.</summary>
+        public void Choose(int index)
+        {
+            if (index == feeds.ChosenIndex) return;
+            FocusVideos = false;
+            feeds.ChosenIndex = index;
+        }
+
+        private VideoFeed FeedAt(int index)
+        {
+            return (VideoFeed)options[index];
+        }
+
+        public App App { get { return app; } }
+        public string Title { get { return Description; } }
+        public Command GoSearch { get { return goSearch; } }
+        public Command GoSettings { get { return goSettings; } }
+        public Choice Feeds { get { return feeds; } }
+        public VideoFeed Current { get { return (VideoFeed)feeds.Chosen; } }
+
+        /// <summary>
+        /// Whether videos should take the focus when they appear. Off while the user is
+        /// moving along the selector. Only read on arrival, so it doesn't notify.
+        /// </summary>
+        public bool FocusVideos { get; set; }
+
+        public EditableText SearchText { get { return searchText; } }
+
+        private void Search()
+        {
+            string text = (searchText.Value ?? "").Trim();
+            // The edit box also submits when it loses focus.
+            if (text.Length == 0 || text == searchedText) return;
+            searchedText = text;
+            FocusVideos = true;
+            for (int i = 0; i < SortValues.Length; i++)
+                FeedAt(i).Reset("videos?q=" + Uri.EscapeDataString(text) + "&orderby=" + SortValues[i]);
+            Current.EnsureLoaded();
+        }
+    }
+}

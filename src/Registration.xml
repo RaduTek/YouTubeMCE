@@ -1,0 +1,9 @@
+<application title="YouTube" id="{0fb03130-4486-4120-a8d6-1762ba082a72}">
+  <entrypoint id="{8b66ec09-f290-422c-855a-5f02bb42d73f}"
+              addin="YouTubeMCE.AddIn, YouTubeMCE, Culture=Neutral, Version=__VERSION__, PublicKeyToken=__TOKEN__"
+              title="YouTube"
+              description="Browse, search and watch YouTube videos through a BackTube server."
+              ImageUrl="__INSTALLDIR__\Application.png">
+    <category category="More Programs"/>
+  </entrypoint>
+</application>

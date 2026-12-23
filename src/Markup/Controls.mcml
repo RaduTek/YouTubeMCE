@@ -1,0 +1,414 @@
+<Mcml xmlns="http://schemas.microsoft.com/2008/mcml"
+      xmlns:cor="assembly://MsCorLib/System"
+      xmlns:a="assembly://YouTubeMCE/YouTubeMCE"
+      xmlns:s="resx://YouTubeMCE/YouTubeMCE.Resources/Styles"
+      xmlns:me="Me">
+
+  <!-- Text command with an optional icon, like "search" at the top of a gallery -->
+  <!-- or "Play" on a details page.                                              -->
+  <UI Name="CommandButton">
+    <Properties>
+      <ICommand Name="Command" ICommand="$Required"/>
+      <Image Name="Icon" Image="null"/>
+      <Image Name="IconFocus" Image="null"/>
+      <Size Name="IconSize" Size="29,24"/>
+    </Properties>
+    <Locals>
+      <ClickHandler Name="Clicker"/>
+    </Locals>
+    <Rules>
+      <Binding Source="[Command]" Target="[Clicker.Command]"/>
+      <Binding Source="[Command.Description]" Target="[Label.Content]"/>
+      <Changed Source="[Clicker.Invoked]">
+        <Actions>
+          <PlaySound Sound="res://ehres!Select_a.wav"/>
+        </Actions>
+      </Changed>
+      <Condition Source="[Input.KeyFocus]" SourceValue="true">
+        <Actions>
+          <Set Target="[Label.Color]" Value="color://s:OffWhite"/>
+          <Set Target="[Label.Font]" Value="font://s:CommandFocus"/>
+          <Set Target="[IconView.Content]" Value="[IconFocus]"/>
+          <PlaySound Sound="res://ehres!Focus_a.wav"/>
+        </Actions>
+      </Condition>
+    </Rules>
+    <Content>
+      <Panel MouseInteractive="true">
+        <Layout><FlowLayout Orientation="Horizontal" ItemAlignment="Center"/></Layout>
+        <Children>
+          <Panel MinimumSize="38,32" MaximumSize="38,32" Layout="Center">
+            <Children>
+              <Graphic Name="IconView" Content="[Icon]" SizingPolicy="SizeToConstraint" MinimumSize="[IconSize]" MaximumSize="[IconSize]"/>
+            </Children>
+          </Panel>
+          <Text Name="Label" Font="font://s:Command" Color="color://s:LightBlue" Margins="8,3,8,3"/>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- One feed in the horizontal selector. Focusing it chooses it. -->
+  <UI Name="FeedPivot">
+    <Properties>
+      <a:VideoFeed Name="Feed" VideoFeed="$Required"/>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+      <Index Name="Index" Index="$Required"/>
+    </Properties>
+    <Rules>
+      <Default Target="[Input.KeyInteractive]" Value="true"/>
+      <Default Target="[Input.KeyFocusOnMouseEnter]" Value="false"/>
+      <Default Target="[Input.KeyFocusOnMouseDown]" Value="true"/>
+      <Condition Source="[Input.KeyFocus]" SourceValue="true">
+        <Actions>
+          <Invoke Target="[Gallery.Choose]" index="[Index.Value]"/>
+          <Set Target="[Label.Color]" Value="color://s:OffWhite"/>
+          <Set Target="[LeftArrow.Content]" Value="res://ehres!Pivot.Arrow.Left.png"/>
+          <Set Target="[RightArrow.Content]" Value="res://ehres!Pivot.Arrow.Right.png"/>
+          <PlaySound Sound="res://ehres!Focus_a.wav"/>
+        </Actions>
+      </Condition>
+      <Condition Source="[Gallery.Feeds.ChosenIndex]" SourceValue="[Index.Value]">
+        <Actions>
+          <Set Target="[Label.Font]" Value="font://s:PivotChosen"/>
+          <Set Target="[LeftArrow.Visible]" Value="true"/>
+          <Set Target="[RightArrow.Visible]" Value="true"/>
+        </Actions>
+      </Condition>
+    </Rules>
+    <Content>
+      <Panel MouseInteractive="true" MinimumSize="0,44">
+        <Layout><FlowLayout Orientation="Horizontal" ItemAlignment="Center"/></Layout>
+        <Children>
+          <Graphic Name="LeftArrow" Content="res://ehres!Pivot.Arrow.Left.NoFocus.png" Visible="false" Margins="5,0,5,0"
+                   SizingPolicy="SizeToConstraint" MinimumSize="12,14" MaximumSize="12,14"/>
+          <Text Name="Label" Content="[Feed.Title]" Font="font://s:Command" Color="color://s:LightBlue" Margins="8,4,8,4"/>
+          <Graphic Name="RightArrow" Content="res://ehres!Pivot.Arrow.Right.NoFocus.png" Visible="false" Margins="5,0,5,0"
+                   SizingPolicy="SizeToConstraint" MinimumSize="12,14" MaximumSize="12,14"/>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- The horizontal selector: the chosen feed stays above the gallery's left edge. -->
+  <UI Name="FeedSelector">
+    <Properties>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+    </Properties>
+    <Locals>
+      <ScrollingHandler Name="ScrollingHandler" HandlerStage="Bubbled"/>
+      <ScrollingData Name="ScrollingData" LockedPosition="0" LockedAlignment="0"/>
+    </Locals>
+    <Rules>
+      <Default Target="[ScrollingHandler.ScrollingData]" Value="[ScrollingData]"/>
+      <Default Target="[ScrollingData.Repeater]" Value="[PivotRepeater]"/>
+      <Default Target="[PivotRepeater.DefaultFocusIndex]" Value="[Gallery.Feeds.ChosenIndex]"/>
+    </Rules>
+    <Content>
+      <Scroller Orientation="Horizontal" FadeSize="60" NearOffset="-188" ScrollingData="[ScrollingData]"
+                Navigation="ContainHorizontal,RememberFocus,PreferFocusOrder">
+        <Children>
+          <Repeater Name="PivotRepeater" Source="[Gallery.Feeds.Options]" DiscardOffscreenVisuals="false">
+            <Animations>
+              <Animation Animation="animation://s:Move"/>
+            </Animations>
+            <Layout><FlowLayout Orientation="Horizontal"/></Layout>
+            <Content>
+              <me:FeedPivot Feed="[RepeatedItem!a:VideoFeed]" Gallery="[Gallery]" Index="[RepeatedItemIndex]"/>
+            </Content>
+          </Repeater>
+        </Children>
+      </Scroller>
+    </Content>
+  </UI>
+
+
+  <!-- One thumbnail. -->
+  <UI Name="VideoTile">
+    <Properties>
+      <a:VideoItem Name="Item" VideoItem="$Required"/>
+      <a:VideoFeed Name="Feed" VideoFeed="$Required"/>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+      <Index Name="Index" Index="$Required"/>
+    </Properties>
+    <Locals>
+      <ClickHandler Name="Clicker"/>
+      <a:TileRaiser Name="Raiser"/>
+    </Locals>
+    <Rules>
+      <Default Target="[Clicker.Command]" Value="[Item.Open]"/>
+      <Binding Source="[Item.HasDuration]" Target="[DurationBox.Visible]"/>
+      <Changed Source="[Clicker.Invoked]">
+        <Actions>
+          <PlaySound Sound="res://ehres!Select_a.wav"/>
+        </Actions>
+      </Changed>
+      <Condition Source="[Input.KeyFocus]" SourceValue="true">
+        <Actions>
+          <Set Target="[Gallery.FocusVideos]" Value="true"/>
+          <Set Target="[Feed.FocusIndex]" Value="[Index.Value]"/>
+          <Set Target="[Tile.Scale]" Value="1.12,1.12,1"/>
+          <!-- In front of its neighbors. -->
+          <Invoke Target="[Raiser.SetRaised]" tile="[Tile]" raised="true"/>
+          <Set Target="[Thumb.Alpha]" Value="1"/>
+          <Set Target="[Frame.Visible]" Value="true"/>
+          <PlaySound Sound="res://ehres!Focus_a.wav"/>
+        </Actions>
+      </Condition>
+      <Condition Source="[Input.KeyFocus]" SourceValue="false">
+        <Actions>
+          <Set Target="[Tile.Scale]" Value="1,1,1"/>
+          <Invoke Target="[Raiser.SetRaised]" tile="[Tile]" raised="false"/>
+        </Actions>
+      </Condition>
+    </Rules>
+    <Content>
+      <Panel Name="Tile" Layout="Form" MouseInteractive="true" CenterPointPercent="0.5,0.5,0"
+             MinimumSize="256,144" MaximumSize="256,144">
+        <Animations>
+          <Animation Animation="animation://s:Grow"/>
+        </Animations>
+        <Children>
+          <Graphic Name="Frame" Content="image://s:Selector" SizingPolicy="SizeToConstraint" Visible="false">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0,-4" Top="Parent,0,-4" Right="Parent,1,4" Bottom="Parent,1,4"/>
+            </LayoutInput>
+          </Graphic>
+          <ColorFill Name="DurationBox" Content="color://s:Shade" Padding="5,0,5,1">
+            <LayoutInput>
+              <FormLayoutInput Right="Parent,1,-5" Bottom="Parent,1,-5"/>
+            </LayoutInput>
+            <Children>
+              <Text Content="[Item.Duration]" Font="font://s:SmallBold" Color="color://s:OffWhite"/>
+            </Children>
+          </ColorFill>
+          <Graphic Name="Thumb" Content="[Item.Thumbnail]" Alpha="0.85" SizingPolicy="SizeToConstraint">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </Graphic>
+          <ColorFill Content="color://s:ThumbFill">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </ColorFill>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- Two rows of thumbnails that scroll sideways. -->
+  <UI Name="VideoGrid">
+    <Properties>
+      <a:VideoFeed Name="Feed" VideoFeed="$Required"/>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+    </Properties>
+    <Locals>
+      <ScrollingHandler Name="ScrollingHandler" HandlerStage="Bubbled"/>
+      <ScrollingData Name="ScrollingData" EndPadding="140"/>
+    </Locals>
+    <Rules>
+      <Default Target="[ScrollingHandler.ScrollingData]" Value="[ScrollingData]"/>
+      <Default Target="[ScrollingData.Repeater]" Value="[TileRepeater]"/>
+      <Default Target="[TileRepeater.DefaultFocusIndex]" Value="[Feed.FocusIndex]"/>
+      <!-- When the videos arrive, or on coming back from one: focus where the user was. -->
+      <Rule>
+        <Conditions>
+          <Equality Source="[Feed.HasItems]" Value="true"/>
+          <Equality Source="[Gallery.FocusVideos]" Value="true"/>
+        </Conditions>
+        <Actions>
+          <Invoke Target="[TileRepeater.NavigateIntoIndex]" index="[Feed.FocusIndex]"/>
+        </Actions>
+      </Rule>
+    </Rules>
+    <Content>
+      <!-- Starts at the left margin, but earlier videos stay visible up to the screen's edge. -->
+      <Scroller Orientation="Horizontal" FadeSize="70" NearOffset="-224" ScrollingData="[ScrollingData]"
+                Navigation="ContainHorizontal,RememberFocus,PreferFocusOrder">
+        <Children>
+          <!-- The margins leave room above and below for the focused tile to grow. -->
+          <Repeater Name="TileRepeater" Source="[Feed.Items]" Margins="0,24,0,24">
+            <Animations>
+              <Animation Animation="animation://s:Move"/>
+            </Animations>
+            <Layout>
+              <GridLayout Orientation="Vertical" AllowWrap="true" Spacing="3,3" MajorAlignment="Near" MinorAlignment="Near"/>
+            </Layout>
+            <Content>
+              <me:VideoTile Item="[RepeatedItem!a:VideoItem]" Feed="[Feed]" Gallery="[Gallery]" Index="[RepeatedItemIndex]"/>
+            </Content>
+          </Repeater>
+        </Children>
+      </Scroller>
+    </Content>
+  </UI>
+
+
+  <!-- Five stars, hidden for videos without a rating. -->
+  <UI Name="Stars">
+    <Properties>
+      <a:VideoItem Name="Item" VideoItem="$Required"/>
+    </Properties>
+    <Rules>
+      <Binding Source="[Item.HasRating]" Target="[Row.Visible]"/>
+      <Binding Source="[Item.Star1]" Target="[S1.Content]"/>
+      <Binding Source="[Item.Star2]" Target="[S2.Content]"/>
+      <Binding Source="[Item.Star3]" Target="[S3.Content]"/>
+      <Binding Source="[Item.Star4]" Target="[S4.Content]"/>
+      <Binding Source="[Item.Star5]" Target="[S5.Content]"/>
+    </Rules>
+    <Content>
+      <Panel Name="Row" Visible="false">
+        <Layout><FlowLayout Orientation="Horizontal" Spacing="3,0"/></Layout>
+        <Children>
+          <Graphic Name="S1" SizingPolicy="SizeToConstraint" MinimumSize="20,19" MaximumSize="20,19"/>
+          <Graphic Name="S2" SizingPolicy="SizeToConstraint" MinimumSize="20,19" MaximumSize="20,19"/>
+          <Graphic Name="S3" SizingPolicy="SizeToConstraint" MinimumSize="20,19" MaximumSize="20,19"/>
+          <Graphic Name="S4" SizingPolicy="SizeToConstraint" MinimumSize="20,19" MaximumSize="20,19"/>
+          <Graphic Name="S5" SizingPolicy="SizeToConstraint" MinimumSize="20,19" MaximumSize="20,19"/>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- Title and description of the focused video, under the gallery. -->
+  <UI Name="FocusedVideo">
+    <Properties>
+      <a:VideoItem Name="Item" VideoItem="$Required"/>
+    </Properties>
+    <Content>
+      <Panel>
+        <Layout><FlowLayout Orientation="Vertical"/></Layout>
+        <Children>
+          <Text Content="[Item.Title]" Font="font://s:ItemTitle" Color="color://s:OffWhite" MaximumLines="1"/>
+          <Panel>
+            <Layout><FlowLayout Orientation="Horizontal" ItemAlignment="Center" Spacing="12,0"/></Layout>
+            <Children>
+              <Text Content="[Item.Info]" Font="font://s:Command" Color="color://s:LightBlue" MaximumLines="1"/>
+              <me:Stars Item="[Item]"/>
+            </Children>
+          </Panel>
+          <Text Content="[Item.Summary]" Font="font://s:Command" Color="color://s:LightBlue" WordWrap="true" MaximumLines="2"/>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- Everything for one feed: thumbnails, focused video, counter, or a message. -->
+  <UI Name="FeedView">
+    <Properties>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+      <a:VideoFeed Name="Feed" VideoFeed="$Required"/>
+    </Properties>
+    <Rules>
+      <Binding Source="[Feed.Message]" Target="[Message.Content]"/>
+      <Binding Source="[Feed.Failed]" Target="[Retry.Visible]"/>
+      <Binding Source="[Feed.HasItems]" Target="[Counter.Visible]"/>
+      <Binding Source="[Feed.Position]" Target="[Position.Content]"/>
+      <Binding Source="[Feed.Total]" Target="[Total.Content]"/>
+      <Binding Source="[Feed.Focused]" Target="[InfoRepeater.Source]">
+        <Transformer><a:SingleItemTransformer/></Transformer>
+      </Binding>
+    </Rules>
+    <Content>
+      <Panel Layout="Form">
+        <Children>
+          <me:VideoGrid Name="Grid" Feed="[Feed]" Gallery="[Gallery]">
+            <LayoutInput>
+              <!-- Exactly two rows: 2 x 144, the spacing, and room for the focused tile to grow. -->
+              <FormLayoutInput Left="Parent,0,224" Top="Parent,0" Right="Parent,1" Bottom="Parent,0,339"/>
+            </LayoutInput>
+          </me:VideoGrid>
+          <Panel>
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0,224" Top="Parent,0,40" Right="Parent,1,-100"/>
+            </LayoutInput>
+            <Layout><FlowLayout Orientation="Vertical" Spacing="20,0"/></Layout>
+            <Children>
+              <Text Name="Message" Font="font://s:Body" Color="color://s:OffWhite" WordWrap="true"/>
+              <me:CommandButton Name="Retry" Command="[Feed.Retry]" Visible="false" Margins="-38,0,0,0"/>
+            </Children>
+          </Panel>
+          <Repeater Name="InfoRepeater">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0,224" Top="Parent,0,352" Right="Parent,1,-220"/>
+            </LayoutInput>
+            <Content>
+              <me:FocusedVideo Item="[RepeatedItem!a:VideoItem]"/>
+            </Content>
+          </Repeater>
+          <Panel Name="Counter" Visible="false">
+            <LayoutInput>
+              <FormLayoutInput Right="Parent,1,-60" Top="Parent,0,420"/>
+            </LayoutInput>
+            <Layout><FlowLayout Orientation="Horizontal" Spacing="6,0"/></Layout>
+            <Children>
+              <Text Name="Position" Font="font://s:CommandFocus" Color="color://s:OffWhite"/>
+              <Text Content="|" Font="font://s:Command" Color="color://s:LightBlue"/>
+              <Text Name="Total" Font="font://s:Command" Color="color://s:LightBlue"/>
+            </Children>
+          </Panel>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- Large page title in the top right corner, fading out at the bottom. -->
+  <UI Name="PageTitle">
+    <Properties>
+      <cor:String Name="Title" String="$Required"/>
+    </Properties>
+    <Content>
+      <Clip Orientation="Vertical" ShowNear="false" ShowFar="true" FadeSize="60" FarOffset="-10">
+        <Children>
+          <Text Content="[Title]" Font="font://s:PageTitle" Color="color://s:MediumBlue" Padding="0,0,0,14"/>
+        </Children>
+      </Clip>
+    </Content>
+  </UI>
+
+
+  <!-- Selector and videos: the part home and search have in common. -->
+  <UI Name="GalleryBody">
+    <Properties>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+    </Properties>
+    <Rules>
+      <!-- A repeater with one item, so that every feed gets a fresh view with its own focus. -->
+      <Binding Source="[Gallery.Current]" Target="[FeedRepeater.Source]">
+        <Transformer><a:SingleItemTransformer/></Transformer>
+      </Binding>
+    </Rules>
+    <Content>
+      <Panel Layout="Form" Navigation="Column,TabGroup">
+        <Children>
+          <me:FeedSelector Gallery="[Gallery]">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0,188" Top="Parent,0" Right="Parent,1"/>
+            </LayoutInput>
+          </me:FeedSelector>
+          <Repeater Name="FeedRepeater" FocusOrder="0" Layout="Form">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0,50" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+            <Content>
+              <me:FeedView Feed="[RepeatedItem!a:VideoFeed]" Gallery="[Gallery]">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </me:FeedView>
+            </Content>
+          </Repeater>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+</Mcml>

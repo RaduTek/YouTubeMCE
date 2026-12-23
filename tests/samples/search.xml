@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xmlns:openSearch="http://a9.com/-/spec/opensearchrss/1.0/" xmlns:gd="http://schemas.google.com/g/2005" xmlns:yt="http://gdata.youtube.com/schemas/2007">
+<id>tag:youtube.com,2008:videos</id>
+  <updated>2026-12-23T11:27:50.000Z</updated>
+  <category scheme="http://schemas.google.com/g/2005#kind"
+            term="http://gdata.youtube.com/schemas/2007#video"/>
+  <title type="text">YouTube Videos matching: windows</title>
+  <logo>http://www.youtube.com/img/pic_youtubelogo_123x63.gif</logo>
+  
+  <link rel="self" type="application/atom+xml" href="http://localhost:5000/feeds/api/videos?q=windows&amp;max-results=3&amp;orderby=viewCount"/>
+  
+  <link rel="alternate" type="text/html" href="http://localhost:5000/results?search_query=windows"/>
+  
+  <link rel="next" type="application/atom+xml" href="http://localhost:5000/feeds/api/videos?q=windows&amp;max-results=3&amp;orderby=viewCount&amp;start-index=4"/>
+  <author>
+    <name>YouTube</name>
+    <uri>http://www.youtube.com/</uri>
+  </author>
+  <generator version="2.0" uri="http://gdata.youtube.com/">YouTube data API</generator>
+  <openSearch:totalResults>156966449</openSearch:totalResults>
+  <openSearch:startIndex>1</openSearch:startIndex>
+  <openSearch:itemsPerPage>3</openSearch:itemsPerPage>
+<entry>
+<id>tag:youtube.com,2008:video:2cMw2WhdRUs</id>
+    <published>2025-12-23T11:30:39.789Z</published>
+    <updated>2026-12-23T11:27:50.000Z</updated>
+    <category scheme="http://schemas.google.com/g/2005#kind"
+            term="http://gdata.youtube.com/schemas/2007#video"/>
+    <title type="text">Windows 10 support has ended | Windows 11 Pro and Intel</title>
+    <content type="text">Windows 10 standard support has ended. Stay on the right side of risk—upgrade now to the power of Windows 11 Pro PCs with ...</content>
+    <link rel="alternate" type="text/html"
+          href="http://localhost:5000/watch?v=2cMw2WhdRUs"/>
+    <link rel="self" type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/videos/2cMw2WhdRUs"/>
+    <link rel="http://gdata.youtube.com/schemas/2007#video.related"
+          type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/videos/2cMw2WhdRUs/related"/>
+    <link rel="http://gdata.youtube.com/schemas/2007#video.responses"
+          type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/videos/2cMw2WhdRUs/responses"/>
+    <author>
+      <name>Windows</name>
+      <displayName>Windows</displayName>
+      <uri>http://localhost:5000/feeds/api/users/Windows</uri>
+      <yt:userId>UCVGOyzms_XJNk_DHqrffXCw</yt:userId>
+    </author>
+    <gd:comments>
+      <gd:feedLink href="http://localhost:5000/feeds/api/videos/2cMw2WhdRUs/comments"
+                   countHint="0"/>
+    </gd:comments>
+    <media:group>
+      <media:title type="plain">Windows 10 support has ended | Windows 11 Pro and Intel</media:title>
+      <media:description type="plain">Windows 10 standard support has ended. Stay on the right side of risk—upgrade now to the power of Windows 11 Pro PCs with ...</media:description>
+      <media:player url="http://localhost:5000/watch?v=2cMw2WhdRUs"/>
+      <media:content url="http://localhost:5000/get_video?v=2cMw2WhdRUs&amp;q=hd1080"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="31"
+                     yt:format="37"/>
+      <media:content url="http://localhost:5000/get_video?v=2cMw2WhdRUs&amp;q=hd720"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="31"
+                     yt:format="22"/>
+      <media:content url="http://localhost:5000/get_video?v=2cMw2WhdRUs&amp;q=large"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="31"
+                     yt:format="35"/>
+      <media:content url="http://localhost:5000/get_video?v=2cMw2WhdRUs&amp;q=medium"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="31"
+                     yt:format="18" isDefault="true"/>
+      <media:content url="http://localhost:5000/get_video?v=2cMw2WhdRUs&amp;q=small"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="31"
+                     yt:format="5"/>
+      <media:content url="http://localhost:5000/get_video?v=2cMw2WhdRUs&amp;q=light"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="31"
+                     yt:format="17"/>
+      <media:thumbnail url="http://i.ytimg.com/vi/2cMw2WhdRUs/default.jpg" yt:name="hqdefault"
+                       height="360"
+                       width="480"
+                       time="00:00:00.000"/>
+      <media:thumbnail url="http://i.ytimg.com/vi/2cMw2WhdRUs/hqdefault.jpg" yt:name="poster"
+                       height="360"
+                       width="480"
+                       time="00:00:00.000"/>
+      <media:thumbnail url="http://i.ytimg.com/vi/2cMw2WhdRUs/default.jpg" yt:name="default"
+                       height="90"
+                       width="120"
+                       time="00:00:00.000"/>
+      <yt:duration seconds="31"/>
+      <yt:uploaded>2025-12-23T11:30:39.789Z</yt:uploaded>
+      <yt:uploaderId>UCVGOyzms_XJNk_DHqrffXCw</yt:uploaderId>
+      <yt:videoid id="2cMw2WhdRUs">2cMw2WhdRUs</yt:videoid>
+      <media:credit role="uploader"
+                    scheme="urn:youtube"
+                    yt:display="Windows">Windows</media:credit>
+    </media:group>
+    <gd:rating average="2.22"
+               max="5" min="1"
+               numRaters="6540"
+               rel="http://schemas.google.com/g/2005#overall"/>
+    <yt:statistics favoriteCount="0" viewCount="674172703"/>
+    <yt:rating numLikes="1990" numDislikes="4550"/>
+  </entry>
+<entry>
+<id>tag:youtube.com,2008:video:bFLow5StvvU</id>
+    <published>2009-12-26T17:58:16.385Z</published>
+    <updated>2026-12-23T11:27:50.000Z</updated>
+    <category scheme="http://schemas.google.com/g/2005#kind"
+            term="http://gdata.youtube.com/schemas/2007#video"/>
+    <title type="text">50 Cent - Window Shopper (Official Music Video)</title>
+    <content type="text">REMASTERED IN HD! Best of 50 Cent: https://goo.gl/PgrRic Subscribe here: https://goo.gl/o954jF Music video by 50 Cent ...</content>
+    <link rel="alternate" type="text/html"
+          href="http://localhost:5000/watch?v=bFLow5StvvU"/>
+    <link rel="self" type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/videos/bFLow5StvvU"/>
+    <link rel="http://gdata.youtube.com/schemas/2007#video.related"
+          type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/videos/bFLow5StvvU/related"/>
+    <link rel="http://gdata.youtube.com/schemas/2007#video.responses"
+          type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/videos/bFLow5StvvU/responses"/>
+    <author>
+      <name>50 Cent</name>
+      <displayName>50 Cent</displayName>
+      <uri>http://localhost:5000/feeds/api/users/UC8zJedg1f4sKnyuHWeS6vyw</uri>
+      <yt:userId>UC8zJedg1f4sKnyuHWeS6vyw</yt:userId>
+    </author>
+    <gd:comments>
+      <gd:feedLink href="http://localhost:5000/feeds/api/videos/bFLow5StvvU/comments"
+                   countHint="0"/>
+    </gd:comments>
+    <media:group>
+      <media:title type="plain">50 Cent - Window Shopper (Official Music Video)</media:title>
+      <media:description type="plain">REMASTERED IN HD! Best of 50 Cent: https://goo.gl/PgrRic Subscribe here: https://goo.gl/o954jF Music video by 50 Cent ...</media:description>
+      <media:player url="http://localhost:5000/watch?v=bFLow5StvvU"/>
+      <media:content url="http://localhost:5000/get_video?v=bFLow5StvvU&amp;q=hd1080"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="227"
+                     yt:format="37"/>
+      <media:content url="http://localhost:5000/get_video?v=bFLow5StvvU&amp;q=hd720"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="227"
+                     yt:format="22"/>
+      <media:content url="http://localhost:5000/get_video?v=bFLow5StvvU&amp;q=large"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="227"
+                     yt:format="35"/>
+      <media:content url="http://localhost:5000/get_video?v=bFLow5StvvU&amp;q=medium"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="227"
+                     yt:format="18" isDefault="true"/>
+      <media:content url="http://localhost:5000/get_video?v=bFLow5StvvU&amp;q=small"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="227"
+                     yt:format="5"/>
+      <media:content url="http://localhost:5000/get_video?v=bFLow5StvvU&amp;q=light"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="227"
+                     yt:format="17"/>
+      <media:thumbnail url="http://i.ytimg.com/vi/bFLow5StvvU/default.jpg" yt:name="hqdefault"
+                       height="360"
+                       width="480"
+                       time="00:00:00.000"/>
+      <media:thumbnail url="http://i.ytimg.com/vi/bFLow5StvvU/hqdefault.jpg" yt:name="poster"
+                       height="360"
+                       width="480"
+                       time="00:00:00.000"/>
+      <media:thumbnail url="http://i.ytimg.com/vi/bFLow5StvvU/default.jpg" yt:name="default"
+                       height="90"
+                       width="120"
+                       time="00:00:00.000"/>
+      <yt:duration seconds="227"/>
+      <yt:uploaded>2009-12-26T17:58:16.385Z</yt:uploaded>
+      <yt:uploaderId>UC8zJedg1f4sKnyuHWeS6vyw</yt:uploaderId>
+      <yt:videoid id="bFLow5StvvU">bFLow5StvvU</yt:videoid>
+      <media:credit role="uploader"
+                    scheme="urn:youtube"
+                    yt:display="50 Cent">50 Cent</media:credit>
+    </media:group>
+    <gd:rating average="4.88"
+               max="5" min="1"
+               numRaters="1865219"
+               rel="http://schemas.google.com/g/2005#overall"/>
+    <yt:statistics favoriteCount="0" viewCount="317000000"/>
+    <yt:rating numLikes="1811442" numDislikes="53777"/>
+  </entry>
+<entry>
+<id>tag:youtube.com,2008:video:7j6C9METNm0</id>
+    <published>2026-12-23T11:30:39.790Z</published>
+    <updated>2026-12-23T11:27:50.000Z</updated>
+    <category scheme="http://schemas.google.com/g/2005#kind"
+            term="http://gdata.youtube.com/schemas/2007#video"/>
+    <title type="text">Cigarettes out the Window</title>
+    <content type="text">Provided to YouTube by TV Girl Cigarettes out the Window · TV Girl Who Really Cares ℗ 2016 TV Girl Released on: 2016-02-25 ...</content>
+    <link rel="alternate" type="text/html"
+          href="http://localhost:5000/watch?v=7j6C9METNm0"/>
+    <link rel="self" type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/videos/7j6C9METNm0"/>
+    <link rel="http://gdata.youtube.com/schemas/2007#video.related"
+          type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/videos/7j6C9METNm0/related"/>
+    <link rel="http://gdata.youtube.com/schemas/2007#video.responses"
+          type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/videos/7j6C9METNm0/responses"/>
+    <author>
+      <name>TV Girl</name>
+      <displayName>TV Girl</displayName>
+      <uri>http://localhost:5000/feeds/api/users/UCakexY9Khc2vKLgrf29svzQ</uri>
+      <yt:userId>UCakexY9Khc2vKLgrf29svzQ</yt:userId>
+    </author>
+    <gd:comments>
+      <gd:feedLink href="http://localhost:5000/feeds/api/videos/7j6C9METNm0/comments"
+                   countHint="0"/>
+    </gd:comments>
+    <media:group>
+      <media:title type="plain">Cigarettes out the Window</media:title>
+      <media:description type="plain">Provided to YouTube by TV Girl Cigarettes out the Window · TV Girl Who Really Cares ℗ 2016 TV Girl Released on: 2016-02-25 ...</media:description>
+      <media:player url="http://localhost:5000/watch?v=7j6C9METNm0"/>
+      <media:content url="http://localhost:5000/get_video?v=7j6C9METNm0&amp;q=hd1080"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="199"
+                     yt:format="37"/>
+      <media:content url="http://localhost:5000/get_video?v=7j6C9METNm0&amp;q=hd720"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="199"
+                     yt:format="22"/>
+      <media:content url="http://localhost:5000/get_video?v=7j6C9METNm0&amp;q=large"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="199"
+                     yt:format="35"/>
+      <media:content url="http://localhost:5000/get_video?v=7j6C9METNm0&amp;q=medium"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="199"
+                     yt:format="18" isDefault="true"/>
+      <media:content url="http://localhost:5000/get_video?v=7j6C9METNm0&amp;q=small"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="199"
+                     yt:format="5"/>
+      <media:content url="http://localhost:5000/get_video?v=7j6C9METNm0&amp;q=light"
+                     type="video/mp4"
+                     medium="video"
+                     expression="full"
+                     duration="199"
+                     yt:format="17"/>
+      <media:thumbnail url="http://i.ytimg.com/vi/7j6C9METNm0/default.jpg" yt:name="hqdefault"
+                       height="360"
+                       width="480"
+                       time="00:00:00.000"/>
+      <media:thumbnail url="http://i.ytimg.com/vi/7j6C9METNm0/hqdefault.jpg" yt:name="poster"
+                       height="360"
+                       width="480"
+                       time="00:00:00.000"/>
+      <media:thumbnail url="http://i.ytimg.com/vi/7j6C9METNm0/default.jpg" yt:name="default"
+                       height="90"
+                       width="120"
+                       time="00:00:00.000"/>
+      <yt:duration seconds="199"/>
+      <yt:uploaded>2026-12-23T11:30:39.790Z</yt:uploaded>
+      <yt:uploaderId>UCakexY9Khc2vKLgrf29svzQ</yt:uploaderId>
+      <yt:videoid id="7j6C9METNm0">7j6C9METNm0</yt:videoid>
+      <media:credit role="uploader"
+                    scheme="urn:youtube"
+                    yt:display="TV Girl">TV Girl</media:credit>
+    </media:group>
+    <gd:rating average="4.93"
+               max="5" min="1"
+               numRaters="2193858"
+               rel="http://schemas.google.com/g/2005#overall"/>
+    <yt:statistics favoriteCount="0" viewCount="242842291"/>
+    <yt:rating numLikes="2154479" numDislikes="39379"/>
+  </entry>
+</feed>

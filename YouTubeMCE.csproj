@@ -1,0 +1,120 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <Platform Condition="'$(Platform)' == ''">AnyCPU</Platform>
+    <ProjectGuid>{30042613-80E4-4BC0-8594-D39DBC111693}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>YouTubeMCE</RootNamespace>
+    <AssemblyName>YouTubeMCE</AssemblyName>
+    <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <!-- build.ps1 and test.ps1 use the compiler that comes with Windows, which stops at C# 5. -->
+    <LangVersion>5</LangVersion>
+    <Prefer32Bit>false</Prefer32Bit>
+    <!-- Needed for the auto-incremented assembly version. -->
+    <Deterministic>false</Deterministic>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>src\YouTubeMCE.snk</AssemblyOriginatorKeyFile>
+    <EHome>$(windir)\ehome</EHome>
+  </PropertyGroup>
+  <!-- Both configurations build to bin\, where install.ps1 and tools\preview.ps1 look. -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <!-- F5 opens the installed plugin in Media Center, so run install.ps1 after building. -->
+  <PropertyGroup>
+    <StartAction>Program</StartAction>
+    <StartProgram>$(EHome)\ehshell.exe</StartProgram>
+    <StartArguments>/nostartupanimation "/entrypoint:{0fb03130-4486-4120-a8d6-1762ba082a72}\{8b66ec09-f290-422c-855a-5f02bb42d73f}"</StartArguments>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Media Center 6.1, from Windows 7. 6.3 redirects these to itself. See README.md. -->
+    <Reference Include="Microsoft.MediaCenter, Version=6.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
+      <SpecificVersion>True</SpecificVersion>
+      <HintPath>lib\MediaCenter61\Microsoft.MediaCenter.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Microsoft.MediaCenter.UI, Version=6.1.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
+      <SpecificVersion>True</SpecificVersion>
+      <HintPath>lib\MediaCenter61\Microsoft.MediaCenter.UI.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="src\Code\AddIn.cs" />
+    <Compile Include="src\Code\App.cs" />
+    <Compile Include="src\Code\AppSettings.cs" />
+    <Compile Include="src\Code\Format.cs" />
+    <Compile Include="src\Code\GalleryModel.cs" />
+    <Compile Include="src\Code\GDataClient.cs" />
+    <Compile Include="src\Code\GDataModels.cs" />
+    <Compile Include="src\Code\GDataParser.cs" />
+    <Compile Include="src\Code\HomeFeed.cs" />
+    <Compile Include="src\Code\PreviewModel.cs" />
+    <Compile Include="src\Code\SettingsModel.cs" />
+    <Compile Include="src\Code\ShellControls.cs" />
+    <Compile Include="src\Code\SingleItemTransformer.cs" />
+    <Compile Include="src\Code\TileRaiser.cs" />
+    <Compile Include="src\Code\VideoDetails.cs" />
+    <Compile Include="src\Code\VideoFeed.cs" />
+    <Compile Include="src\Code\VideoItem.cs" />
+    <Compile Include="src\Code\Worker.cs" />
+  </ItemGroup>
+  <!-- Pages: packed into the DLL by the PackMarkup target below. -->
+  <ItemGroup>
+    <AvailableItemName Include="Markup" />
+    <Markup Include="src\Markup\Controls.mcml" />
+    <Markup Include="src\Markup\Details.mcml" />
+    <Markup Include="src\Markup\Home.mcml" />
+    <Markup Include="src\Markup\Search.mcml" />
+    <Markup Include="src\Markup\Settings.mcml" />
+    <Markup Include="src\Markup\Styles.mcml" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="src\Application.png" />
+    <None Include="src\Preview\Preview.mcml" />
+    <None Include="src\Preview\PreviewDetails.mcml" />
+    <None Include="src\Registration.xml" />
+    <None Include="src\YouTubeMCE.snk" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+
+  <PropertyGroup>
+    <RunScript>powershell.exe -NoProfile -ExecutionPolicy Bypass -File</RunScript>
+    <PackedMarkup>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)YouTubeMCE.Resources.resources</PackedMarkup>
+  </PropertyGroup>
+  <Target Name="PackMarkup" BeforeTargets="AssignTargetPaths" Inputs="@(Markup);tools\pack-markup.ps1;$(MSBuildProjectFullPath)" Outputs="$(PackedMarkup)">
+    <Exec Command="$(RunScript) &quot;$(MSBuildProjectDirectory)\tools\pack-markup.ps1&quot; -Out &quot;$(PackedMarkup)&quot;" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(PackedMarkup)">
+        <LogicalName>YouTubeMCE.Resources.resources</LogicalName>
+      </EmbeddedResource>
+      <FileWrites Include="$(PackedMarkup)" />
+    </ItemGroup>
+  </Target>
+  <!-- Writes bin\Registration.xml and checks the markup. /p:VerifyMarkup=false skips the check. -->
+  <Target Name="FinishBuild" AfterTargets="Build">
+    <PropertyGroup>
+      <FinishArguments Condition="'$(VerifyMarkup)' == 'false'">-NoVerify</FinishArguments>
+    </PropertyGroup>
+    <Exec Command="$(RunScript) &quot;$(MSBuildProjectDirectory)\tools\finish-build.ps1&quot; $(FinishArguments)" />
+  </Target>
+</Project>

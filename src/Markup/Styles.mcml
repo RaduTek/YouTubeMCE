@@ -1,0 +1,53 @@
+<Mcml xmlns="http://schemas.microsoft.com/2008/mcml"
+      xmlns:cor="assembly://MsCorLib/System">
+
+  <!-- Media Center's own colors, fonts and artwork. The values are copied from  -->
+  <!-- Colors.mcml and FontNames.mcml in Microsoft.MediaCenter.Shell.dll, so the -->
+  <!-- gallery and details pages don't depend on the shell's private markup.     -->
+
+  <Color Name="OffWhite" Color="255,242,242,242"/>
+  <Color Name="LightBlue" Color="255,151,217,255"/>
+  <Color Name="MediumBlue" Color="255,2,166,212"/>
+  <Color Name="ThumbFill" Color="255,16,16,16"/>
+  <Color Name="Shade" Color="178,16,16,16"/>
+
+  <Font Name="PageTitle" FontName="Segoe Media Center Light" FontSize="48"/>
+  <Font Name="TabTitle" FontName="Segoe Media Center Light" FontSize="30"/>
+  <Font Name="PivotChosen" FontName="Segoe Media Center Semibold" FontSize="22"/>
+  <Font Name="ItemTitle" FontName="Segoe Media Center Semibold" FontSize="20"/>
+  <Font Name="Body" FontName="Segoe Media Center" FontSize="20"/>
+  <Font Name="Command" FontName="Segoe Media Center" FontSize="18"/>
+  <Font Name="CommandFocus" FontName="Segoe Media Center Semibold" FontSize="18"/>
+  <Font Name="Small" FontName="Segoe Media Center" FontSize="16"/>
+  <Font Name="SmallBold" FontName="Segoe Media Center Semibold" FontSize="14"/>
+
+  <Image Name="Selector" Source="res://ehres!Selector.png" NineGrid="9,9,9,9"/>
+
+  <Animation Name="FadeIn" Type="Show">
+    <Keyframes>
+      <AlphaKeyframe Time="0" Value="0"/>
+      <AlphaKeyframe Time="0.3" Value="1"/>
+    </Keyframes>
+  </Animation>
+  <Animation Name="FadeOut" Type="Hide">
+    <Keyframes>
+      <AlphaKeyframe Time="0" Value="1" RelativeTo="Current"/>
+      <AlphaKeyframe Time="0.2" Value="0"/>
+    </Keyframes>
+  </Animation>
+
+  <!-- Smooth scrolling and focus growth, with the timing of the native gallery. -->
+  <Animation Name="Move" Type="Move">
+    <Keyframes>
+      <PositionKeyframe Time="0" RelativeTo="Current" Interpolation="Log,2"/>
+      <PositionKeyframe Time="0.3" RelativeTo="Final"/>
+    </Keyframes>
+  </Animation>
+  <Animation Name="Grow" Type="Scale" CenterPointPercent="0.5,0.5,0">
+    <Keyframes>
+      <ScaleKeyframe Time="0" RelativeTo="Current" Interpolation="Log,2"/>
+      <ScaleKeyframe Time="0.25" RelativeTo="Final"/>
+    </Keyframes>
+  </Animation>
+
+</Mcml>

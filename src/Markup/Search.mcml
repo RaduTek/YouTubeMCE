@@ -1,0 +1,46 @@
+<Mcml xmlns="http://schemas.microsoft.com/2008/mcml"
+      xmlns:a="assembly://YouTubeMCE/YouTubeMCE"
+      xmlns:c="resx://YouTubeMCE/YouTubeMCE.Resources/Controls"
+      xmlns:ctl="res://Microsoft.MediaCenter.Shell!Controls.mcml">
+
+  <!-- Like the home page, with Media Center's own edit box at the top (it brings the -->
+  <!-- on-screen keyboard with it) and the sort orders in the selector.               -->
+  <UI Name="Search">
+    <Properties>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+    </Properties>
+    <Content>
+      <Panel Layout="Form" Navigation="Column">
+        <Children>
+          <Panel FocusOrder="0">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0,186" Top="Parent,0,66"/>
+            </LayoutInput>
+            <Layout><FlowLayout Orientation="Horizontal" ItemAlignment="Center"/></Layout>
+            <Children>
+              <Panel MinimumSize="38,32" MaximumSize="38,32" Layout="Center">
+                <Children>
+                  <Graphic Content="res://ehres!Browse.Cmd.Search.png" SizingPolicy="SizeToConstraint"
+                           MinimumSize="29,24" MaximumSize="29,24"/>
+                </Children>
+              </Panel>
+              <ctl:Edit Model="[Gallery.SearchText]" ContentMinSize="420,32" ContentMaxSize="420,32"/>
+            </Children>
+          </Panel>
+          <c:GalleryBody Gallery="[Gallery]" FocusOrder="1">
+            <LayoutInput>
+              <!-- Below the commands, or Down wouldn't lead here from them. -->
+              <FormLayoutInput Left="Parent,0" Top="Parent,0,122" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </c:GalleryBody>
+          <c:PageTitle Title="[Gallery.Title]">
+            <LayoutInput>
+              <FormLayoutInput Right="Parent,1,-53" Top="Parent,0,28"/>
+            </LayoutInput>
+          </c:PageTitle>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+</Mcml>
