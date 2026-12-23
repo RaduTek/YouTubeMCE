@@ -12,6 +12,10 @@
     </Properties>
     <Content>
       <Panel Layout="Form">
+        <Animations>
+          <Animation Animation="animation://s:PageShow"/>
+          <Animation Animation="animation://s:PageHide"/>
+        </Animations>
         <Children>
           <c:PageTitle Title="settings">
             <LayoutInput>
@@ -21,7 +25,7 @@
           <!-- Not "Column": that would keep Right from reaching the "+" of the quality setting. -->
           <Panel Navigation="ContainVertical,RememberFocus">
             <LayoutInput>
-              <FormLayoutInput Left="Parent,0,224" Top="Parent,0,170" Right="Parent,1,-200"/>
+              <FormLayoutInput Left="Parent,0,224" Top="Parent,0.5,-190" Right="Parent,1,-200"/>
             </LayoutInput>
             <Layout><FlowLayout Orientation="Vertical" Spacing="8,0"/></Layout>
             <Children>

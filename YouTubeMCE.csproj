@@ -68,6 +68,7 @@
     <Compile Include="src\Code\GDataModels.cs" />
     <Compile Include="src\Code\GDataParser.cs" />
     <Compile Include="src\Code\HomeFeed.cs" />
+    <Compile Include="src\Code\InsetWatcher.cs" />
     <Compile Include="src\Code\PreviewModel.cs" />
     <Compile Include="src\Code\SettingsModel.cs" />
     <Compile Include="src\Code\ShellControls.cs" />
@@ -98,6 +99,7 @@
     <None Include="src\Application.png" />
     <None Include="src\Preview\Preview.mcml" />
     <None Include="src\Preview\PreviewDetails.mcml" />
+    <None Include="src\Preview\PreviewInset.mcml" />
     <None Include="src\Registration.xml" />
     <None Include="src\Tile.Focused.png" />
     <None Include="src\Tile.Search.Focused.png" />

@@ -23,6 +23,7 @@ namespace YouTubeMCE
         private string searchedText = "";
         private VideoDetails details;
         private bool insetFocused;
+        private bool navigationFocused;
 
         private GalleryModel(App app, string title) : base(app, title)
         {
@@ -115,6 +116,7 @@ namespace YouTubeMCE
                 details = value;
                 FirePropertyChanged("TakesInput");
                 FirePropertyChanged("HasDetails");
+                FireFocusChanged();
                 FirePropertyChanged("Details");
             }
         }
@@ -159,7 +161,7 @@ namespace YouTubeMCE
         /// <summary>Whether something is playing in the corner. Set by the markup.</summary>
         public bool InsetActive { get; set; }
 
-        /// <summary>Whether the video in the corner has the focus. Set by the markup.</summary>
+        /// <summary>Whether the video in the corner has the focus. Set by the InsetWatcher.</summary>
         public bool InsetFocused
         {
             get { return insetFocused; }
@@ -167,8 +169,47 @@ namespace YouTubeMCE
             {
                 if (insetFocused == value) return;
                 insetFocused = value;
+                if (value) navigationFocused = false;
                 FirePropertyChanged("InsetFocused");
+                FireFocusChanged();
             }
+        }
+
+        // ---- What is in use ---------------------------------------------------
+
+        /// <summary>
+        /// Whether the commands or the selector were the last to have the focus, rather than the
+        /// videos. Set by the markup when one of them gets it, so it doesn't flicker in between.
+        /// </summary>
+        public bool NavigationFocused
+        {
+            get { return navigationFocused; }
+            set
+            {
+                if (navigationFocused == value) return;
+                navigationFocused = value;
+                FireFocusChanged();
+            }
+        }
+
+        /// <summary>Whether the videos step back because something else on the page has the focus.</summary>
+        public bool VideosStepBack { get { return navigationFocused || insetFocused; } }
+
+        /// <summary>Whether they fade out towards the top, where the commands and the selector are.</summary>
+        public bool VideosFadeUp { get { return navigationFocused && !insetFocused; } }
+
+        /// <summary>Whether the videos are see-through, for whatever reason.</summary>
+        public bool StepsBack { get { return HasDetails || VideosStepBack; } }
+
+        public bool InsetDimmed { get { return HasDetails || VideosFadeUp; } }
+
+        private void FireFocusChanged()
+        {
+            FirePropertyChanged("NavigationFocused");
+            FirePropertyChanged("VideosStepBack");
+            FirePropertyChanged("VideosFadeUp");
+            FirePropertyChanged("StepsBack");
+            FirePropertyChanged("InsetDimmed");
         }
 
         /// <summary>

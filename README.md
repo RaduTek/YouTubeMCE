@@ -74,7 +74,7 @@ A debug build looks for updates at the address in the string value `UpdateUrl` i
 | `tools\pack-markup.ps1`, `finish-build.ps1` | Build steps shared by `build.ps1` and the Visual Studio project |
 | `src\Preview` | Pages for McmlPad only |
 
-`build.ps1 -DebugBuild` followed by `tools\preview.ps1` shows the home page in McmlPad without installing anything. `-Page PreviewDetails` shows it with the details open. The video in the corner only shows up in Media Center. Search and Settings can't be shown there: the edit box (`EditBox.mcml`) and Media Center's own spinner (`ShellControls.cs`) need Media Center's shell DLL, which McmlPad can't load.
+`build.ps1 -DebugBuild` followed by `tools\preview.ps1` shows the home page in McmlPad without installing anything. `-Page PreviewDetails` shows it with the details open, and `-Page PreviewInset` as if the video in the corner had the focus. That video itself only shows up in Media Center. Search and Settings can't be shown there: the edit box (`EditBox.mcml`) and Media Center's own spinner (`ShellControls.cs`) need Media Center's shell DLL, which McmlPad can't load.
 
 An installed debug build can load the pages from the source folder. Set the string value `DevMarkup` in `HKCU\Software\YouTubeMCE` to `file://<repo>\src\Markup\`, and changes show up when a page is reopened. `Details`, `Controls` and `Styles` still come from the DLL.
 
@@ -85,3 +85,4 @@ Things to know when changing the markup:
 - Default values under `Properties` are shared by all instances of a UI. Put a `Command` that belongs to one instance under `Locals`.
 - Media Center's own `Edit` control crashes add-ins when it opens the on-screen keyboard. Use `EditBox`.
 - `FlowLayout` silently drops children that don't fit.
+- `NowPlaying` never gives an add-in's UI the focus: `Input.DeepKeyFocus` stays false while the video in the corner has it. Use `Gallery.InsetFocused`, which `InsetWatcher` sets.

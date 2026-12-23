@@ -37,6 +37,22 @@
     </Keyframes>
   </Animation>
 
+  <!-- One page making way for the next, with the timing of the shell. Every page needs both on  -->
+  <!-- its root: a page that is left stays in full view until all animations in it have ended.  -->
+  <Animation Name="PageShow" Type="Show">
+    <Keyframes>
+      <AlphaKeyframe Time="0" Value="0"/>
+      <AlphaKeyframe Time="0.2" Value="0"/>
+      <AlphaKeyframe Time="0.4" Value="1"/>
+    </Keyframes>
+  </Animation>
+  <Animation Name="PageHide" Type="Hide">
+    <Keyframes>
+      <AlphaKeyframe Time="0" RelativeTo="Current"/>
+      <AlphaKeyframe Time="0.2" Value="0"/>
+    </Keyframes>
+  </Animation>
+
   <Animation Name="CaretBlink" Type="Show" Loop="-1">
     <Keyframes>
       <AlphaKeyframe Time="0" Value="0" Interpolation="SCurve"/>
@@ -44,6 +60,33 @@
       <AlphaKeyframe Time="0.6" Value="1" Interpolation="SCurve"/>
       <AlphaKeyframe Time="1.1" Value="1" Interpolation="SCurve"/>
       <AlphaKeyframe Time="1.2" Value="0"/>
+    </Keyframes>
+  </Animation>
+
+  <!-- What isn't in use steps back: the page behind the details, and the gallery while the -->
+  <!-- video in the corner has the focus. Timing from BrowseAnimations.mcml in the shell.   -->
+  <Animation Name="RecedeMove" Type="Move">
+    <Keyframes>
+      <PositionKeyframe Time="0" RelativeTo="Current" Interpolation="Log,4"/>
+      <PositionKeyframe Time="0.3" RelativeTo="Final"/>
+    </Keyframes>
+  </Animation>
+  <Animation Name="RecedeScale" Type="Scale">
+    <Keyframes>
+      <ScaleKeyframe Time="0" RelativeTo="Current" Interpolation="Log,4"/>
+      <ScaleKeyframe Time="0.3" RelativeTo="Final"/>
+    </Keyframes>
+  </Animation>
+  <Animation Name="RecedeScaleCentered" Type="Scale" CenterPointPercent="0.5,0.5,0">
+    <Keyframes>
+      <ScaleKeyframe Time="0" RelativeTo="Current" Interpolation="Log,4"/>
+      <ScaleKeyframe Time="0.3" RelativeTo="Final"/>
+    </Keyframes>
+  </Animation>
+  <Animation Name="RecedeAlpha" Type="Alpha">
+    <Keyframes>
+      <AlphaKeyframe Time="0" RelativeTo="Current"/>
+      <AlphaKeyframe Time="0.3" RelativeTo="Final"/>
     </Keyframes>
   </Animation>
 

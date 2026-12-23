@@ -2,6 +2,7 @@
       xmlns:a="assembly://YouTubeMCE/YouTubeMCE"
       xmlns:c="resx://YouTubeMCE/YouTubeMCE.Resources/Controls"
       xmlns:d="resx://YouTubeMCE/YouTubeMCE.Resources/Details"
+      xmlns:s="resx://YouTubeMCE/YouTubeMCE.Resources/Styles"
       xmlns:me="Me">
 
   <!-- Standard feeds, with "search" and "settings" at the top. -->
@@ -11,6 +12,10 @@
     </Properties>
     <Content>
       <Panel Layout="Form">
+        <Animations>
+          <Animation Animation="animation://s:PageShow"/>
+          <Animation Animation="animation://s:PageHide"/>
+        </Animations>
         <Children>
           <d:DetailsLayer Gallery="[Gallery]">
             <LayoutInput>
@@ -28,44 +33,65 @@
   </UI>
 
 
-  <!-- Takes no input while the details are open, or it would get the focus now and then. -->
-  <UI Name="HomeGallery">
+  <UI Name="HomeGallery" BaseUI="c:GalleryPage">
+    <Content>
+      <Panel Name="Page" Layout="Form" Navigation="Column" CenterPointPercent="0.5,0.5,0">
+        <Animations>
+          <Animation Animation="animation://s:RecedeScaleCentered"/>
+          <Animation Animation="animation://s:RecedeAlpha"/>
+        </Animations>
+        <Children>
+          <me:HomeCommands Name="Commands" Gallery="[Gallery]">
+            <LayoutInput>
+              <!-- From the middle: like the shell, as if the page was 720 high and centered. -->
+              <FormLayoutInput Left="Parent,0,186" Top="Parent,0.5,-288"/>
+            </LayoutInput>
+            <Animations>
+              <Animation Animation="animation://s:RecedeMove"/>
+              <Animation Animation="animation://s:RecedeScale"/>
+              <Animation Animation="animation://s:RecedeAlpha"/>
+            </Animations>
+          </me:HomeCommands>
+          <c:GalleryBody Gallery="[Gallery]" FocusOrder="0">
+            <LayoutInput>
+              <!-- Below the commands, or Down wouldn't lead here from them. -->
+              <FormLayoutInput Left="Parent,0" Top="Parent,0.5,-248" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </c:GalleryBody>
+          <c:PageTitle Name="Title" Title="[Gallery.Title]">
+            <LayoutInput>
+              <FormLayoutInput Right="Parent,1,-53" Top="Parent,0,28"/>
+            </LayoutInput>
+            <Animations>
+              <Animation Animation="animation://s:RecedeAlpha"/>
+            </Animations>
+          </c:PageTitle>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- "search" and "settings", and "update available" when there is one. -->
+  <UI Name="HomeCommands">
     <Properties>
       <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
     </Properties>
     <Rules>
-      <Binding Source="[Gallery.TakesInput]" Target="[Input.Enabled]"/>
       <Binding Source="[Gallery.Updates.Available]" Target="[Update.Visible]"/>
+      <Condition Source="[Input.DeepKeyFocus]" SourceValue="true" Target="[Gallery.NavigationFocused]" Value="true"/>
     </Rules>
     <Content>
-      <Panel Layout="Form" Navigation="Column">
+      <Panel Navigation="Row,RememberFocus">
+        <Layout><FlowLayout Orientation="Horizontal" Spacing="10,0"/></Layout>
         <Children>
-          <Panel Navigation="Row,RememberFocus">
-            <LayoutInput>
-              <FormLayoutInput Left="Parent,0,186" Top="Parent,0,72"/>
-            </LayoutInput>
-            <Layout><FlowLayout Orientation="Horizontal" Spacing="10,0"/></Layout>
-            <Children>
-              <c:CommandButton Command="[Gallery.GoSearch]"
-                               Icon="res://ehres!Browse.Cmd.Search.png"
-                               IconFocus="res://ehres!Browse.Cmd.Search.Focus.png"/>
-              <c:CommandButton Command="[Gallery.GoSettings]"
-                               Icon="res://ehres!Browse.Cmd.Settings.png"
-                               IconFocus="res://ehres!Browse.Cmd.Settings.Focus.png"/>
-              <c:CommandButton Name="Update" Command="[Gallery.Updates.Command]" Visible="false"/>
-            </Children>
-          </Panel>
-          <c:GalleryBody Gallery="[Gallery]" FocusOrder="0">
-            <LayoutInput>
-              <!-- Below the commands, or Down wouldn't lead here from them. -->
-              <FormLayoutInput Left="Parent,0" Top="Parent,0,122" Right="Parent,1" Bottom="Parent,1"/>
-            </LayoutInput>
-          </c:GalleryBody>
-          <c:PageTitle Title="[Gallery.Title]">
-            <LayoutInput>
-              <FormLayoutInput Right="Parent,1,-53" Top="Parent,0,28"/>
-            </LayoutInput>
-          </c:PageTitle>
+          <c:CommandButton Command="[Gallery.GoSearch]"
+                           Icon="res://ehres!Browse.Cmd.Search.png"
+                           IconFocus="res://ehres!Browse.Cmd.Search.Focus.png"/>
+          <c:CommandButton Command="[Gallery.GoSettings]"
+                           Icon="res://ehres!Browse.Cmd.Settings.png"
+                           IconFocus="res://ehres!Browse.Cmd.Settings.Focus.png"/>
+          <c:CommandButton Name="Update" Command="[Gallery.Updates.Command]" Visible="false"/>
         </Children>
       </Panel>
     </Content>

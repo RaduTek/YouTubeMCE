@@ -15,7 +15,7 @@
       <Binding Source="[Gallery.Details]" Target="[Layer.Source]">
         <Transformer><a:SingleItemTransformer/></Transformer>
       </Binding>
-      <Binding Source="[Gallery.HasDetails]" Target="[Shade.Visible]"/>
+      <Binding Source="[Gallery.HasDetails]" Target="[Outside.Visible]"/>
     </Rules>
     <Content>
       <Panel Layout="Form">
@@ -34,9 +34,8 @@
               </me:DetailsPopup>
             </Content>
           </Repeater>
-          <!-- A click next to the panel closes it. Not part of the popup, so that the gallery -->
-          <!-- stays dimmed when a related video replaces it.                                  -->
-          <me:Outside Name="Shade" Command="[Gallery.Close]" Visible="false">
+          <!-- A click next to the panel closes it. -->
+          <me:Outside Name="Outside" Command="[Gallery.Close]" Visible="false">
             <LayoutInput>
               <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
             </LayoutInput>
@@ -47,7 +46,7 @@
   </UI>
 
 
-  <!-- The panel Media Center shows for a movie or program, over the dimmed gallery. Sizes, -->
+  <!-- The panel Media Center shows for a movie or program, over the gallery. Sizes,        -->
   <!-- artwork, keys and animations follow SlideDeck.mcml, Slide.mcml, NavPanel.mcml and    -->
   <!-- SlideAnimations.mcml in the shell, and SlideDeck.Details.mcml in ehres.              -->
   <UI Name="DetailsPopup">
@@ -279,6 +278,18 @@
                   <FormLayoutInput Left="Parent,0" Top="Parent,0,263" Right="Parent,1" Bottom="Parent,1,100"/>
                 </LayoutInput>
               </Graphic>
+
+              <!-- The panel's shadow on the gallery. -->
+              <Graphic Content="res://ehres!Slide.Shadow.Left.png" SizingPolicy="SizeToConstraint">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0,-81" Top="Parent,0,-100" Right="Parent,0" Bottom="Parent,1,100"/>
+                </LayoutInput>
+              </Graphic>
+              <Graphic Content="res://ehres!Slide.Shadow.Right.png" SizingPolicy="SizeToConstraint">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,1" Top="Parent,0,-100" Right="Parent,1,81" Bottom="Parent,1,100"/>
+                </LayoutInput>
+              </Graphic>
             </Children>
           </Panel>
         </Children>
@@ -287,7 +298,7 @@
   </UI>
 
 
-  <!-- Dims the gallery, and keeps the mouse away from it. -->
+  <!-- Invisible. Keeps the mouse away from the gallery, which steps back by itself. -->
   <UI Name="Outside">
     <Properties>
       <ICommand Name="Command" ICommand="$Required"/>
@@ -300,11 +311,7 @@
       <Default Target="[Clicker.Command]" Value="[Command]"/>
     </Rules>
     <Content>
-      <ColorFill Content="color://s:Shade" MouseInteractive="true">
-        <Animations>
-          <Animation Animation="animation://s:FadeIn"/>
-        </Animations>
-      </ColorFill>
+      <Panel MouseInteractive="true"/>
     </Content>
   </UI>
 
