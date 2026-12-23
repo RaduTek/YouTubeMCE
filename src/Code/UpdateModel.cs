@@ -32,6 +32,7 @@ namespace YouTubeMCE
         private UpdateInfo update;
         private string status = "Version " + Installed;
         private bool busy;
+        private bool isChecking;
 
         public UpdateModel(App app) : base(app, "updates")
         {
@@ -48,6 +49,13 @@ namespace YouTubeMCE
         {
             get { return status; }
             private set { if (status != value) { status = value; FirePropertyChanged("Status"); } }
+        }
+
+        /// <summary>Whether the user is waiting for a check. Not during the silent one at startup.</summary>
+        public bool IsChecking
+        {
+            get { return isChecking; }
+            private set { if (isChecking != value) { isChecking = value; FirePropertyChanged("IsChecking"); } }
         }
 
         /// <summary>The check at startup: at most one a day, and silent if it fails.</summary>
@@ -81,11 +89,13 @@ namespace YouTubeMCE
             if (busy) return;
             busy = true;
             if (report) Status = "Checking...";
+            IsChecking = report;
             Worker.Run(
                 delegate { return Updates.GetLatest(BaseUrl, UpdateKey.Public); },
                 delegate(UpdateInfo latest)
                 {
                     busy = false;
+                    IsChecking = false;
                     if (latest.Version > Installed)
                     {
                         update = latest;
@@ -100,6 +110,7 @@ namespace YouTubeMCE
                 delegate(Exception error)
                 {
                     busy = false;
+                    IsChecking = false;
                     Debug.WriteLine("YouTubeMCE: update check failed: " + error);
                     if (report) Status = "Couldn't check for updates. Try again later.";
                 });

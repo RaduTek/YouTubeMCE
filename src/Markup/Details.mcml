@@ -24,10 +24,17 @@
         <Transformer><a:SingleItemTransformer/></Transformer>
       </Binding>
       <Binding Source="[Gallery.HasDetails]" Target="[Outside.Visible]"/>
+      <Binding Source="[Gallery.IsBusy]" Target="[Busy.IsBusy]"/>
     </Rules>
     <Content>
       <Panel Layout="Form">
         <Children>
+          <!-- In front of everything. -->
+          <c:Throbber Name="Busy">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </c:Throbber>
           <m:MenuLayer Gallery="[Gallery]">
             <LayoutInput>
               <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>

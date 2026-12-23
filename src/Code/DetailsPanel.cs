@@ -26,6 +26,9 @@ namespace YouTubeMCE
         /// <summary>For the Play key.</summary>
         public virtual Command Play { get { return null; } }
 
+        /// <summary>Whether what it shows is still loading. Gallery.UpdateBusy has to be called when it changes.</summary>
+        public virtual bool IsLoading { get { return false; } }
+
         /// <summary>Called when the panel appears, also when the user comes back to it.</summary>
         public abstract void OnShown();
     }
@@ -52,6 +55,7 @@ namespace YouTubeMCE
         public Command GoToChannel { get { return goToChannel; } }
         /// <summary>Plays the focused video.</summary>
         public override Command Play { get { return play; } }
+        public override bool IsLoading { get { return videos.IsLoading; } }
 
         public override void OnShown()
         {

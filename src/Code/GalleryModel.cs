@@ -32,6 +32,7 @@ namespace YouTubeMCE
         private readonly Timer slideTimer;
         private int chosenIndex;
         private int slideDirection;
+        private bool isBusy;
         private string searchedText = "";
         private DetailsPanel details;
         private ChannelItem channel;
@@ -150,6 +151,7 @@ namespace YouTubeMCE
                 chooseTimer.Stop();
                 if (Current.HasItems) slideTimer.Start();
                 else chooseTimer.Start();
+                UpdateBusy();
             };
             Current.EnsureLoaded();
         }
@@ -215,6 +217,23 @@ namespace YouTubeMCE
         /// </summary>
         public bool FocusVideos { get; set; }
 
+        // ---- Loading ----------------------------------------------------------
+
+        /// <summary>
+        /// Whether what is in front, the details or else the gallery, is still loading, or a video
+        /// is being prepared.
+        /// </summary>
+        public bool IsBusy { get { return isBusy; } }
+
+        /// <summary>Called when that can have changed.</summary>
+        public void UpdateBusy()
+        {
+            bool busy = app.Player.IsPreparing || (details != null ? details.IsLoading : Current.IsLoading);
+            if (isBusy == busy) return;
+            isBusy = busy;
+            FirePropertyChanged("IsBusy");
+        }
+
         // ---- Channel ----------------------------------------------------------
 
         /// <summary>The channel this page is about, or null on the other pages.</summary>
@@ -254,6 +273,7 @@ namespace YouTubeMCE
                 if (details == value) return;
                 details = value;
                 if (details != null) details.OnShown();
+                UpdateBusy();
                 FirePropertyChanged("TakesInput");
                 FirePropertyChanged("HasDetails");
                 FirePropertyChanged("PageAlpha");

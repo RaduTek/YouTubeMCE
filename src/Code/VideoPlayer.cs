@@ -18,6 +18,9 @@ namespace YouTubeMCE
             this.app = app;
         }
 
+        /// <summary>Whether the server is preparing a video.</summary>
+        public bool IsPreparing { get { return preparing != null; } }
+
         /// <summary>Plays the video, or cancels if it is already being prepared.</summary>
         public void Toggle(VideoItem video)
         {

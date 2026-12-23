@@ -33,6 +33,7 @@ namespace YouTubeMCE
             {
                 if (tabs.ChosenIndex == CommentsTab && comments.Count == 0) LoadComments();
                 if (tabs.ChosenIndex == RelatedTab) related.EnsureLoaded();
+                Gallery.UpdateBusy();
             };
             play = new Command(this, "play", delegate { PlayTarget.Play.Invoke(); });
             LoadFullVideo();
@@ -44,6 +45,16 @@ namespace YouTubeMCE
         public override Command Play { get { return play; } }
         public VideoFeed Related { get { return related; } }
         public ArrayListDataSet Comments { get { return comments; } }
+
+        /// <summary>Only for the open tab.</summary>
+        public override bool IsLoading
+        {
+            get
+            {
+                return tabs.ChosenIndex == CommentsTab ? loadingComments && comments.Count == 0
+                    : tabs.ChosenIndex == RelatedTab && related.IsLoading;
+            }
+        }
 
         public string CommentsMessage
         {
@@ -84,11 +95,17 @@ namespace YouTubeMCE
             set { if (value >= comments.Count - 5) LoadComments(); }
         }
 
+        private void SetLoadingComments(bool value)
+        {
+            loadingComments = value;
+            Gallery.UpdateBusy();
+        }
+
         private void LoadComments()
         {
             if (loadingComments || nextComment <= 0) return;
-            loadingComments = true;
-            if (comments.Count == 0) CommentsMessage = "Loading...";
+            SetLoadingComments(true);
+            CommentsMessage = "";
             GDataClient client = app.CreateClient();
             string id = item.Id;
             int start = nextComment;
@@ -96,7 +113,7 @@ namespace YouTubeMCE
                 delegate { return client.GetComments(id, start, 20); },
                 delegate(FeedPage<Comment> page)
                 {
-                    loadingComments = false;
+                    SetLoadingComments(false);
                     bool first = comments.Count == 0;
                     foreach (Comment comment in page.Items) comments.Add(new CommentItem(this, comment));
                     nextComment = page.Items.Count > 0 && page.NextStartIndex > start ? page.NextStartIndex : 0;
@@ -105,7 +122,7 @@ namespace YouTubeMCE
                 },
                 delegate(Exception error)
                 {
-                    loadingComments = false;
+                    SetLoadingComments(false);
                     if (comments.Count == 0) CommentsMessage = GDataClient.Describe(error);
                 });
         }

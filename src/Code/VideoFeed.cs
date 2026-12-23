@@ -73,7 +73,7 @@ namespace YouTubeMCE
         public ArrayListDataSet Items { get { return items; } }
         public Command Retry { get { return retry; } }
 
-        /// <summary>Loading, empty or error text shown in place of the videos.</summary>
+        /// <summary>Empty or error text shown in place of the videos.</summary>
         public string Message
         {
             get { return message; }
@@ -109,7 +109,7 @@ namespace YouTubeMCE
         /// </summary>
         public bool AwaitsFocus
         {
-            get { return loading && !HasItems && (isPlaylist || (gallery.FocusVideos && gallery.Current == this)); }
+            get { return IsLoading && (isPlaylist || (gallery.FocusVideos && gallery.Current == this)); }
         }
 
         /// <summary>
@@ -118,9 +118,13 @@ namespace YouTubeMCE
         /// </summary>
         public int SlidesIn { get { return gallery.Current == this ? gallery.SlideDirection : 0; } }
 
+        /// <summary>Whether there is nothing to show yet. Not while it loads more.</summary>
+        public bool IsLoading { get { return loading && !HasItems; } }
+
         private void SetLoading(bool value)
         {
             loading = value;
+            gallery.UpdateBusy();
             FirePropertyChanged("AwaitsFocus");
         }
 
@@ -213,7 +217,7 @@ namespace YouTubeMCE
             }
             SetLoading(true);
             Failed = false;
-            if (items.Count == 0) Message = "Loading...";
+            Message = "";
 
             int current = ++request;
             int start = nextStartIndex;

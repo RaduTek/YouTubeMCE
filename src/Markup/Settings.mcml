@@ -10,6 +10,9 @@
     <Properties>
       <a:SettingsModel Name="Settings" SettingsModel="$Required"/>
     </Properties>
+    <Rules>
+      <Binding Source="[Settings.Updates.IsChecking]" Target="[Busy.IsBusy]"/>
+    </Rules>
     <Content>
       <Panel Layout="Form">
         <Animations>
@@ -17,6 +20,12 @@
           <Animation Animation="animation://s:PageHide"/>
         </Animations>
         <Children>
+          <!-- In front of everything. -->
+          <c:Throbber Name="Busy">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </c:Throbber>
           <c:PageTitle Title="settings">
             <LayoutInput>
               <FormLayoutInput Right="Parent,1,-53" Top="Parent,0,28"/>

@@ -769,6 +769,48 @@
   </UI>
 
 
+  <!-- Media Center's own sign that something is loading, in the middle of the page. Follows  -->
+  <!-- WaitCursor.mcml in the shell. That one is shared by all of Media Center, so not used here. -->
+  <UI Name="Throbber">
+    <Properties>
+      <!-- Set it with a binding, because it changes. -->
+      <cor:Boolean Name="IsBusy" Boolean="false"/>
+    </Properties>
+    <Rules>
+      <Binding Source="[IsBusy]" Target="[Ring.Visible]"/>
+      <Binding Source="[IsBusy]" Target="[Light.Visible]"/>
+    </Rules>
+    <Content>
+      <Panel Layout="Center">
+        <Children>
+          <Panel Name="Ring" Layout="Form" Visible="false" MinimumSize="89,89" MaximumSize="89,89">
+            <Animations>
+              <Animation Animation="animation://s:ThrobberShow"/>
+              <Animation Animation="animation://s:ThrobberHide"/>
+            </Animations>
+            <Children>
+              <Graphic Name="Light" Content="res://ehres!Busy.Front.png" Visible="false" SizingPolicy="SizeToConstraint">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+                <Animations>
+                  <Animation Animation="animation://s:ThrobberTurn"/>
+                  <Animation Animation="animation://s:ThrobberStop"/>
+                </Animations>
+              </Graphic>
+              <Graphic Content="res://ehres!Busy.Back.png" SizingPolicy="SizeToConstraint">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </Graphic>
+            </Children>
+          </Panel>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
   <!-- Five stars, hidden for what has no rating. -->
   <UI Name="Stars">
     <Properties>

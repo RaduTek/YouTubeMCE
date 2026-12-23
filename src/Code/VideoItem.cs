@@ -72,6 +72,7 @@ namespace YouTubeMCE
             FirePropertyChanged("PlayError");
             FirePropertyChanged("PlayStatus");
             FirePropertyChanged("InfoOrPlayStatus");
+            Gallery.UpdateBusy();
         }
 
         /// <summary>The line under the title in a list: progress or an error, or else the facts.</summary>
