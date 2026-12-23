@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xmlns:openSearch="http://a9.com/-/spec/opensearchrss/1.0/" xmlns:gd="http://schemas.google.com/g/2005" xmlns:yt="http://gdata.youtube.com/schemas/2007">
+<id>tag:youtube.com,2008:playlists</id>
+  <updated>2026-12-23T20:05:41.000Z</updated>
+  <category scheme="http://schemas.google.com/g/2005#kind"
+            term="http://gdata.youtube.com/schemas/2007#playlistLink"/>
+  <title type="text">YouTube Playlists matching query: psy</title>
+  <logo>http://www.youtube.com/img/pic_youtubelogo_123x63.gif</logo>
+  
+  <link rel="self" type="application/atom+xml" href="http://localhost:5000/feeds/api/playlists/snippets?q=psy&amp;start-index=1&amp;max-results=3"/>
+  
+  <link rel="next" type="application/atom+xml" href="http://localhost:5000/feeds/api/playlists/snippets?q=psy&amp;start-index=4&amp;max-results=3"/>
+  <author>
+    <name>YouTube</name>
+    <uri>http://www.youtube.com/</uri>
+  </author>
+  <generator version="2.0" uri="http://gdata.youtube.com/">YouTube data API</generator>
+  <openSearch:totalResults>96344</openSearch:totalResults>
+  <openSearch:startIndex>1</openSearch:startIndex>
+  <openSearch:itemsPerPage>3</openSearch:itemsPerPage>
+<entry>
+    <id>tag:youtube.com,2008:playlist:PL_yex3sFlQmU0n_IwObXHtJXgsUG1i2or</id>
+    <playlistId>PL_yex3sFlQmU0n_IwObXHtJXgsUG1i2or</playlistId>
+    <yt:playlistId>PL_yex3sFlQmU0n_IwObXHtJXgsUG1i2or</yt:playlistId>
+    <updated>2026-12-23T20:05:41.000Z</updated>
+    <category scheme="http://schemas.google.com/g/2005#kind"
+            term="http://gdata.youtube.com/schemas/2007#playlistLink"/>
+    <title type="text">PSY（サイ）ヒット曲 新曲 K-POP メドレー</title>
+    <content type="text"
+             src="http://localhost:5000/feeds/api/users/UCadDNLFrdRyWJUt80nRWxWg/playlists/PL_yex3sFlQmU0n_IwObXHtJXgsUG1i2or"></content>
+    <link rel="related" type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/users/UCadDNLFrdRyWJUt80nRWxWg"/>
+    <link rel="alternate" type="text/html"
+          href="http://localhost:5000/playlist?list=PL_yex3sFlQmU0n_IwObXHtJXgsUG1i2or"/>
+    <link rel="self" type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/users/UCadDNLFrdRyWJUt80nRWxWg/playlists/PL_yex3sFlQmU0n_IwObXHtJXgsUG1i2or"/>
+    <author>
+      <name>DJ GOLD</name>
+      <displayName>DJ GOLD</displayName>
+      <uri>http://localhost:5000/feeds/api/users/UCadDNLFrdRyWJUt80nRWxWg</uri>
+      <yt:userId>UCadDNLFrdRyWJUt80nRWxWg</yt:userId>
+    </author>
+    <gd:feedLink rel="http://gdata.youtube.com/schemas/2007#playlist"
+                 href="http://localhost:5000/feeds/api/users/UCadDNLFrdRyWJUt80nRWxWg/playlists/PL_yex3sFlQmU0n_IwObXHtJXgsUG1i2or"
+                 countHint="52"/>
+    <yt:description></yt:description>
+    <yt:countHint>52</yt:countHint>
+    <summary></summary>
+    <media:group>
+      <media:thumbnail url="http://i.ytimg.com/vi/FrG4TEcSuRg/hq720.jpg?sqp=-oaymwEXCNAFEJQDSFryq4qpAwkIARUAAIhCGAE=&amp;rs=AOn4CLDlJEe_GwYCgfvf3_SF3UgKw-WFPQ"/>
+    </media:group>
+  </entry>
+<entry>
+    <id>tag:youtube.com,2008:playlist:PLxA687tYuMWipwxswPER_eFxn7Rx9zLs6</id>
+    <playlistId>PLxA687tYuMWipwxswPER_eFxn7Rx9zLs6</playlistId>
+    <yt:playlistId>PLxA687tYuMWipwxswPER_eFxn7Rx9zLs6</yt:playlistId>
+    <updated>2026-12-23T20:05:41.000Z</updated>
+    <category scheme="http://schemas.google.com/g/2005#kind"
+            term="http://gdata.youtube.com/schemas/2007#playlistLink"/>
+    <title type="text">PSY Playlist - The Best of PSY</title>
+    <content type="text"
+             src="http://localhost:5000/feeds/api/users/UCYXIviXPAaaaU_AOotpXTAw/playlists/PLxA687tYuMWipwxswPER_eFxn7Rx9zLs6"></content>
+    <link rel="related" type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/users/UCYXIviXPAaaaU_AOotpXTAw"/>
+    <link rel="alternate" type="text/html"
+          href="http://localhost:5000/playlist?list=PLxA687tYuMWipwxswPER_eFxn7Rx9zLs6"/>
+    <link rel="self" type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/users/UCYXIviXPAaaaU_AOotpXTAw/playlists/PLxA687tYuMWipwxswPER_eFxn7Rx9zLs6"/>
+    <author>
+      <name>Revive Music</name>
+      <displayName>Revive Music</displayName>
+      <uri>http://localhost:5000/feeds/api/users/UCYXIviXPAaaaU_AOotpXTAw</uri>
+      <yt:userId>UCYXIviXPAaaaU_AOotpXTAw</yt:userId>
+    </author>
+    <gd:feedLink rel="http://gdata.youtube.com/schemas/2007#playlist"
+                 href="http://localhost:5000/feeds/api/users/UCYXIviXPAaaaU_AOotpXTAw/playlists/PLxA687tYuMWipwxswPER_eFxn7Rx9zLs6"
+                 countHint="43"/>
+    <yt:description></yt:description>
+    <yt:countHint>43</yt:countHint>
+    <summary></summary>
+    <media:group>
+      <media:thumbnail url="http://i.ytimg.com/vi/8dJyRm2jJ-U/hq720.jpg?sqp=-oaymwEXCNAFEJQDSFryq4qpAwkIARUAAIhCGAE=&amp;rs=AOn4CLCeCat0pliCjpK25A3Rtv91Vz-njA"/>
+    </media:group>
+  </entry>
+<entry>
+    <id>tag:youtube.com,2008:playlist:PLu8-5UhSJGkLn5VkwSPVJ1iDyup6vitHR</id>
+    <playlistId>PLu8-5UhSJGkLn5VkwSPVJ1iDyup6vitHR</playlistId>
+    <yt:playlistId>PLu8-5UhSJGkLn5VkwSPVJ1iDyup6vitHR</yt:playlistId>
+    <updated>2026-12-23T20:05:41.000Z</updated>
+    <category scheme="http://schemas.google.com/g/2005#kind"
+            term="http://gdata.youtube.com/schemas/2007#playlistLink"/>
+    <title type="text">&#39;싸다9&#39; | PSY 9th</title>
+    <content type="text"
+             src="http://localhost:5000/feeds/api/users/UCrDkAvwZum-UTjHmzDI2iIw/playlists/PLu8-5UhSJGkLn5VkwSPVJ1iDyup6vitHR"></content>
+    <link rel="related" type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/users/UCrDkAvwZum-UTjHmzDI2iIw"/>
+    <link rel="alternate" type="text/html"
+          href="http://localhost:5000/playlist?list=PLu8-5UhSJGkLn5VkwSPVJ1iDyup6vitHR"/>
+    <link rel="self" type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/users/UCrDkAvwZum-UTjHmzDI2iIw/playlists/PLu8-5UhSJGkLn5VkwSPVJ1iDyup6vitHR"/>
+    <author>
+      <name>officialpsy</name>
+      <displayName>officialpsy</displayName>
+      <uri>http://localhost:5000/feeds/api/users/UCrDkAvwZum-UTjHmzDI2iIw</uri>
+      <yt:userId>UCrDkAvwZum-UTjHmzDI2iIw</yt:userId>
+    </author>
+    <gd:feedLink rel="http://gdata.youtube.com/schemas/2007#playlist"
+                 href="http://localhost:5000/feeds/api/users/UCrDkAvwZum-UTjHmzDI2iIw/playlists/PLu8-5UhSJGkLn5VkwSPVJ1iDyup6vitHR"
+                 countHint="24"/>
+    <yt:description></yt:description>
+    <yt:countHint>24</yt:countHint>
+    <summary></summary>
+    <media:group>
+      <media:thumbnail url="http://i.ytimg.com/vi/8dJyRm2jJ-U/hq720.jpg?sqp=-oaymwEXCNAFEJQDSFryq4qpAwkIARUAAIhCGAE=&amp;rs=AOn4CLCeCat0pliCjpK25A3Rtv91Vz-njA"/>
+    </media:group>
+  </entry>
+</feed>

@@ -9,8 +9,8 @@ using System.Xml.Linq;
 namespace YouTubeMCE
 {
     /// <summary>
-    /// A list of videos saved on this PC: the favorites or the history. The files are the ones of
-    /// YouTube for Windows, so both programs show the same lists. What that program has stored in
+    /// A list saved on this PC: the favorites, the history, or the channels and playlists the user
+    /// has added to the library. The files are the ones of YouTube for Windows, so both programs show the same lists. What that program has stored in
     /// them is kept as it is. Only use this from the application thread.
     /// </summary>
     public class LocalFeed
@@ -46,16 +46,19 @@ namespace YouTubeMCE
         public static LocalFeed CreateHistory(string folder) { return new LocalFeed(folder, "history", "History", 500); }
         public static LocalFeed CreateFavorites(string folder) { return new LocalFeed(folder, "favorites", "Favorites", 0); }
 
+        public static LocalFeed CreateSubscriptions(string folder) { return new LocalFeed(folder, "subscriptions", "Subscriptions", 0); }
+        public static LocalFeed CreatePlaylists(string folder) { return new LocalFeed(folder, "playlists", "Playlists", 0); }
+
         /// <summary>The data folder of YouTube for Windows.</summary>
         public static string DefaultFolder
         {
             get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "YouTube"); }
         }
 
-        /// <summary>Raised after this program has added a video.</summary>
-        public event Action<Video> Added;
+        /// <summary>Raised after this program has added an entry.</summary>
+        public event Action<FeedEntry> Added;
 
-        /// <summary>Raised with the id of a video that this program has removed.</summary>
+        /// <summary>Raised with the id of an entry that this program has removed.</summary>
         public event Action<string> Removed;
 
         /// <summary>Changes whenever either program saves the list.</summary>
@@ -65,7 +68,7 @@ namespace YouTubeMCE
             get { return File.GetLastWriteTimeUtc(file); }
         }
 
-        /// <summary>Whether the video is in the list, in either mode.</summary>
+        /// <summary>Whether the entry is in the list, in either mode.</summary>
         public bool Contains(string id)
         {
             Load();
@@ -77,8 +80,19 @@ namespace YouTubeMCE
         /// <param name="count">How many to return at most.</param>
         public FeedPage<Video> GetVideos(int start, int count)
         {
+            return GetPage(start, count, delegate(XElement entry)
+            {
+                return GDataParser.ReadLocalVideo(entry, (string)entry.Element(Local + "added"));
+            });
+        }
+
+        public FeedPage<Channel> GetChannels(int start, int count) { return GetPage<Channel>(start, count, GDataParser.ReadChannel); }
+        public FeedPage<Playlist> GetPlaylists(int start, int count) { return GetPage<Playlist>(start, count, GDataParser.ReadPlaylist); }
+
+        private FeedPage<T> GetPage<T>(int start, int count, Func<XElement, T> read)
+        {
             Load();
-            var page = new FeedPage<Video>();
+            var page = new FeedPage<T>();
             foreach (XElement entry in feed.Elements(Atom + "entry"))
             {
                 if ((string)entry.Element(Local + "mode") == MusicMode) continue;
@@ -89,18 +103,21 @@ namespace YouTubeMCE
                     if (page.NextStartIndex == 0) page.NextStartIndex = start + count;
                     continue;
                 }
-                page.Items.Add(GDataParser.ReadLocalVideo(entry, (string)entry.Element(Local + "added")));
+                page.Items.Add(read(entry));
             }
             return page;
         }
 
-        /// <summary>Puts a video at the top of the list, in place of any earlier entry for it.</summary>
-        public void Add(Video video)
+        /// <summary>Puts an entry at the top of the list, in place of any earlier one with its id.</summary>
+        public void Add(FeedEntry item)
         {
             Load();
-            foreach (XElement old in Find(video.Id)) old.Remove();
+            foreach (XElement old in Find(item.Id)) old.Remove();
 
-            XElement entry = CreateEntry(video);
+            var video = item as Video;
+            XElement entry = video != null ? CreateVideoEntry(video) : CreateLibraryEntry(item);
+            entry.Add(new XElement(Local + "added", XmlConvert.ToString(DateTime.Now, XmlDateTimeSerializationMode.RoundtripKind)),
+                      new XElement(Local + "mode", VideosMode));
             XElement first = feed.Element(Atom + "entry");
             if (first != null) first.AddBeforeSelf(entry);
             else feed.Add(entry);
@@ -111,7 +128,7 @@ namespace YouTubeMCE
                 for (int i = maxEntries; i < entries.Count; i++) entries[i].Remove();
             }
             Save();
-            if (Added != null) Added(video);
+            if (Added != null) Added(item);
         }
 
         public void Remove(string id)
@@ -134,7 +151,7 @@ namespace YouTubeMCE
 
         // ---- Entries ----------------------------------------------------------
 
-        private static XElement CreateEntry(Video video)
+        private static XElement CreateVideoEntry(Video video)
         {
             // YouTube for Windows reads the server's entries with the same code as its own files.
             XElement entry = video.Source != null ? new XElement(video.Source) : CreateBasicEntry(video);
@@ -151,8 +168,28 @@ namespace YouTubeMCE
             entry.Elements(Local + "added").Remove();
             entry.Elements(Local + "mode").Remove();
             entry.Elements(Local + "localPath").Remove();
-            entry.Add(new XElement(Local + "added", XmlConvert.ToString(DateTime.Now, XmlDateTimeSerializationMode.RoundtripKind)),
-                      new XElement(Local + "mode", VideosMode));
+            return entry;
+        }
+
+        /// <summary>
+        /// A channel or playlist, with the same few elements as YouTube for Windows saves. Pictures
+        /// and counts change, so both programs ask the server for them.
+        /// </summary>
+        private static XElement CreateLibraryEntry(FeedEntry item)
+        {
+            var playlist = item as Playlist;
+            XElement author = item.Source == null ? null : item.Source.Element(Atom + "author");
+            if (author == null && playlist == null)
+                author = new XElement(Atom + "author",
+                    new XElement(Atom + "displayName", item.Title),
+                    new XElement(Yt + "userId", item.Id));
+            // The id is an attribute, since that is where YouTube for Windows looks first.
+            var entry = new XElement(Atom + "entry",
+                new XElement(Atom + "id", item.Id),
+                new XElement(Atom + "title", item.Title),
+                author,
+                new XElement(Media + "group", new XElement(Yt + "videoid", new XAttribute("id", item.Id))));
+            if (playlist != null) entry.Add(new XElement(Yt + "playlistId", item.Id));
             return entry;
         }
 

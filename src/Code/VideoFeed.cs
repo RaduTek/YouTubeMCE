@@ -5,19 +5,24 @@ using Microsoft.MediaCenter.UI;
 
 namespace YouTubeMCE
 {
+    public enum FeedKind { Videos, Channels, Playlists }
+
     /// <summary>
-    /// One entry of the horizontal selector, with the videos it shows. Loads its first page
+    /// One entry of the horizontal selector, with the videos it shows, or the channels or
+    /// playlists. Also the list of videos in a details panel. Loads its first page
     /// when it is chosen and more pages as the user scrolls.
     /// </summary>
     public class VideoFeed : ModelItem
     {
         private readonly GalleryModel gallery;
         private readonly LocalFeed local;
-        private readonly string emptyMessage = "No videos found.";
+        private readonly FeedKind kind;
+        private readonly string emptyMessage;
         private readonly int pageSize;
         private readonly ArrayListDataSet items;
         private readonly HashSet<string> ids = new HashSet<string>();
         private readonly Command retry;
+        private bool isPlaylist;
 
         private string path;
         private DateTime localVersion;
@@ -29,8 +34,15 @@ namespace YouTubeMCE
         private int focusIndex;
 
         /// <param name="path">Feed path, or null when there is nothing to load yet.</param>
-        public VideoFeed(GalleryModel gallery, string title, string path, int pageSize) : base(gallery, title)
+        public VideoFeed(GalleryModel gallery, string title, string path, int pageSize)
+            : this(gallery, title, FeedKind.Videos, path, pageSize) { }
+
+        /// <param name="kind">What the feed has. Its path has to match.</param>
+        public VideoFeed(GalleryModel gallery, string title, FeedKind kind, string path, int pageSize) : base(gallery, title)
         {
+            this.kind = kind;
+            emptyMessage = kind == FeedKind.Channels ? "No channels found."
+                : kind == FeedKind.Playlists ? "No playlists found." : "No videos found.";
             this.gallery = gallery;
             this.path = path;
             this.pageSize = pageSize;
@@ -40,13 +52,21 @@ namespace YouTubeMCE
         }
 
         /// <summary>A list saved on this PC.</summary>
-        public VideoFeed(GalleryModel gallery, string title, LocalFeed local, string emptyMessage, int pageSize)
-            : this(gallery, title, "", pageSize)
+        public VideoFeed(GalleryModel gallery, string title, FeedKind kind, LocalFeed local, string emptyMessage, int pageSize)
+            : this(gallery, title, kind, "", pageSize)
         {
             this.local = local;
             this.emptyMessage = emptyMessage;
             local.Added += OnLocalAdded;
             local.Removed += OnLocalRemoved;
+        }
+
+        /// <summary>The videos of a playlist, numbered.</summary>
+        public static VideoFeed CreatePlaylist(GalleryModel gallery, string id)
+        {
+            var feed = new VideoFeed(gallery, "videos", GDataClient.PlaylistPath(id), 20);
+            feed.isPlaylist = true;
+            return feed;
         }
 
         public string Title { get { return Description; } }
@@ -67,11 +87,14 @@ namespace YouTubeMCE
         }
 
         /// <summary>
-        /// This feed, for the view that is chosen, and null for the other one. Each has its own
-        /// repeater in the markup, so that only one of them is built.
+        /// This feed, for the view it is shown in, and null for the others. Each has its own
+        /// repeater in the markup, so that only one of them is built. Channels and playlists have
+        /// one view each.
         /// </summary>
-        public VideoFeed AsThumbnails { get { return gallery.DetailedView ? null : this; } }
-        public VideoFeed AsDetailed { get { return gallery.DetailedView ? this : null; } }
+        public VideoFeed AsThumbnails { get { return kind == FeedKind.Videos && !gallery.DetailedView ? this : null; } }
+        public VideoFeed AsDetailed { get { return kind == FeedKind.Videos && gallery.DetailedView ? this : null; } }
+        public VideoFeed AsChannels { get { return kind == FeedKind.Channels ? this : null; } }
+        public VideoFeed AsPlaylists { get { return kind == FeedKind.Playlists ? this : null; } }
 
         /// <summary>Called by the gallery.</summary>
         public void OnViewChanged()
@@ -100,9 +123,9 @@ namespace YouTubeMCE
             }
         }
 
-        public VideoItem Focused
+        public FeedItem Focused
         {
-            get { return focusIndex < items.Count ? (VideoItem)items[focusIndex] : null; }
+            get { return focusIndex < items.Count ? (FeedItem)items[focusIndex] : null; }
         }
 
         public string Position { get { return HasItems ? (focusIndex + 1).ToString() : ""; } }
@@ -174,9 +197,47 @@ namespace YouTubeMCE
             string feedPath = path;
             GDataClient client = gallery.App.CreateClient();
             Worker.Run(
-                delegate { return client.GetVideos(feedPath, start, pageSize); },
-                delegate(FeedPage<Video> page) { if (current == request) OnLoaded(page, start); },
+                delegate { return GetPage(client, feedPath, start); },
+                delegate(FeedPage<FeedEntry> page) { if (current == request) OnLoaded(page, start); },
                 delegate(Exception error) { if (current == request) OnFailed(error); });
+        }
+
+        private FeedPage<FeedEntry> GetPage(GDataClient client, string feedPath, int start)
+        {
+            switch (kind)
+            {
+                case FeedKind.Channels: return Widen(client.GetChannels(feedPath, start, pageSize));
+                case FeedKind.Playlists: return Widen(client.GetPlaylists(feedPath, start, pageSize));
+                default: return Widen(client.GetVideos(feedPath, start, pageSize));
+            }
+        }
+
+        private FeedPage<FeedEntry> GetLocalPage(int start)
+        {
+            switch (kind)
+            {
+                case FeedKind.Channels: return Widen(local.GetChannels(start, pageSize));
+                case FeedKind.Playlists: return Widen(local.GetPlaylists(start, pageSize));
+                default: return Widen(local.GetVideos(start, pageSize));
+            }
+        }
+
+        private static FeedPage<FeedEntry> Widen<T>(FeedPage<T> page) where T : FeedEntry
+        {
+            var result = new FeedPage<FeedEntry>();
+            result.TotalResults = page.TotalResults;
+            result.NextStartIndex = page.NextStartIndex;
+            foreach (T entry in page.Items) result.Items.Add(entry);
+            return result;
+        }
+
+        private FeedItem CreateItem(FeedEntry entry)
+        {
+            var channel = entry as Channel;
+            if (channel != null) return new ChannelItem(gallery, channel);
+            var playlist = entry as Playlist;
+            if (playlist != null) return new PlaylistItem(gallery, playlist);
+            return new VideoItem(gallery, (Video)entry, isPlaylist ? items.Count + 1 : 0);
         }
 
         private void LoadMoreLocal()
@@ -186,7 +247,7 @@ namespace YouTubeMCE
             {
                 int start = nextStartIndex;
                 if (items.Count == 0) localVersion = local.Version;
-                OnLoaded(local.GetVideos(start, pageSize), start);
+                OnLoaded(GetLocalPage(start), start);
             }
             catch (Exception error)
             {
@@ -201,15 +262,15 @@ namespace YouTubeMCE
             get { return localVersion != DateTime.MinValue && gallery.Current == this; }
         }
 
-        private void OnLocalAdded(Video video)
+        private void OnLocalAdded(FeedEntry entry)
         {
             // Any other feed is loaded again when it is chosen.
-            if (!IsLoadedAndCurrent || ids.Contains(video.Id)) return;
+            if (!IsLoadedAndCurrent || ids.Contains(entry.Id)) return;
             bool first = items.Count == 0;
             if (!first) focusIndex++;
             if (nextStartIndex > 0) nextStartIndex++;
-            ids.Add(video.Id);
-            items.Insert(0, new VideoItem(gallery, video));
+            ids.Add(entry.Id);
+            items.Insert(0, CreateItem(entry));
             OnLocalChanged(first);
         }
 
@@ -217,7 +278,7 @@ namespace YouTubeMCE
         {
             if (!IsLoadedAndCurrent || !ids.Remove(id)) return;
             int index = 0;
-            while (((VideoItem)items[index]).Id != id) index++;
+            while (((FeedItem)items[index]).Id != id) index++;
             items.RemoveAt(index);
             if (nextStartIndex > 1) nextStartIndex--;
             if (index < focusIndex || focusIndex == items.Count) focusIndex = Math.Max(0, focusIndex - 1);
@@ -232,14 +293,14 @@ namespace YouTubeMCE
             FireFocusChanged();
         }
 
-        private void OnLoaded(FeedPage<Video> page, int start)
+        private void OnLoaded(FeedPage<FeedEntry> page, int start)
         {
             loading = false;
             bool first = items.Count == 0;
-            foreach (Video video in page.Items)
+            foreach (FeedEntry entry in page.Items)
             {
-                // Search pages overlap now and then.
-                if (ids.Add(video.Id)) items.Add(new VideoItem(gallery, video));
+                // Search pages overlap now and then. A playlist can have a video twice.
+                if (ids.Add(entry.Id) || isPlaylist) items.Add(CreateItem(entry));
             }
             // An empty page, or one that doesn't move forward, is the end whatever the link says.
             nextStartIndex = page.Items.Count > 0 && page.NextStartIndex > start ? page.NextStartIndex : 0;

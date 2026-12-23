@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xmlns:openSearch="http://a9.com/-/spec/opensearchrss/1.0/" xmlns:gd="http://schemas.google.com/g/2005" xmlns:yt="http://gdata.youtube.com/schemas/2007">
+<id>tag:youtube.com,2008:channels</id>
+  <updated>2026-12-23T20:05:39.000Z</updated>
+  <category scheme="http://schemas.google.com/g/2005#kind"
+            term="http://gdata.youtube.com/schemas/2007#channel"/>
+  <title type="text">YouTube Channels matching: psy</title>
+  <logo>http://www.youtube.com/img/pic_youtubelogo_123x63.gif</logo>
+  
+  <link rel="self" type="application/atom+xml" href="http://localhost:5000/feeds/api/channels?q=psy&amp;start-index=1&amp;max-results=3"/>
+  
+  <link rel="alternate" type="text/html" href="http://localhost:5000/results?search_query=psy"/>
+  
+  <link rel="next" type="application/atom+xml" href="http://localhost:5000/feeds/api/channels?q=psy&amp;start-index=4&amp;max-results=3"/>
+  <author>
+    <name>YouTube</name>
+    <uri>http://www.youtube.com/</uri>
+  </author>
+  <generator version="2.0" uri="http://gdata.youtube.com/">YouTube data API</generator>
+  <openSearch:totalResults>84029</openSearch:totalResults>
+  <openSearch:startIndex>1</openSearch:startIndex>
+  <openSearch:itemsPerPage>3</openSearch:itemsPerPage>
+<entry>
+    <id>tag:youtube.com,2008:channel:UCrDkAvwZum-UTjHmzDI2iIw</id>
+    <updated>2026-12-23T20:05:39.000Z</updated>
+    <category scheme="http://schemas.google.com/g/2005#kind"
+            term="http://gdata.youtube.com/schemas/2007#channel"/>
+    <title type="text">officialpsy</title>
+    <summary type="text">PSY Official YouTube Channel</summary>
+    <content type="text">PSY Official YouTube Channel</content>
+    <link rel="alternate" type="text/html"
+          href="http://localhost:5000/channel/UCrDkAvwZum-UTjHmzDI2iIw"/>
+    <link rel="self" type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/users/officialpsy"/>
+    <author>
+      <name>officialpsy</name>
+      <displayName>officialpsy</displayName>
+      <uri>http://localhost:5000/feeds/api/users/officialpsy</uri>
+      <yt:userId>UCrDkAvwZum-UTjHmzDI2iIw</yt:userId>
+    </author>
+    <media:thumbnail url="http://yt3.googleusercontent.com/kJ8zwS_VhJ0TE-XDumnshGQ86hazfhHjjU4xn80Dc8xmSghA_2xw4OJTHaGreyeoro6q_vcT=s900-c-k-c0x00ffffff-no-rj"/>
+    <yt:channelId>UCrDkAvwZum-UTjHmzDI2iIw</yt:channelId>
+    <yt:username>officialpsy</yt:username>
+    <yt:description>PSY Official YouTube Channel</yt:description>
+    <gd:feedLink rel="http://gdata.youtube.com/schemas/2007#user.uploads"
+                 href="http://localhost:5000/feeds/api/users/officialpsy/uploads"
+                 countHint="228"/>
+    <yt:statistics subscriberCount="0"
+                   videoWatchCount="0"
+                   viewCount="0"/>
+  </entry>
+<entry>
+    <id>tag:youtube.com,2008:channel:UC3gsgELlsob7AFi-mHOqNkg</id>
+    <updated>2026-12-23T20:05:39.000Z</updated>
+    <category scheme="http://schemas.google.com/g/2005#kind"
+            term="http://gdata.youtube.com/schemas/2007#channel"/>
+    <title type="text">Psy - Topic</title>
+    <summary type="text">PSY may be best known for his international smash and electrifying phenomenon, &#34;Gangnam Style&#34; [Republic/ School Boy Records ...</summary>
+    <content type="text">PSY may be best known for his international smash and electrifying phenomenon, &#34;Gangnam Style&#34; [Republic/ School Boy Records ...</content>
+    <link rel="alternate" type="text/html"
+          href="http://localhost:5000/channel/UC3gsgELlsob7AFi-mHOqNkg"/>
+    <link rel="self" type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/users/UC3gsgELlsob7AFi-mHOqNkg"/>
+    <author>
+      <name>Psy - Topic</name>
+      <displayName>Psy - Topic</displayName>
+      <uri>http://localhost:5000/feeds/api/users/UC3gsgELlsob7AFi-mHOqNkg</uri>
+      <yt:userId>UC3gsgELlsob7AFi-mHOqNkg</yt:userId>
+    </author>
+    <media:thumbnail url="http://yt3.ggpht.com/kJ8zwS_VhJ0TE-XDumnshGQ86hazfhHjjU4xn80Dc8xmSghA_2xw4OJTHaGreyeoro6q_vcT=s176-c-k-c0x00ffffff-no-rj-mo"/>
+    <yt:channelId>UC3gsgELlsob7AFi-mHOqNkg</yt:channelId>
+    <yt:username>Psy - Topic</yt:username>
+    <yt:description>PSY may be best known for his international smash and electrifying phenomenon, &#34;Gangnam Style&#34; [Republic/ School Boy Records ...</yt:description>
+    <gd:feedLink rel="http://gdata.youtube.com/schemas/2007#user.uploads"
+                 href="http://localhost:5000/feeds/api/users/UC3gsgELlsob7AFi-mHOqNkg/uploads"
+                 countHint="0"/>
+    <yt:statistics subscriberCount="0"
+                   videoWatchCount="0"
+                   viewCount="0"/>
+  </entry>
+<entry>
+    <id>tag:youtube.com,2008:channel:UCXoPCOUoLPqYBDtdGgEz9UQ</id>
+    <updated>2026-12-23T20:05:39.000Z</updated>
+    <category scheme="http://schemas.google.com/g/2005#kind"
+            term="http://gdata.youtube.com/schemas/2007#channel"/>
+    <title type="text">Paulina i Psy</title>
+    <summary type="text">Zostań z nami jeżeli chcesz zobaczyć kulisy codziennego życia z pięcioma psami paulinaipsy@gmail.com IG: @paulinaipsy.</summary>
+    <content type="text">Zostań z nami jeżeli chcesz zobaczyć kulisy codziennego życia z pięcioma psami paulinaipsy@gmail.com IG: @paulinaipsy.</content>
+    <link rel="alternate" type="text/html"
+          href="http://localhost:5000/user/paulinaipsy"/>
+    <link rel="self" type="application/atom+xml"
+          href="http://localhost:5000/feeds/api/users/paulinaipsy"/>
+    <author>
+      <name>paulinaipsy</name>
+      <displayName>Paulina i Psy</displayName>
+      <uri>http://localhost:5000/feeds/api/users/paulinaipsy</uri>
+      <yt:userId>UCXoPCOUoLPqYBDtdGgEz9UQ</yt:userId>
+    </author>
+    <media:thumbnail url="http://yt3.ggpht.com/0hKwOu29MDySBp3XlO25UYygA_Ohcf9dOA2Np2M6qvaTVbjcqDGCaWAGReqpDV07794U_pqBKg=s176-c-k-c0x00ffffff-no-rj-mo"/>
+    <yt:channelId>UCXoPCOUoLPqYBDtdGgEz9UQ</yt:channelId>
+    <yt:username>paulinaipsy</yt:username>
+    <yt:description>Zostań z nami jeżeli chcesz zobaczyć kulisy codziennego życia z pięcioma psami paulinaipsy@gmail.com IG: @paulinaipsy.</yt:description>
+    <gd:feedLink rel="http://gdata.youtube.com/schemas/2007#user.uploads"
+                 href="http://localhost:5000/feeds/api/users/paulinaipsy/uploads"
+                 countHint="64700"/>
+    <yt:statistics subscriberCount="0"
+                   videoWatchCount="0"
+                   viewCount="0"/>
+  </entry>
+</feed>

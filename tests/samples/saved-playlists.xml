@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<feed xmlns:local="urn:youtube-win:local" xmlns:yt="http://gdata.youtube.com/schemas/2007" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+  <title>Playlists</title>
+  <entry>
+    <id>PLexample0000000000000000000000001</id>
+    <title>Electro</title>
+    <published>0001-01-01T00:00:00</published>
+    <author>
+      <name>Someone</name>
+      <displayName>Someone</displayName>
+      <yt:userId>UCexample000000000000001</yt:userId>
+    </author>
+    <media:group>
+      <yt:uploaded>0001-01-01T00:00:00</yt:uploaded>
+      <yt:videoid id="PLexample0000000000000000000000001" />
+    </media:group>
+    <yt:playlistId>PLexample0000000000000000000000001</yt:playlistId>
+    <local:added>2026-12-09T01:03:07.5961665+02:00</local:added>
+  </entry>
+</feed>

@@ -1,0 +1,109 @@
+<Mcml xmlns="http://schemas.microsoft.com/2008/mcml"
+      xmlns:a="assembly://YouTubeMCE/YouTubeMCE"
+      xmlns:c="resx://YouTubeMCE/YouTubeMCE.Resources/Controls"
+      xmlns:d="resx://YouTubeMCE/YouTubeMCE.Resources/Details"
+      xmlns:s="resx://YouTubeMCE/YouTubeMCE.Resources/Styles"
+      xmlns:me="Me">
+
+  <!-- The playlists and videos of a channel, with "Subscribe" and "Details" at the top. -->
+  <UI Name="Channel">
+    <Properties>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+    </Properties>
+    <Content>
+      <Panel Layout="Form">
+        <Animations>
+          <Animation Animation="animation://s:PageShow"/>
+          <Animation Animation="animation://s:PageHide"/>
+        </Animations>
+        <Children>
+          <d:DetailsLayer Gallery="[Gallery]">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </d:DetailsLayer>
+          <me:ChannelGallery Gallery="[Gallery]">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </me:ChannelGallery>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <UI Name="ChannelGallery" BaseUI="c:GalleryPage">
+    <Content>
+      <Panel Name="Page" Layout="Form" Navigation="Column" CenterPointPercent="0.5,0.5,0">
+        <Animations>
+          <Animation Animation="animation://s:RecedeScaleCentered"/>
+          <Animation Animation="animation://s:RecedeAlpha"/>
+        </Animations>
+        <Children>
+          <me:ChannelCommands Name="Commands" Gallery="[Gallery]">
+            <LayoutInput>
+              <!-- From the middle: like the shell, as if the page was 720 high and centered. -->
+              <FormLayoutInput Left="Parent,0,186" Top="Parent,0.5,-288"/>
+            </LayoutInput>
+            <Animations>
+              <Animation Animation="animation://s:RecedeMove"/>
+              <Animation Animation="animation://s:RecedeScale"/>
+              <Animation Animation="animation://s:RecedeAlpha"/>
+            </Animations>
+          </me:ChannelCommands>
+          <c:GalleryBody Gallery="[Gallery]" FocusOrder="0">
+            <LayoutInput>
+              <!-- Below the commands, or Down wouldn't lead here from them. -->
+              <FormLayoutInput Left="Parent,0" Top="Parent,0.5,-248" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </c:GalleryBody>
+          <c:PageTitle Name="Title" Title="[Gallery.Title]">
+            <LayoutInput>
+              <FormLayoutInput Right="Parent,1,-53" Top="Parent,0,28"/>
+            </LayoutInput>
+            <Animations>
+              <Animation Animation="animation://s:RecedeAlpha"/>
+            </Animations>
+          </c:PageTitle>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <UI Name="ChannelCommands">
+    <Properties>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+    </Properties>
+    <Rules>
+      <Condition Source="[Input.DeepKeyFocus]" SourceValue="true" Target="[Gallery.NavigationFocused]" Value="true"/>
+      <Condition Source="[Gallery.Channel.IsSaved]" SourceValue="true">
+        <Actions>
+          <Set Target="[SaveButton.Icon]" Value="res://ehres!Browse.Cmd.Remove.png"/>
+          <Set Target="[SaveButton.IconFocus]" Value="res://ehres!Browse.Cmd.Remove.Focus.png"/>
+        </Actions>
+      </Condition>
+      <Condition Source="[Gallery.Channel.IsSaved]" SourceValue="false">
+        <Actions>
+          <Set Target="[SaveButton.Icon]" Value="res://ehres!Browse.Cmd.Add.png"/>
+          <Set Target="[SaveButton.IconFocus]" Value="res://ehres!Browse.Cmd.Add.Focus.png"/>
+        </Actions>
+      </Condition>
+    </Rules>
+    <Content>
+      <Panel Navigation="Row,RememberFocus">
+        <Layout><FlowLayout Orientation="Horizontal" Spacing="10,0"/></Layout>
+        <Children>
+          <c:CommandButton Name="SaveButton" Command="[Gallery.Channel.Save]"
+                           Icon="res://ehres!Browse.Cmd.Add.png"
+                           IconFocus="res://ehres!Browse.Cmd.Add.Focus.png"/>
+          <c:CommandButton Command="[Gallery.ShowChannelDetails]"
+                           Icon="res://ehres!Browse.Cmd.Settings.png"
+                           IconFocus="res://ehres!Browse.Cmd.Settings.Focus.png"/>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+</Mcml>

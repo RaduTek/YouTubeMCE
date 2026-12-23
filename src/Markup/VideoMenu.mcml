@@ -4,7 +4,7 @@
       xmlns:s="resx://YouTubeMCE/YouTubeMCE.Resources/Styles"
       xmlns:me="Me">
 
-  <!-- The context menu of a video, over the page and over the details panel. Artwork, sizes and -->
+  <!-- The context menu of a video, channel or playlist, over the page and over the details panel. Artwork, sizes and -->
   <!-- animations follow ContextMenu.mcml and Animations.mcml in the shell. MenuKeys opens it.    -->
   <UI Name="MenuLayer">
     <Properties>
@@ -50,6 +50,15 @@
       <Default Target="[KeyBackspace.Command]" Value="[Menu.Close]"/>
       <Default Target="[Back.Command]" Value="[Menu.Close]"/>
       <Default Target="[Clear.Command]" Value="[Menu.Close]"/>
+      <Binding Source="[Menu.Video]" Target="[VideoLayer.Source]">
+        <Transformer><a:SingleItemTransformer/></Transformer>
+      </Binding>
+      <Binding Source="[Menu.Channel]" Target="[ChannelLayer.Source]">
+        <Transformer><a:SingleItemTransformer/></Transformer>
+      </Binding>
+      <Binding Source="[Menu.Playlist]" Target="[PlaylistLayer.Source]">
+        <Transformer><a:SingleItemTransformer/></Transformer>
+      </Binding>
       <!-- What opens the menu also closes it. -->
       <Rule>
         <Actions>
@@ -142,6 +151,58 @@
               </Graphic>
             </Children>
           </Panel>
+          <!-- What the menu is for. All but one of these are empty. -->
+          <Repeater Name="VideoLayer" Layout="Form">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+            <Content>
+              <me:VideoInFront Menu="[Menu]" Item="[RepeatedItem!a:VideoItem]">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </me:VideoInFront>
+            </Content>
+          </Repeater>
+          <Repeater Name="ChannelLayer" Layout="Form">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+            <Content>
+              <me:ChannelInFront Menu="[Menu]" Item="[RepeatedItem!a:ChannelItem]">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </me:ChannelInFront>
+            </Content>
+          </Repeater>
+          <Repeater Name="PlaylistLayer" Layout="Form">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+            <Content>
+              <me:PlaylistInFront Menu="[Menu]" Item="[RepeatedItem!a:PlaylistItem]">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </me:PlaylistInFront>
+            </Content>
+          </Repeater>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- The faces of the items, for in front of the page. -->
+  <UI Name="VideoInFront">
+    <Properties>
+      <a:VideoMenu Name="Menu" VideoMenu="$Required"/>
+      <a:VideoItem Name="Item" VideoItem="$Required"/>
+    </Properties>
+    <Content>
+      <Panel Layout="Form">
+        <Children>
           <!-- The video itself, exactly over its place on the page, which it leaves meanwhile. As -->
           <!-- large as with the focus.                                                              -->
           <!-- The panel goes past the page, because a video that isn't completely in view wouldn't fit. -->
@@ -160,12 +221,12 @@
                 </Animations>
                 <Children>
                   <!-- Without the black behind it, which would show while this fades out. -->
-                  <c:VideoTileFace Item="[Menu.Item]">
+                  <c:VideoTileFace Item="[Item]">
                     <LayoutInput>
                       <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
                     </LayoutInput>
                   </c:VideoTileFace>
-                  <Graphic Content="[Menu.Item.Thumbnail]" SizingPolicy="SizeToConstraint">
+                  <Graphic Content="[Item.Thumbnail]" SizingPolicy="SizeToConstraint">
                     <LayoutInput>
                       <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
                     </LayoutInput>
@@ -185,19 +246,19 @@
                       <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
                     </LayoutInput>
                     <Children>
-                      <c:VideoTileFace Item="[Menu.Item]" FaceSize="160,90">
+                      <c:VideoTileFace Item="[Item]" FaceSize="160,90">
                         <LayoutInput>
                           <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
                         </LayoutInput>
                       </c:VideoTileFace>
-                      <Graphic Content="[Menu.Item.Thumbnail]" SizingPolicy="SizeToConstraint">
+                      <Graphic Content="[Item.Thumbnail]" SizingPolicy="SizeToConstraint">
                         <LayoutInput>
                           <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
                         </LayoutInput>
                       </Graphic>
                     </Children>
                   </Panel>
-                  <c:VideoCardText Item="[Menu.Item]">
+                  <c:VideoCardText Item="[Item]">
                     <LayoutInput>
                       <FormLayoutInput Left="Parent,0,178" Top="Parent,0"/>
                     </LayoutInput>
@@ -214,7 +275,118 @@
               <Animation Animation="animation://me:ItemHide"/>
             </Animations>
             <Children>
-              <c:VideoRowFace Item="[Menu.Item]" Fill="0,0,0,0" IsLarge="true"/>
+              <c:VideoRowFace Item="[Item]" Fill="0,0,0,0" IsLarge="true"/>
+            </Children>
+          </Panel>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- As ChannelCard. -->
+  <UI Name="ChannelInFront">
+    <Properties>
+      <a:VideoMenu Name="Menu" VideoMenu="$Required"/>
+      <a:ChannelItem Name="Item" ChannelItem="$Required"/>
+    </Properties>
+    <Rules>
+      <Binding Source="[Item.Thumbnail]" Target="[Thumb.Content]"/>
+    </Rules>
+    <Content>
+      <!-- Past the page, as for a video. -->
+      <Panel Layout="Form">
+        <Children>
+          <Panel Layout="Form">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1,440" Bottom="Parent,1,144"/>
+            </LayoutInput>
+            <Children>
+              <Panel Margins="[Menu.ItemPosition]" MinimumSize="300,90" MaximumSize="300,90" Layout="Form">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
+                </LayoutInput>
+                <Animations>
+                  <Animation Animation="animation://me:ItemHide"/>
+                </Animations>
+                <Children>
+                  <Panel Layout="Form" Scale="1.12,1.12,1" CenterPointPercent="0.5,0.5,0" MinimumSize="90,90" MaximumSize="90,90">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
+                    </LayoutInput>
+                    <Children>
+                      <Graphic Name="Thumb" SizingPolicy="SizeToConstraint">
+                        <LayoutInput>
+                          <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                        </LayoutInput>
+                      </Graphic>
+                    </Children>
+                  </Panel>
+                  <c:ChannelCardText Item="[Item]">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0,106" Top="Parent,0"/>
+                    </LayoutInput>
+                  </c:ChannelCardText>
+                </Children>
+              </Panel>
+            </Children>
+          </Panel>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- As PlaylistCard. -->
+  <UI Name="PlaylistInFront">
+    <Properties>
+      <a:VideoMenu Name="Menu" VideoMenu="$Required"/>
+      <a:PlaylistItem Name="Item" PlaylistItem="$Required"/>
+    </Properties>
+    <Rules>
+      <Binding Source="[Item.Thumbnail]" Target="[Thumb.Content]"/>
+    </Rules>
+    <Content>
+      <!-- Past the page, as for a video. -->
+      <Panel Layout="Form">
+        <Children>
+          <Panel Layout="Form">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1,440" Bottom="Parent,1,144"/>
+            </LayoutInput>
+            <Children>
+              <Panel Margins="[Menu.ItemPosition]" MinimumSize="440,90" MaximumSize="440,90" Layout="Form">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
+                </LayoutInput>
+                <Animations>
+                  <Animation Animation="animation://me:ItemHide"/>
+                </Animations>
+                <Children>
+                  <Panel Layout="Form" Scale="1.12,1.12,1" CenterPointPercent="0.5,0.5,0" MinimumSize="160,90" MaximumSize="160,90">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
+                    </LayoutInput>
+                    <Children>
+                      <Graphic Name="Thumb" SizingPolicy="SizeToConstraint">
+                        <LayoutInput>
+                          <FormLayoutInput Left="Parent,0" Top="Parent,0.0556" Right="Parent,0.8889" Bottom="Parent,0.9444"/>
+                        </LayoutInput>
+                      </Graphic>
+                      <c:PlaylistStack>
+                        <LayoutInput>
+                          <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                        </LayoutInput>
+                      </c:PlaylistStack>
+                    </Children>
+                  </Panel>
+                  <c:PlaylistCardText Item="[Item]">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0,178" Top="Parent,0"/>
+                    </LayoutInput>
+                  </c:PlaylistCardText>
+                </Children>
+              </Panel>
             </Children>
           </Panel>
         </Children>

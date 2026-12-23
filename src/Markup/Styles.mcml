@@ -10,6 +10,8 @@
   <Color Name="MediumBlue" Color="255,2,166,212"/>
   <Color Name="ThumbFill" Color="255,16,16,16"/>
   <Color Name="Shade" Color="178,16,16,16"/>
+  <Color Name="StackNear" Color="150,151,190,215"/>
+  <Color Name="StackFar" Color="80,151,190,215"/>
 
   <Font Name="PageTitle" FontName="Segoe Media Center Light" FontSize="48"/>
   <Font Name="TabTitle" FontName="Segoe Media Center Light" FontSize="30"/>

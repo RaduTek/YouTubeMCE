@@ -20,34 +20,44 @@
               InactiveImageUrl="__INSTALLDIR__\Tile.WatchVideos.Unfocused.png">
     <category category="Custom Start Menu\YouTubeMCE" order="1"/>
   </entrypoint>
-  <entrypoint id="{e7b3190d-46fc-4d8a-8c12-a95d0e6b27f3}"
-              addin="YouTubeMCE.AddIn, YouTubeMCE, Culture=Neutral, Version=__VERSION__, PublicKeyToken=__TOKEN__"
-              title="search"
-              description="Search for YouTube videos."
-              context="search"
-              order="2"
-              ImageUrl="__INSTALLDIR__\Tile.Search.Focused.png"
-              InactiveImageUrl="__INSTALLDIR__\Tile.Search.Unfocused.png">
-    <category category="Custom Start Menu\YouTubeMCE" order="2"/>
-  </entrypoint>
   <entrypoint id="{ab319036-d14a-4925-8cfc-861e0230ed01}"
               addin="YouTubeMCE.AddIn, YouTubeMCE, Culture=Neutral, Version=__VERSION__, PublicKeyToken=__TOKEN__"
               title="favorites"
               description="Watch your favorite YouTube videos."
               context="favorites"
-              order="3"
+              order="2"
               ImageUrl="__INSTALLDIR__\Tile.Favorites.Focused.png"
               InactiveImageUrl="__INSTALLDIR__\Tile.Favorites.Unfocused.png">
+    <category category="Custom Start Menu\YouTubeMCE" order="2"/>
+  </entrypoint>
+  <entrypoint id="{3bc37b89-0565-4304-ab14-748ae3125a2f}"
+              addin="YouTubeMCE.AddIn, YouTubeMCE, Culture=Neutral, Version=__VERSION__, PublicKeyToken=__TOKEN__"
+              title="channels"
+              description="Browse the YouTube channels you are subscribed to."
+              context="channels"
+              order="3"
+              ImageUrl="__INSTALLDIR__\Tile.Channels.Focused.png"
+              InactiveImageUrl="__INSTALLDIR__\Tile.Channels.Unfocused.png">
     <category category="Custom Start Menu\YouTubeMCE" order="3"/>
+  </entrypoint>
+  <entrypoint id="{53cec67b-c18d-4f42-8792-8690e7725521}"
+              addin="YouTubeMCE.AddIn, YouTubeMCE, Culture=Neutral, Version=__VERSION__, PublicKeyToken=__TOKEN__"
+              title="playlists"
+              description="Watch the YouTube playlists you have saved."
+              context="playlists"
+              order="4"
+              ImageUrl="__INSTALLDIR__\Tile.Playlists.Focused.png"
+              InactiveImageUrl="__INSTALLDIR__\Tile.Playlists.Unfocused.png">
+    <category category="Custom Start Menu\YouTubeMCE" order="4"/>
   </entrypoint>
   <entrypoint id="{cbfc1186-7e6b-44a8-b9f1-36eb423237ee}"
               addin="YouTubeMCE.AddIn, YouTubeMCE, Culture=Neutral, Version=__VERSION__, PublicKeyToken=__TOKEN__"
               title="history"
               description="See the YouTube videos you have watched."
               context="history"
-              order="4"
+              order="5"
               ImageUrl="__INSTALLDIR__\Tile.History.Focused.png"
               InactiveImageUrl="__INSTALLDIR__\Tile.History.Unfocused.png">
-    <category category="Custom Start Menu\YouTubeMCE" order="4"/>
+    <category category="Custom Start Menu\YouTubeMCE" order="5"/>
   </entrypoint>
 </application>

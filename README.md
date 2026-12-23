@@ -3,10 +3,12 @@
 A Media Center add-in for browsing, searching and watching YouTube videos. It gets everything from a [BackTube](https://github.com/RaduTek/BackTube) server through its GData v2 feeds, and follows the layout of Media Center's own galleries and details panel.
 
 - **Home:** featured and most popular videos, and videos by category.
-- **Search:** sorted by relevance, upload date, view count or rating.
-- **Details:** a panel over the gallery, with a synopsis tab with Play and Add to favorites, a comments tab, and a tab with related videos. Left and Right switch between them. Selecting a related video opens its details, and Back or Esc returns to the video before it. From the first video, Back or Esc closes the panel. A click next to the panel always closes it.
-- **View:** thumbnails, or a detailed view with the title, channel, views and age next to each video, in three rows. Switch with View detailed or View thumbnails in the context menu of a video, or in the settings. The choice is saved, and applies to all galleries.
-- **Library:** your favorites and history, each with its own tile on the start menu. Every video you play is added to the history. To add a video to the favorites or remove it without opening its details, press Info on the remote, Ctrl+D or the right mouse button on it. The lists are the ones of YouTube for Windows, in `%APPDATA%\YouTube`, and videos added here show up in its videos mode. What was added in its music mode isn't shown here.
+- **Search:** videos sorted by relevance, upload date, view count or rating, and also channels and playlists.
+- **Channels:** the playlists of a channel, and its recent, popular and older videos. Subscribe adds the channel to the library, and Details shows its description, subscribers and number of videos. Go to channel in the details of a video or playlist leads here too, and Back returns to them.
+- **Playlists:** a panel with the numbered videos, and Save playlist to add it to the library. Opening a video shows its details, and Back returns to the list.
+- **Details:** a panel over the gallery, with a synopsis tab with Play, Add to favorites and Go to channel, a comments tab, and a tab with related videos. Left and Right switch between them. Selecting a related video opens its details, and Back or Esc returns to the video before it. From the first video, Back or Esc closes the panel. A click next to the panel always closes it.
+- **View:** thumbnails, or a detailed view with the title, channel, views and age next to each video, in three rows. Switch with View detailed or View thumbnails in the context menu of a video, or in the settings. The choice is saved, and applies to all videos. Channels and playlists always have details next to them.
+- **Library:** your favorites, the channels you are subscribed to, your saved playlists and your history, each with its own tile on the start menu. Every video you play is added to the history. To add a video to the favorites or remove it without opening its details, press Info on the remote, Ctrl+D or the right mouse button on it. Channels and playlists have the same kind of menu. The lists are the ones of YouTube for Windows, in `%APPDATA%\YouTube`, and videos added here show up in its videos mode. What was added in its music mode isn't shown here. YouTube for Windows only reads its lists when it starts, so close it before you add something here, or its next change overwrites yours.
 - **Now playing:** backing out of a video keeps it playing in the bottom left corner, like everywhere in Media Center. Move down to it and press OK to go back to full screen.
 - **Settings:** the server's address (`http://localhost:5000` by default), the video quality and the view. Like on Media Center's own settings pages, changes only apply after Save. Back discards them.
 
@@ -18,6 +20,8 @@ The Play key plays the focused video directly, without opening its details. Pres
 
 ## Requirements
 
+"popular videos" and "older videos" of a channel need a BackTube whose uploads feed has `orderby`. An older one sends the recent videos for all three.
+
 One build runs on both:
 
 - **Windows 7** with Media Center (6.1), 32-bit or 64-bit. It needs .NET Framework 3.5 SP1, which is part of Windows 7.
@@ -27,7 +31,7 @@ On Windows 7, use an `http://` server address. `https://` only works once Window
 
 ## Install
 
-Run `YouTubeMCE-Setup-<version>.exe`, enter the address of your BackTube server, then open Media Center. The start menu has a **YouTube** row with tiles for browsing videos, for searching, and for your favorites and history, and YouTube is also in **Extras**. If you don't want the row, hide it in Media Center's start menu settings.
+Run `YouTubeMCE-Setup-<version>.exe`, enter the address of your BackTube server, then open Media Center. The start menu has a **YouTube** row with tiles for browsing videos, and for your favorites, channels, playlists and history, and YouTube is also in **Extras**. If you don't want the row, hide it in Media Center's start menu settings.
 
 The plugin looks for a new version once a day. When there is one, **update available** appears on the home page and in the settings. Selecting it downloads and installs the update, after Windows asks for permission. Media Center closes and reopens. You can also run a newer installer over an old one.
 
@@ -63,7 +67,7 @@ A debug build looks for updates at the address in the string value `UpdateUrl` i
 
 ## Tests
 
-`test.ps1` checks the feed parsing, the formatting, and the favorites and history files against the saved feeds in `tests\samples`. `test.ps1 -Live` also calls the server from your settings.
+`test.ps1` checks the feed parsing, the formatting, and the files of the library against the saved feeds in `tests\samples`. `test.ps1 -Live` also calls the server from your settings.
 
 ## Development
 
@@ -71,18 +75,18 @@ A debug build looks for updates at the address in the string value `UpdateUrl` i
 | --- | --- |
 | `src\Code\GData*.cs` | Server requests and feed parsing, without any Media Center types |
 | `src\Code\*Model.cs`, `Video*.cs` | Models the pages bind to |
-| `src\Code\LocalFeed.cs` | The favorites and history files, shared with YouTube for Windows |
-| `src\Markup` | Pages (`Home`, also used for the library, `Search`, `Settings`), the `Details` panel on top of the galleries, and shared `Controls` and `Styles` |
-| `src\Registration.xml` | What Media Center shows: the entry in Extras, and the start menu row. A new tile needs an entry point here, and a page for its `context` in `App.Start` |
+| `src\Code\LocalFeed.cs` | The files of the library, shared with YouTube for Windows |
+| `src\Markup` | Pages (`Home`, also used for the library, `Search`, `Channel`, `Settings`), the `Details` panels on top of the galleries, and shared `Controls` and `Styles` |
+| `src\Registration.xml` | What Media Center shows: the entry in Extras, and the start menu row. A new tile needs an entry point here, and a page for its `context` in `App.Start`. Media Center shows five at most, which is why search has none |
 | `src\Tile.*.png` | The tiles, 258x145 with the focus and 162x91 without. The `.svg` or `.pdn` file next to one is its source |
 | `tools\pack-markup.ps1`, `finish-build.ps1` | Build steps shared by `build.ps1` and the Visual Studio project |
 | `src\Preview` | Pages for McmlPad only |
 
-`build.ps1 -DebugBuild` followed by `tools\preview.ps1` shows the home page in McmlPad without installing anything. `-Page PreviewLibrary` shows the library, `-Page PreviewDetailed` the detailed view, `-Page PreviewDetails` the home page with the details open, `-Page PreviewInset` as if the video in the corner had the focus, and `-Page PreviewMenu` and `-Page PreviewRowMenu` a context menu that opens and closes by itself, over the gallery and over the details. `-Page PreviewDetailedMenu` does the same in the detailed view. That video itself only shows up in Media Center. Search and Settings can't be shown there: the edit box (`EditBox.mcml`) and Media Center's own spinner (`ShellControls.cs`) need Media Center's shell DLL, which McmlPad can't load.
+`build.ps1 -DebugBuild` followed by `tools\preview.ps1` shows the home page in McmlPad without installing anything. `-Page PreviewLibrary` shows the library, `-Page PreviewDetailed` the detailed view, `-Page PreviewDetails` the home page with the details open, `-Page PreviewInset` as if the video in the corner had the focus, and `-Page PreviewMenu` and `-Page PreviewRowMenu` a context menu that opens and closes by itself, over the gallery and over the details. `-Page PreviewDetailedMenu` does the same in the detailed view. `-Page PreviewChannel` shows a channel, `-Page PreviewChannelDetails` its details, `-Page PreviewPlaylist` a playlist, and `-Page PreviewChannelPlaylists` and `-Page PreviewFoundChannels` the cards for playlists and channels, with their menus. That video itself only shows up in Media Center. Search and Settings can't be shown there: the edit box (`EditBox.mcml`) and Media Center's own spinner (`ShellControls.cs`) need Media Center's shell DLL, which McmlPad can't load.
 
 An installed debug build can load the pages from the source folder. Set the string value `DevMarkup` in `HKCU\Software\YouTubeMCE` to `file://<repo>\src\Markup\`, and changes show up when a page is reopened. `Details`, `Controls` and `Styles` still come from the DLL.
 
-A debug build keeps the favorites and history in the folder in the string value `DataFolder`, if there is one, so that trying things out doesn't change the real lists.
+A debug build keeps the library in the folder in the string value `DataFolder`, if there is one, so that trying things out doesn't change the real lists.
 
 Things to know when changing the markup:
 

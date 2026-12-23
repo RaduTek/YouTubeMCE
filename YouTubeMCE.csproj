@@ -62,6 +62,8 @@
     <Compile Include="src\Code\AddIn.cs" />
     <Compile Include="src\Code\App.cs" />
     <Compile Include="src\Code\AppSettings.cs" />
+    <Compile Include="src\Code\DetailsPanel.cs" />
+    <Compile Include="src\Code\FeedItem.cs" />
     <Compile Include="src\Code\Format.cs" />
     <Compile Include="src\Code\GalleryModel.cs" />
     <Compile Include="src\Code\GDataClient.cs" />
@@ -69,6 +71,7 @@
     <Compile Include="src\Code\GDataParser.cs" />
     <Compile Include="src\Code\HomeFeed.cs" />
     <Compile Include="src\Code\InsetWatcher.cs" />
+    <Compile Include="src\Code\LibraryItem.cs" />
     <Compile Include="src\Code\LocalFeed.cs" />
     <Compile Include="src\Code\MenuKeys.cs" />
     <Compile Include="src\Code\NowPlayingInfo.cs" />
@@ -91,6 +94,7 @@
   <!-- Pages: packed into the DLL by the PackMarkup target below. -->
   <ItemGroup>
     <AvailableItemName Include="Markup" />
+    <Markup Include="src\Markup\Channel.mcml" />
     <Markup Include="src\Markup\Controls.mcml" />
     <Markup Include="src\Markup\Details.mcml" />
     <Markup Include="src\Markup\EditBox.mcml" />
@@ -103,14 +107,23 @@
   <ItemGroup>
     <None Include="src\Application.png" />
     <None Include="src\Preview\Preview.mcml" />
+    <None Include="src\Preview\PreviewChannel.mcml" />
+    <None Include="src\Preview\PreviewChannelDetails.mcml" />
+    <None Include="src\Preview\PreviewChannelPlaylists.mcml" />
     <None Include="src\Preview\PreviewDetailed.mcml" />
     <None Include="src\Preview\PreviewDetailedMenu.mcml" />
     <None Include="src\Preview\PreviewDetails.mcml" />
+    <None Include="src\Preview\PreviewFoundChannels.mcml" />
     <None Include="src\Preview\PreviewInset.mcml" />
     <None Include="src\Preview\PreviewMenu.mcml" />
+    <None Include="src\Preview\PreviewPlaylist.mcml" />
     <None Include="src\Preview\PreviewRowMenu.mcml" />
     <None Include="src\Preview\PreviewLibrary.mcml" />
     <None Include="src\Registration.xml" />
+    <None Include="src\Tile.Channels.Focused.png" />
+    <None Include="src\Tile.Channels.Focused.svg" />
+    <None Include="src\Tile.Channels.Unfocused.png" />
+    <None Include="src\Tile.Channels.Unfocused.svg" />
     <None Include="src\Tile.Favorites.Focused.png" />
     <None Include="src\Tile.Favorites.Focused.svg" />
     <None Include="src\Tile.Favorites.Unfocused.png" />
@@ -120,6 +133,10 @@
     <None Include="src\Tile.History.Focused.svg" />
     <None Include="src\Tile.History.Unfocused.png" />
     <None Include="src\Tile.History.Unfocused.svg" />
+    <None Include="src\Tile.Playlists.Focused.png" />
+    <None Include="src\Tile.Playlists.Focused.svg" />
+    <None Include="src\Tile.Playlists.Unfocused.png" />
+    <None Include="src\Tile.Playlists.Unfocused.svg" />
     <None Include="src\Tile.Search.Focused.png" />
     <None Include="src\Tile.Search.Unfocused.png" />
     <None Include="src\Tile.Unfocused.png" />

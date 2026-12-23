@@ -67,9 +67,15 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <None Include="samples\channel.xml" />
+    <None Include="samples\channels.xml" />
     <None Include="samples\comments.xml" />
+    <None Include="samples\playlist.xml" />
+    <None Include="samples\playlists.xml" />
     <None Include="samples\popular.xml" />
+    <None Include="samples\saved-playlists.xml" />
     <None Include="samples\search.xml" />
+    <None Include="samples\subscriptions.xml" />
     <None Include="samples\video.xml" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

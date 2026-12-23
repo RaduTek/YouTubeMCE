@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entry xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xmlns:openSearch="http://a9.com/-/spec/opensearchrss/1.0/" xmlns:gd="http://schemas.google.com/g/2005" xmlns:yt="http://gdata.youtube.com/schemas/2007">
+<id>tag:youtube.com,2008:user:UCrDkAvwZum-UTjHmzDI2iIw</id>
+  <published>2010-10-03T00:00:00.000Z</published>
+  <updated>2026-12-23T20:05:43.000Z</updated>
+  <category scheme="http://schemas.google.com/g/2005#kind"
+            term="http://gdata.youtube.com/schemas/2007#userProfile"/>
+  <category scheme="http://gdata.youtube.com/schemas/2007/channeltypes.cat"
+            term=""/>
+  <title type="text">officialpsy Channel</title>
+  <content type="text">PSY Official YouTube Channel</content>
+  <link rel="self" type="application/atom+xml"
+        href="http://localhost:5000/feeds/api/users/officialpsy"/>
+  <link rel="alternate" type="text/html"
+        href="http://localhost:5000/channel/UCrDkAvwZum-UTjHmzDI2iIw"/>
+  <author>
+    <name>officialpsy</name>
+    <displayName>officialpsy</displayName>
+    <uri>http://localhost:5000/feeds/api/users/officialpsy</uri>
+    <yt:userId>UCrDkAvwZum-UTjHmzDI2iIw</yt:userId>
+  </author>
+  <yt:description>PSY Official YouTube Channel</yt:description>
+  <gd:feedLink rel="http://gdata.youtube.com/schemas/2007#user.uploads"
+               href="http://localhost:5000/feeds/api/users/officialpsy/uploads"
+               countHint="228"/>
+  <gd:feedLink rel="http://gdata.youtube.com/schemas/2007#user.playlists"
+               href="http://localhost:5000/feeds/api/users/officialpsy/playlists"/>
+  <gd:feedLink rel="http://gdata.youtube.com/schemas/2007#user.favorites"
+               href="http://localhost:5000/feeds/api/users/officialpsy/favorites"/>
+  <yt:statistics subscriberCount="20600000"
+                 videoWatchCount="0"
+                 viewCount="13637069846"
+                 totalUploadViews="13637069846"/>
+  <media:thumbnail url="http://yt3.googleusercontent.com/kJ8zwS_VhJ0TE-XDumnshGQ86hazfhHjjU4xn80Dc8xmSghA_2xw4OJTHaGreyeoro6q_vcT=s900-c-k-c0x00ffffff-no-rj"/>
+  <yt:username>officialpsy</yt:username>
+  <yt:channelId>UCrDkAvwZum-UTjHmzDI2iIw</yt:channelId>
+</entry>

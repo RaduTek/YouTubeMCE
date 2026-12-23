@@ -3,11 +3,17 @@ using Microsoft.MediaCenter.UI;
 
 namespace YouTubeMCE
 {
-    /// <summary>A page with a horizontal selector and a grid of videos: home, search or library.</summary>
+    /// <summary>
+    /// A page with a horizontal selector and a grid of videos, channels or playlists: home,
+    /// search, library or a channel.
+    /// </summary>
     public class GalleryModel : ModelItem
     {
         // Moving quickly along the selector shouldn't request every feed on the way.
         private const int ChooseDelayMs = 350;
+
+        /// <summary>The lists of the library, in the order of the selector.</summary>
+        public const int FavoritesList = 0, ChannelsList = 1, PlaylistsList = 2, HistoryList = 3;
 
         private static readonly string[] SortNames = { "relevance", "upload date", "view count", "rating" };
         private static readonly string[] SortValues = { "relevance", "published", "viewCount", "rating" };
@@ -21,7 +27,9 @@ namespace YouTubeMCE
         private readonly TextField searchText;
         private readonly Timer chooseTimer;
         private string searchedText = "";
-        private VideoDetails details;
+        private DetailsPanel details;
+        private ChannelItem channel;
+        private Command showChannelDetails;
         private VideoMenu menu;
         private bool insetFocused;
         private bool navigationFocused;
@@ -40,10 +48,26 @@ namespace YouTubeMCE
             chooseTimer.Interval = ChooseDelayMs;
             chooseTimer.AutoRepeat = false;
             chooseTimer.Tick += delegate { Current.EnsureLoaded(); };
-            app.Settings.ViewChanged += delegate
-            {
-                foreach (VideoFeed feed in options) feed.OnViewChanged();
-            };
+            app.Settings.ViewChanged += OnViewChanged;
+        }
+
+        private void OnViewChanged(object sender, EventArgs args)
+        {
+            foreach (VideoFeed feed in options) feed.OnViewChanged();
+        }
+
+        /// <summary>Called when the user has gone back from this page.</summary>
+        public void OnLeft()
+        {
+            CloseDetails();
+            app.Settings.ViewChanged -= OnViewChanged;
+        }
+
+        /// <summary>Called when the user is back on this page.</summary>
+        public void OnReturned()
+        {
+            if (details != null) details.OnShown();
+            if (channel != null) channel.RefreshSaved();
         }
 
         public static GalleryModel CreateHome(App app)
@@ -62,12 +86,14 @@ namespace YouTubeMCE
         }
 
         /// <summary>The user's own lists.</summary>
-        public static GalleryModel CreateLibrary(App app, bool showHistory)
+        public static GalleryModel CreateLibrary(App app, int list)
         {
             var model = new GalleryModel(app, "library");
-            model.options.Add(new VideoFeed(model, "favorites", app.Favorites, "There are no favorites yet.", 50));
-            model.options.Add(new VideoFeed(model, "history", app.History, "No videos have been watched yet.", 50));
-            model.Begin(showHistory ? 1 : 0);
+            model.options.Add(new VideoFeed(model, "favorites", FeedKind.Videos, app.Favorites, "There are no favorites yet.", 50));
+            model.options.Add(new VideoFeed(model, "channels", FeedKind.Channels, app.Subscriptions, "There are no subscriptions yet.", 50));
+            model.options.Add(new VideoFeed(model, "playlists", FeedKind.Playlists, app.SavedPlaylists, "There are no saved playlists yet.", 50));
+            model.options.Add(new VideoFeed(model, "history", FeedKind.Videos, app.History, "No videos have been watched yet.", 50));
+            model.Begin(list);
             return model;
         }
 
@@ -75,8 +101,28 @@ namespace YouTubeMCE
         {
             var model = new GalleryModel(app, "search");
             foreach (string name in SortNames) model.options.Add(new VideoFeed(model, name, null, 20));
+            model.options.Add(new VideoFeed(model, "channels", FeedKind.Channels, null, 20));
+            model.options.Add(new VideoFeed(model, "playlists", FeedKind.Playlists, null, 20));
             model.searchText.Submitted += delegate { model.Search(); };
             model.Begin(0);
+            return model;
+        }
+
+        public static GalleryModel CreateChannel(App app, Channel channel)
+        {
+            var model = new GalleryModel(app, channel.Title);
+            model.channel = new ChannelItem(model, channel);
+            model.channel.RefreshSaved();
+            model.channel.EnsureComplete();
+            model.showChannelDetails = new Command(model, "Details", delegate { model.ShowChannelPanel(); });
+            string path = GDataClient.ChannelPath(channel.Id);
+            string uploads = path + "/uploads?orderby=";
+            model.options.Add(new VideoFeed(model, "playlists", FeedKind.Playlists, path + "/playlists", 20));
+            model.options.Add(new VideoFeed(model, "recent videos", uploads + "published", 20));
+            model.options.Add(new VideoFeed(model, "popular videos", uploads + "viewCount", 20));
+            model.options.Add(new VideoFeed(model, "older videos", uploads + "oldest", 20));
+            // Next to the playlists, so that those are one step away.
+            model.Begin(1);
             return model;
         }
 
@@ -123,45 +169,86 @@ namespace YouTubeMCE
         /// </summary>
         public bool FocusVideos { get; set; }
 
+        // ---- Channel ----------------------------------------------------------
+
+        /// <summary>The channel this page is about, or null on the other pages.</summary>
+        public ChannelItem Channel { get { return channel; } }
+        public Command ShowChannelDetails { get { return showChannelDetails; } }
+
+        private void ShowChannelPanel()
+        {
+            if (details == null) Details = new ChannelDetails(this, channel, null);
+        }
+
+        /// <summary>Opens the page of a channel, unless it is this one.</summary>
+        public void GoToChannel(Channel target)
+        {
+            if (channel != null && channel.Id == target.Id) CloseDetails();
+            else app.ShowChannel(target);
+        }
+
+        /// <summary>The same for a channel of which only this is known.</summary>
+        public void GoToChannel(string id, string title)
+        {
+            if (id.Length == 0) return;
+            var target = new Channel();
+            target.Id = id;
+            target.Title = title;
+            GoToChannel(target);
+        }
+
         // ---- Details ----------------------------------------------------------
 
         /// <summary>The details shown on top of this gallery, or null.</summary>
-        public VideoDetails Details
+        public DetailsPanel Details
         {
             get { return details; }
             private set
             {
                 if (details == value) return;
                 details = value;
-                // May have changed while another video's details were open.
-                if (details != null) details.Item.RefreshFavorite();
+                if (details != null) details.OnShown();
                 FirePropertyChanged("TakesInput");
                 FirePropertyChanged("HasDetails");
                 FirePropertyChanged("PageAlpha");
                 FirePropertyChanged("PageScale");
                 FireFocusChanged();
-                FirePropertyChanged("Details");
+                FirePropertyChanged("VideoDetails");
+                FirePropertyChanged("PlaylistDetails");
+                FirePropertyChanged("ChannelDetails");
             }
         }
+
+        /// <summary>The details as one kind, or null. The markup has a panel for each.</summary>
+        public VideoDetails VideoDetails { get { return details as VideoDetails; } }
+        public PlaylistDetails PlaylistDetails { get { return details as PlaylistDetails; } }
+        public ChannelDetails ChannelDetails { get { return details as ChannelDetails; } }
 
         /// <summary>Whether the gallery itself can have the focus: not while details or a menu cover it.</summary>
         public bool TakesInput { get { return details == null && menu == null; } }
         public bool HasDetails { get { return details != null; } }
 
-        /// <summary>Closes the details, however many videos were opened from each other.</summary>
+        /// <summary>Closes the details, however many panels were opened from each other.</summary>
         public Command Close { get { return close; } }
 
-        /// <summary>Opens a video of the gallery, or one related to the video that is open.</summary>
+        /// <summary>Opens a video of the gallery, or one in the panel that is open.</summary>
         public void ShowDetails(VideoItem item)
         {
             // A double click opens it only once.
-            if (details != null && details.Item == item) return;
+            if (VideoDetails != null && VideoDetails.Item == item) return;
             // The same video can go on: the panel shows that it is being prepared.
             app.Player.CancelOthers(item);
             Details = new VideoDetails(app, item, this, details);
         }
 
-        /// <summary>Goes back to the video the open one was opened from, or else to the gallery.</summary>
+        public void ShowPlaylist(PlaylistItem item)
+        {
+            if (details != null) return;
+            app.Player.Cancel();
+            Details = new PlaylistDetails(this, item, null);
+        }
+
+        /// <summary>Goes back to the panel the open one was opened from, or else to the gallery.</summary>
         public void LeaveDetails()
         {
             if (details != null) ReplaceDetails(details.Previous);
@@ -172,7 +259,7 @@ namespace YouTubeMCE
             if (details != null) ReplaceDetails(null);
         }
 
-        private void ReplaceDetails(VideoDetails value)
+        private void ReplaceDetails(DetailsPanel value)
         {
             // Don't start playing a video the user has walked away from.
             app.Player.Cancel();
@@ -181,7 +268,7 @@ namespace YouTubeMCE
 
         // ---- Context menu -----------------------------------------------------
 
-        /// <summary>The open context menu of a video, or null.</summary>
+        /// <summary>The open context menu, or null.</summary>
         public VideoMenu Menu
         {
             get { return menu; }
@@ -204,9 +291,9 @@ namespace YouTubeMCE
 
         public bool HasNoMenu { get { return menu == null; } }
 
-        /// <param name="item">The video.</param>
+        /// <param name="item">What it is for.</param>
         /// <param name="target">Where it is on the page, or null when that isn't known.</param>
-        public void ShowMenu(VideoItem item, MenuTarget target)
+        public void ShowMenu(FeedItem item, MenuTarget target)
         {
             if (menu == null) Menu = new VideoMenu(item, this, target, HasDetails);
         }
@@ -293,9 +380,9 @@ namespace YouTubeMCE
         /// The combined play/pause key plays the focused video, but only when nothing is
         /// playing yet. Otherwise it is needed to pause that.
         /// </summary>
-        public void PlayPause(VideoItem item)
+        public void PlayPause(FeedItem item)
         {
-            if (!InsetActive) item.Play.Invoke();
+            if (!InsetActive && item.Play != null) item.Play.Invoke();
         }
 
         // ---- Search -----------------------------------------------------------
@@ -311,8 +398,11 @@ namespace YouTubeMCE
             FocusVideos = true;
             // Its video is about to leave the gallery.
             app.Player.Cancel();
+            string query = "?q=" + Uri.EscapeDataString(text);
             for (int i = 0; i < SortValues.Length; i++)
-                FeedAt(i).Reset("videos?q=" + Uri.EscapeDataString(text) + "&orderby=" + SortValues[i]);
+                FeedAt(i).Reset("videos" + query + "&orderby=" + SortValues[i]);
+            FeedAt(SortValues.Length).Reset("channels" + query);
+            FeedAt(SortValues.Length + 1).Reset("playlists/snippets" + query);
             Current.EnsureLoaded();
         }
     }

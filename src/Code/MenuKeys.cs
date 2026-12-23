@@ -6,11 +6,11 @@ using Microsoft.MediaCenter.UI;
 namespace YouTubeMCE
 {
     /// <summary>
-    /// Opens a video's menu with what opens a menu everywhere in Media Center: the Info button of
+    /// Opens the menu of a video, channel or playlist with what opens a menu everywhere in Media Center: the Info button of
     /// the remote, Ctrl+D, the menu key of a keyboard, and the right mouse button. Add-in markup
     /// has no handler for these, hence the reflection. Media Center also shows a menu of its own for
     /// every add-in, with nothing but its security settings, even when the add-in has handled the
-    /// key. That one is held back here, but only where there is a menu for a video. Should any
+    /// key. That one is held back here, but only where this program has a menu. Should any
     /// of the members be missing, there is only Media Center's menu.
     /// </summary>
     public class MenuKeys : ModelItem
@@ -23,10 +23,10 @@ namespace YouTubeMCE
 
         private object view;
         private GalleryModel gallery;
-        private VideoItem item;
+        private FeedItem item;
 
-        /// <summary>Opens the menu of a video while the UI with this view has the focus or the mouse.</summary>
-        public void Open(object view, VideoItem item, GalleryModel gallery)
+        /// <summary>Opens the menu of an item while the UI with this view has the focus or the mouse.</summary>
+        public void Open(object view, FeedItem item, GalleryModel gallery)
         {
             this.item = item;
 #if DEBUG
@@ -67,11 +67,11 @@ namespace YouTubeMCE
         }
 
 #if DEBUG
-        private static readonly System.Collections.Generic.Dictionary<VideoItem, MenuKeys> Previewed =
-            new System.Collections.Generic.Dictionary<VideoItem, MenuKeys>();
+        private static readonly System.Collections.Generic.Dictionary<FeedItem, MenuKeys> Previewed =
+            new System.Collections.Generic.Dictionary<FeedItem, MenuKeys>();
 
         /// <summary>For McmlPad, which doesn't pass on the keys.</summary>
-        public static void OpenForPreview(VideoItem item)
+        public static void OpenForPreview(FeedItem item)
         {
             MenuKeys keys;
             if (Previewed.TryGetValue(item, out keys)) keys.gallery.ShowMenu(item, keys.FindTarget());

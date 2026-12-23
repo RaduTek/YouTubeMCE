@@ -54,6 +54,36 @@ namespace YouTubeMCE
             return GDataParser.ParseVideoEntry(xml, served);
         }
 
+        /// <param name="path">Feed path, such as "channels?q=music".</param>
+        public FeedPage<Channel> GetChannels(string path, int startIndex, int maxResults)
+        {
+            return GDataParser.ParseChannelFeed(Get(PageUrl(path, startIndex, maxResults)));
+        }
+
+        /// <param name="path">Feed path, such as "playlists/snippets?q=music".</param>
+        public FeedPage<Playlist> GetPlaylists(string path, int startIndex, int maxResults)
+        {
+            return GDataParser.ParsePlaylistFeed(Get(PageUrl(path, startIndex, maxResults)));
+        }
+
+        /// <summary>The profile of a channel.</summary>
+        public Channel GetChannel(string id)
+        {
+            return GDataParser.ParseChannelEntry(Get(server + "/feeds/api/" + ChannelPath(id)));
+        }
+
+        /// <summary>What is known about a playlist, without its videos.</summary>
+        public Playlist GetPlaylist(string id)
+        {
+            return GDataParser.ParsePlaylistInfo(Get(PageUrl(PlaylistPath(id), 1, 1)));
+        }
+
+        /// <summary>The path of a channel's profile. Its "/uploads" and "/playlists" are feeds.</summary>
+        public static string ChannelPath(string id) { return "users/" + Uri.EscapeDataString(id); }
+
+        /// <summary>The path of the feed with a playlist's videos.</summary>
+        public static string PlaylistPath(string id) { return "playlists/" + Uri.EscapeDataString(id); }
+
         public FeedPage<Comment> GetComments(string id, int startIndex, int maxResults)
         {
             DateTime served;
@@ -97,6 +127,12 @@ namespace YouTubeMCE
             var request = (HttpWebRequest)WebRequest.Create(url);
             request.UserAgent = "YouTubeMCE/1.0";
             return request;
+        }
+
+        private static string Get(string url)
+        {
+            DateTime served;
+            return Get(url, out served);
         }
 
         private static string Get(string url, out DateTime served)

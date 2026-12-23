@@ -75,7 +75,40 @@ internal static class Tests
         Equal("server scheme", "http://media:5000", GDataClient.NormalizeServer(" media:5000/ "));
         Equal("server https", "https://media", GDataClient.NormalizeServer("https://media"));
 
+        Equal("video channel", "UCuAXFkgsw1L7xaCfnd5JJOw", video.AuthorId);
+        FeedPage<Channel> channels = GDataParser.ParseChannelFeed(Read(samples, "channels.xml"));
+        Equal("channel count", 3, channels.Items.Count);
+        Equal("channel next", 4, channels.NextStartIndex);
+        Equal("channel id", "UCrDkAvwZum-UTjHmzDI2iIw", channels.Items[0].Id);
+        Equal("channel title", "officialpsy", channels.Items[0].Title);
+        Equal("channel description", "PSY Official YouTube Channel", channels.Items[0].Description);
+        True("channel picture size", channels.Items[0].ThumbnailUrl.Contains("=s176-c"));
+        Equal("old channel picture", "https://yt3.googleusercontent.com/ytc/abc=s176-c", GDataParser.ParseChannelEntry(
+            "<entry xmlns=\"http://www.w3.org/2005/Atom\"><thumbnail xmlns=\"http://search.yahoo.com/mrss/\" " +
+            "url=\"http://yt3.googleusercontent.com/ytc/abc=s900-c\"/></entry>").ThumbnailUrl);
+        Equal("search has no subscribers", 0L, channels.Items[0].Subscribers);
+        Equal("search count could be either", 0L, channels.Items[0].VideoCount);
+        Channel channel = GDataParser.ParseChannelEntry(Read(samples, "channel.xml"));
+        Equal("profile id", channels.Items[0].Id, channel.Id);
+        Equal("profile title", "officialpsy", channel.Title);
+        Equal("profile subscribers", 20600000L, channel.Subscribers);
+        Equal("profile videos", 228L, channel.VideoCount);
+
+        FeedPage<Playlist> playlists = GDataParser.ParsePlaylistFeed(Read(samples, "playlists.xml"));
+        Equal("playlist count", 3, playlists.Items.Count);
+        Equal("playlist id", "PLxA687tYuMWipwxswPER_eFxn7Rx9zLs6", playlists.Items[1].Id);
+        Equal("playlist videos", 43L, playlists.Items[1].VideoCount);
+        Equal("playlist author", "Revive Music", playlists.Items[1].Author);
+        Equal("playlist channel", "UCYXIviXPAaaaU_AOotpXTAw", playlists.Items[1].AuthorId);
+        Equal("playlist thumbnail", "http://i.ytimg.com/vi/8dJyRm2jJ-U/mqdefault.jpg", playlists.Items[1].ThumbnailUrl);
+        Playlist playlist = GDataParser.ParsePlaylistInfo(Read(samples, "playlist.xml"));
+        Equal("playlist info id", "PLu8-5UhSJGkLn5VkwSPVJ1iDyup6vitHR", playlist.Id);
+        Equal("playlist info videos", 24L, playlist.VideoCount);
+        Equal("playlist info thumbnail", "http://i.ytimg.com/vi/8dJyRm2jJ-U/mqdefault.jpg", playlist.ThumbnailUrl);
+        Equal("playlist feed", 2, GDataParser.ParseVideoFeed(Read(samples, "playlist.xml"), served).Items.Count);
+
         LocalFeedTests(video, search);
+        LibraryTests(samples, channel, playlists.Items[1]);
         UpdateTests();
 
         if (args.Length > 1 && args[1] == "live") Live();
@@ -157,6 +190,54 @@ internal static class Tests
         finally
         {
             if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
+    }
+
+    /// <summary>Saved channels and playlists, next to the ones YouTube for Windows has written.</summary>
+    private static void LibraryTests(string samples, Channel channel, Playlist playlist)
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "YouTubeMCE-tests-" + Guid.NewGuid());
+        Directory.CreateDirectory(folder);
+        try
+        {
+            string file = Path.Combine(folder, "subscriptions.xml");
+            File.Copy(Path.Combine(samples, "subscriptions.xml"), file);
+            LocalFeed subscriptions = LocalFeed.CreateSubscriptions(folder);
+            FeedPage<Channel> saved = subscriptions.GetChannels(1, 50);
+            Equal("saved channels", 1, saved.Items.Count);
+            Equal("saved channel id", "UC1ydE9gDHTdvbNVIgEKIKzw", saved.Items[0].Id);
+            Equal("saved channel title", "VWestlife", saved.Items[0].Title);
+            subscriptions.Add(channel);
+            True("subscribed", subscriptions.Contains(channel.Id));
+            string xml = File.ReadAllText(file);
+            True("channel id as in the other program", xml.Contains("<yt:videoid id=\"" + channel.Id + "\" />"));
+            True("counts not saved", !xml.Contains("statistics"));
+            saved = LocalFeed.CreateSubscriptions(folder).GetChannels(1, 50);
+            Equal("new channel first", channel.Id, saved.Items[0].Id);
+            Equal("new channel title", channel.Title, saved.Items[0].Title);
+            Equal("other channel kept", "VWestlife", saved.Items[1].Title);
+            // From a video, without anything but its name and id.
+            var basic = new Channel();
+            basic.Id = "UCbasic";
+            basic.Title = "Basic & more";
+            subscriptions.Add(basic);
+            Equal("basic channel", "Basic & more", LocalFeed.CreateSubscriptions(folder).GetChannels(1, 1).Items[0].Title);
+            subscriptions.Remove(channel.Id);
+            True("unsubscribed", !subscriptions.Contains(channel.Id));
+
+            File.Copy(Path.Combine(samples, "saved-playlists.xml"), Path.Combine(folder, "playlists.xml"));
+            LocalFeed playlists = LocalFeed.CreatePlaylists(folder);
+            playlists.Add(playlist);
+            FeedPage<Playlist> page = LocalFeed.CreatePlaylists(folder).GetPlaylists(1, 50);
+            Equal("saved playlists", 2, page.Items.Count);
+            Equal("new playlist first", playlist.Id, page.Items[0].Id);
+            Equal("new playlist author", playlist.Author, page.Items[0].Author);
+            Equal("other playlist", "PLexample0000000000000000000000001", page.Items[1].Id);
+            True("other playlist found", playlists.Contains(page.Items[1].Id));
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
         }
     }
 
@@ -281,6 +362,20 @@ internal static class Tests
         }
         True("live comments", client.GetComments("dQw4w9WgXcQ", 1, 20).Items.Count > 0);
         True("live related", client.GetVideos("videos/dQw4w9WgXcQ/related", 1, 20).Items.Count > 0);
+        FeedPage<Channel> channels = client.GetChannels("channels?q=psy", 1, 20);
+        True("live channels", channels.Items.Count > 0);
+        Channel channel = client.GetChannel("UCrDkAvwZum-UTjHmzDI2iIw");
+        True("live subscribers", channel.Subscribers > 0 && channel.VideoCount > 0);
+        True("live playlist search", client.GetPlaylists("playlists/snippets?q=psy", 1, 20).Items.Count > 0);
+        string path = GDataClient.ChannelPath(channel.Id);
+        FeedPage<Playlist> playlists = client.GetPlaylists(path + "/playlists", 1, 20);
+        True("live channel playlists", playlists.Items.Count > 0);
+        True("live playlist", client.GetPlaylist(playlists.Items[0].Id).VideoCount > 0);
+        True("live playlist videos", client.GetVideos(GDataClient.PlaylistPath(playlists.Items[0].Id), 1, 20).Items.Count > 0);
+        string recent = client.GetVideos(path + "/uploads?orderby=published", 1, 20).Items[0].Id;
+        foreach (string order in new[] { "viewCount", "oldest" })
+            if (client.GetVideos(path + "/uploads?orderby=" + order, 1, 20).Items[0].Id == recent)
+                Console.WriteLine("NOTE: the server ignores orderby=" + order + " for uploads. Update BackTube.");
         Console.WriteLine("live video: " + GDataClient.WaitForVideo(client.CreatePrepareRequest("dQw4w9WgXcQ", "hd720")));
     }
 

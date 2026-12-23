@@ -6,14 +6,21 @@
       xmlns:s="resx://YouTubeMCE/YouTubeMCE.Resources/Styles"
       xmlns:me="Me">
 
-  <!-- Goes on top of a gallery page, and shows the details of the video the user opened. -->
-  <!-- Like in the shell, this is not a page of its own: the gallery stays underneath.    -->
+  <!-- Goes on top of a gallery page, and shows the details of what the user opened: a video, a -->
+  <!-- playlist, or the channel of the page. Like in the shell, this is not a page of its own:    -->
+  <!-- the gallery stays underneath.                                                               -->
   <UI Name="DetailsLayer">
     <Properties>
       <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
     </Properties>
     <Rules>
-      <Binding Source="[Gallery.Details]" Target="[Layer.Source]">
+      <Binding Source="[Gallery.VideoDetails]" Target="[VideoLayer.Source]">
+        <Transformer><a:SingleItemTransformer/></Transformer>
+      </Binding>
+      <Binding Source="[Gallery.PlaylistDetails]" Target="[PlaylistLayer.Source]">
+        <Transformer><a:SingleItemTransformer/></Transformer>
+      </Binding>
+      <Binding Source="[Gallery.ChannelDetails]" Target="[ChannelLayer.Source]">
         <Transformer><a:SingleItemTransformer/></Transformer>
       </Binding>
       <Binding Source="[Gallery.HasDetails]" Target="[Outside.Visible]"/>
@@ -28,7 +35,7 @@
           </m:MenuLayer>
           <!-- Contained, so that the arrow keys can't reach the gallery underneath. This has to be -->
           <!-- outside the popup, which has the focus itself when a tab has nothing to focus.       -->
-          <Repeater Name="Layer" Layout="Form" Navigation="ContainAll">
+          <Repeater Name="VideoLayer" Layout="Form" Navigation="ContainAll">
             <LayoutInput>
               <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
             </LayoutInput>
@@ -38,6 +45,30 @@
                   <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
                 </LayoutInput>
               </me:DetailsPopup>
+            </Content>
+          </Repeater>
+          <Repeater Name="PlaylistLayer" Layout="Form" Navigation="ContainAll">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+            <Content>
+              <me:PlaylistPopup Panel="[RepeatedItem!a:PlaylistDetails]" Playlist="[RepeatedItem!a:PlaylistDetails]" Gallery="[Gallery]">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </me:PlaylistPopup>
+            </Content>
+          </Repeater>
+          <Repeater Name="ChannelLayer" Layout="Form" Navigation="ContainAll">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+            <Content>
+              <me:ChannelPopup Panel="[RepeatedItem!a:ChannelDetails]" Channel="[RepeatedItem!a:ChannelDetails]" Gallery="[Gallery]">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </me:ChannelPopup>
             </Content>
           </Repeater>
           <!-- A click next to the panel closes it. -->
@@ -309,33 +340,319 @@
                 </Children>
               </Clip>
 
-              <Graphic Content="res://ehres!Slide.Background.Stripe.png" SizingPolicy="SizeToConstraint">
+              <me:PanelArtwork>
                 <LayoutInput>
-                  <FormLayoutInput Left="Parent,0" Top="Parent,0,-100" Right="Parent,1" Bottom="Parent,0,263"/>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
                 </LayoutInput>
-              </Graphic>
-              <Graphic Content="res://ehres!Details.Command.Button.Gradient.png" SizingPolicy="SizeToConstraint">
-                <LayoutInput>
-                  <FormLayoutInput Left="Parent,0" Top="Parent,0,263" Right="Parent,1" Bottom="Parent,0,608"/>
-                </LayoutInput>
-              </Graphic>
-              <Graphic Content="res://ehres!Details.Body.Pane.png" SizingPolicy="SizeToConstraint">
-                <LayoutInput>
-                  <FormLayoutInput Left="Parent,0" Top="Parent,0,263" Right="Parent,1" Bottom="Parent,1,100"/>
-                </LayoutInput>
-              </Graphic>
+              </me:PanelArtwork>
+            </Children>
+          </Panel>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
 
-              <!-- The panel's shadow on the gallery. -->
-              <Graphic Content="res://ehres!Slide.Shadow.Left.png" SizingPolicy="SizeToConstraint">
+
+  <!-- The background of a panel, and its shadow on the gallery. -->
+  <UI Name="PanelArtwork">
+    <Content>
+      <Panel Layout="Form">
+        <Children>
+          <Graphic Content="res://ehres!Slide.Background.Stripe.png" SizingPolicy="SizeToConstraint">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0,-100" Right="Parent,1" Bottom="Parent,0,263"/>
+            </LayoutInput>
+          </Graphic>
+          <Graphic Content="res://ehres!Details.Command.Button.Gradient.png" SizingPolicy="SizeToConstraint">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0,263" Right="Parent,1" Bottom="Parent,0,608"/>
+            </LayoutInput>
+          </Graphic>
+          <Graphic Content="res://ehres!Details.Body.Pane.png" SizingPolicy="SizeToConstraint">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0,263" Right="Parent,1" Bottom="Parent,1,100"/>
+            </LayoutInput>
+          </Graphic>
+          <Graphic Content="res://ehres!Slide.Shadow.Left.png" SizingPolicy="SizeToConstraint">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0,-81" Top="Parent,0,-100" Right="Parent,0" Bottom="Parent,1,100"/>
+            </LayoutInput>
+          </Graphic>
+          <Graphic Content="res://ehres!Slide.Shadow.Right.png" SizingPolicy="SizeToConstraint">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,1" Top="Parent,0,-100" Right="Parent,1,81" Bottom="Parent,1,100"/>
+            </LayoutInput>
+          </Graphic>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- What the panels without tabs have in common. They replace the content, with the same names. -->
+  <UI Name="PanelPopup">
+    <Properties>
+      <a:DetailsPanel Name="Panel" DetailsPanel="$Required"/>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+    </Properties>
+    <Locals>
+      <!-- Handled here, or they would leave the gallery page. -->
+      <KeyHandler Name="KeyEscape" Key="Escape" HandlerStage="Routed" Handle="true"/>
+      <KeyHandler Name="KeyBackspace" Key="Backspace" HandlerStage="Routed" Handle="true"/>
+      <ShortcutHandler Name="Back" Shortcut="Back" HandlerStage="Routed" Handle="true"/>
+      <ShortcutHandler Name="Clear" Shortcut="Clear" HandlerStage="Routed" Handle="true"/>
+      <ShortcutHandler Name="PlayKey" Shortcut="Play" HandlerStage="Routed" Handle="true"/>
+    </Locals>
+    <Rules>
+      <!-- Keeps the keys working while there is nothing to focus. -->
+      <Default Target="[Input.KeyInteractive]" Value="true"/>
+      <Default Target="[KeyEscape.Command]" Value="[Panel.Back]"/>
+      <Default Target="[KeyBackspace.Command]" Value="[Panel.Back]"/>
+      <Default Target="[Back.Command]" Value="[Panel.Back]"/>
+      <Default Target="[Clear.Command]" Value="[Panel.Back]"/>
+      <Default Target="[PlayKey.Command]" Value="[Panel.Play]"/>
+      <!-- A video's menu keeps the focus, and gives it back when it closes. -->
+      <Binding Source="[Gallery.HasNoMenu]" Target="[Input.Enabled]"/>
+      <Condition Source="[Gallery.HasNoMenu]" SourceValue="false">
+        <Actions>
+          <Set Target="[Popup.Scale]" Value="0.96,0.96,1"/>
+          <Set Target="[Popup.Alpha]" Value="0.5"/>
+        </Actions>
+      </Condition>
+      <Condition Source="[Gallery.HasNoMenu]" SourceValue="true">
+        <Actions>
+          <Set Target="[Popup.Scale]" Value="1,1,1"/>
+          <Set Target="[Popup.Alpha]" Value="1"/>
+        </Actions>
+      </Condition>
+    </Rules>
+    <Content>
+      <Panel>
+        <Children>
+          <Panel Name="Popup"/>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- The videos of a playlist. The same panel, but with one list instead of tabs. -->
+  <UI Name="PlaylistPopup" BaseUI="me:PanelPopup">
+    <Properties>
+      <a:PlaylistDetails Name="Playlist" PlaylistDetails="$Required"/>
+    </Properties>
+    <Rules>
+      <Binding Source="[Playlist.Item.Title]" Target="[Title.Content]"/>
+      <Binding Source="[Playlist.Item.Author]" Target="[Author.Content]"/>
+      <Binding Source="[Playlist.Item.Videos]" Target="[Count.Content]"/>
+      <Binding Source="[Playlist.Item.Thumbnail]" Target="[Thumb.Content]"/>
+      <!-- When the videos arrive, when the user comes back from one, and when a menu closes. -->
+      <Rule>
+        <Conditions>
+          <Equality Source="[Playlist.Videos.HasItems]" Value="true"/>
+          <Equality Source="[Gallery.HasNoMenu]" Value="true"/>
+        </Conditions>
+        <Actions>
+          <Invoke Target="[List.NavigateInto]" InvokePolicy="AsynchronousLowPri"/>
+        </Actions>
+      </Rule>
+      <!-- After a mouse click the panel itself can end up with the focus: pass it on. -->
+      <Rule>
+        <Conditions>
+          <Equality Source="[Input.KeyFocus]" Value="true"/>
+          <Equality Source="[Playlist.Videos.HasItems]" Value="true"/>
+        </Conditions>
+        <Actions>
+          <Invoke Target="[List.NavigateInto]" InvokePolicy="AsynchronousLowPri"/>
+        </Actions>
+      </Rule>
+    </Rules>
+    <Content>
+      <Panel Layout="Form">
+        <Children>
+          <Panel Name="Popup" Layout="Form" MouseInteractive="true">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0.5,-403" Top="Parent,0" Right="Parent,0.5,403" Bottom="Parent,1"/>
+            </LayoutInput>
+            <Animations>
+              <Animation Animation="animation://me:SwoopIn"/>
+              <Animation Animation="animation://me:PanelOut"/>
+              <Animation Animation="animation://s:RecedeScaleCentered"/>
+              <Animation Animation="animation://s:RecedeAlpha"/>
+            </Animations>
+            <Children>
+              <Text Content="playlist" Font="font://s:PageTitle" Color="color://s:OffWhite">
                 <LayoutInput>
-                  <FormLayoutInput Left="Parent,0,-81" Top="Parent,0,-100" Right="Parent,0" Bottom="Parent,1,100"/>
+                  <FormLayoutInput Left="Parent,0,71" Top="Parent,0,15"/>
                 </LayoutInput>
-              </Graphic>
-              <Graphic Content="res://ehres!Slide.Shadow.Right.png" SizingPolicy="SizeToConstraint">
+              </Text>
+              <Panel>
                 <LayoutInput>
-                  <FormLayoutInput Left="Parent,1" Top="Parent,0,-100" Right="Parent,1,81" Bottom="Parent,1,100"/>
+                  <FormLayoutInput Left="Parent,0,73" Top="Parent,0,108" Right="Poster,0,-24"/>
                 </LayoutInput>
-              </Graphic>
+                <Layout><FlowLayout Orientation="Vertical"/></Layout>
+                <Children>
+                  <Text Name="Title" Font="font://s:ItemTitle" Color="color://s:OffWhite" WordWrap="true" MaximumLines="2"/>
+                  <Text Name="Author" Font="font://s:CommandFocus" Color="color://s:LightBlue" MaximumLines="1"/>
+                  <Text Name="Count" Font="font://s:Small" Color="color://s:OffWhite" MaximumLines="1"/>
+                </Children>
+              </Panel>
+              <Panel Name="Poster" Layout="Form" MinimumSize="256,144" MaximumSize="256,144">
+                <LayoutInput>
+                  <FormLayoutInput Top="Parent,0,110" Right="Parent,1,-27"/>
+                </LayoutInput>
+                <Children>
+                  <ColorFill Content="color://s:ThumbFill" Layout="Form">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0" Top="Parent,0.0556" Right="Parent,0.8889" Bottom="Parent,0.9444"/>
+                    </LayoutInput>
+                    <Children>
+                      <Graphic Name="Thumb" SizingPolicy="SizeToConstraint">
+                        <LayoutInput>
+                          <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                        </LayoutInput>
+                      </Graphic>
+                    </Children>
+                  </ColorFill>
+                  <c:PlaylistStack>
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                    </LayoutInput>
+                  </c:PlaylistStack>
+                </Children>
+              </Panel>
+              <me:PlaylistCommands Playlist="[Playlist]">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0,31" Top="Parent,0,275"/>
+                </LayoutInput>
+              </me:PlaylistCommands>
+              <me:PlaylistVideos Name="List" Feed="[Playlist.Videos]" Gallery="[Gallery]">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0,31" Top="Parent,0,330" Right="Parent,1,-27" Bottom="Parent,1"/>
+                </LayoutInput>
+              </me:PlaylistVideos>
+
+              <me:PanelArtwork>
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </me:PanelArtwork>
+            </Children>
+          </Panel>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <UI Name="PlaylistCommands">
+    <Properties>
+      <a:PlaylistDetails Name="Playlist" PlaylistDetails="$Required"/>
+    </Properties>
+    <Rules>
+      <Condition Source="[Playlist.Item.IsSaved]" SourceValue="true">
+        <Actions>
+          <Set Target="[SaveButton.Icon]" Value="res://ehres!Details.Cmd.Remove.png"/>
+          <Set Target="[SaveButton.IconFocus]" Value="res://ehres!Details.Cmd.Remove.Focus.png"/>
+        </Actions>
+      </Condition>
+      <Condition Source="[Playlist.Item.IsSaved]" SourceValue="false">
+        <Actions>
+          <Set Target="[SaveButton.Icon]" Value="res://ehres!Details.Cmd.Add.png"/>
+          <Set Target="[SaveButton.IconFocus]" Value="res://ehres!Details.Cmd.Add.Focus.png"/>
+        </Actions>
+      </Condition>
+    </Rules>
+    <Content>
+      <Panel Navigation="Row,RememberFocus">
+        <Layout><FlowLayout Orientation="Horizontal" Spacing="24,0"/></Layout>
+        <Children>
+          <c:CommandButton Name="SaveButton" Command="[Playlist.Item.Save]" IconSize="38,30"
+                           Icon="res://ehres!Details.Cmd.Add.png"
+                           IconFocus="res://ehres!Details.Cmd.Add.Focus.png"/>
+          <c:CommandButton Command="[Playlist.GoToChannel]" IconSize="38,30"
+                           Icon="res://ehres!Details.Cmd.Navigation.png"
+                           IconFocus="res://ehres!Details.Cmd.Navigation.Focus.png"/>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- What a channel says about itself. -->
+  <UI Name="ChannelPopup" BaseUI="me:PanelPopup">
+    <Properties>
+      <a:ChannelDetails Name="Channel" ChannelDetails="$Required"/>
+    </Properties>
+    <Rules>
+      <Binding Source="[Channel.Item.Title]" Target="[Title.Content]"/>
+      <Binding Source="[Channel.Item.AllSubscribers]" Target="[Subscribers.Content]"/>
+      <Binding Source="[Channel.Item.Videos]" Target="[Count.Content]"/>
+      <Binding Source="[Channel.Item.Thumbnail]" Target="[Picture.Content]"/>
+      <Condition Source="[Input.KeyFocus]" SourceValue="true">
+        <Actions>
+          <Invoke Target="[Description.NavigateInto]" InvokePolicy="AsynchronousLowPri"/>
+        </Actions>
+      </Condition>
+      <Condition Source="[Gallery.HasNoMenu]" SourceValue="true">
+        <Actions>
+          <Invoke Target="[Description.NavigateInto]" InvokePolicy="AsynchronousLowPri"/>
+        </Actions>
+      </Condition>
+    </Rules>
+    <Content>
+      <Panel Layout="Form">
+        <Children>
+          <Panel Name="Popup" Layout="Form" MouseInteractive="true">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0.5,-403" Top="Parent,0" Right="Parent,0.5,403" Bottom="Parent,1"/>
+            </LayoutInput>
+            <Animations>
+              <Animation Animation="animation://me:SwoopIn"/>
+              <Animation Animation="animation://me:PanelOut"/>
+              <Animation Animation="animation://s:RecedeScaleCentered"/>
+              <Animation Animation="animation://s:RecedeAlpha"/>
+            </Animations>
+            <Children>
+              <Text Content="channel" Font="font://s:PageTitle" Color="color://s:OffWhite">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0,71" Top="Parent,0,15"/>
+                </LayoutInput>
+              </Text>
+              <Panel>
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0,73" Top="Parent,0,108" Right="Poster,0,-24"/>
+                </LayoutInput>
+                <Layout><FlowLayout Orientation="Vertical"/></Layout>
+                <Children>
+                  <Text Name="Title" Font="font://s:ItemTitle" Color="color://s:OffWhite" WordWrap="true" MaximumLines="2"/>
+                  <Text Name="Subscribers" Font="font://s:CommandFocus" Color="color://s:LightBlue" MaximumLines="1"/>
+                  <Text Name="Count" Font="font://s:Small" Color="color://s:OffWhite" MaximumLines="1"/>
+                </Children>
+              </Panel>
+              <ColorFill Name="Poster" Content="color://s:ThumbFill" MinimumSize="144,144" MaximumSize="144,144" Layout="Form">
+                <LayoutInput>
+                  <FormLayoutInput Top="Parent,0,110" Right="Parent,1,-27"/>
+                </LayoutInput>
+                <Children>
+                  <Graphic Name="Picture" SizingPolicy="SizeToConstraint">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                    </LayoutInput>
+                  </Graphic>
+                </Children>
+              </ColorFill>
+              <me:ScrollingText Name="Description" Item="[Channel.Item]">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0,74" Top="Parent,0,287" Right="Parent,1,-27" Bottom="Parent,1"/>
+                </LayoutInput>
+              </me:ScrollingText>
+
+              <me:PanelArtwork>
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </me:PanelArtwork>
             </Children>
           </Panel>
         </Children>
@@ -528,6 +845,7 @@
     </Properties>
     <Rules>
       <Binding Source="[Details.Item.PlayError]" Target="[Status.Content]"/>
+      <Binding Source="[Details.Item.HasChannel]" Target="[ChannelButton.Visible]"/>
       <Condition Source="[Details.Item.IsFavorite]" SourceValue="true">
         <Actions>
           <Set Target="[FavoriteButton.Icon]" Value="res://ehres!Details.Cmd.Remove.png"/>
@@ -558,9 +876,16 @@
               <FormLayoutInput Left="Parent,0" Top="Parent,0,36"/>
             </LayoutInput>
           </c:CommandButton>
+          <c:CommandButton Name="ChannelButton" Command="[Details.Item.GoToChannel]" IconSize="38,30"
+                           Icon="res://ehres!Details.Cmd.Navigation.png"
+                           IconFocus="res://ehres!Details.Cmd.Navigation.Focus.png">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0,72"/>
+            </LayoutInput>
+          </c:CommandButton>
           <Text Name="Status" Font="font://s:Command" Color="color://s:LightBlue" WordWrap="true" MaximumLines="2">
             <LayoutInput>
-              <FormLayoutInput Left="Parent,0,46" Top="Parent,0,72" Right="Parent,1"/>
+              <FormLayoutInput Left="Parent,0,46" Top="Parent,0,108" Right="Parent,1"/>
             </LayoutInput>
           </Text>
           <me:ScrollingText Item="[Details.Item]" FocusOrder="1">
@@ -574,10 +899,10 @@
   </UI>
 
 
-  <!-- The video's description. Up and Down scroll it while it has the focus. -->
+  <!-- The description of a video or channel. Up and Down scroll it while it has the focus. -->
   <UI Name="ScrollingText">
     <Properties>
-      <a:VideoItem Name="Item" VideoItem="$Required"/>
+      <a:FeedItem Name="Item" FeedItem="$Required"/>
     </Properties>
     <Locals>
       <ScrollingHandler Name="ScrollingHandler" HandleDirectionalKeys="true" GesturePanEnabled="true"/>
@@ -805,6 +1130,79 @@
       <Panel Name="Frame" MouseInteractive="true" MinimumSize="716,82" MaximumSize="716,82">
         <Children>
           <c:VideoRowFace Name="Face" Item="[Item]"/>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- The same list with numbers. Up leads from the first video to the commands. -->
+  <UI Name="PlaylistVideos">
+    <Properties>
+      <a:VideoFeed Name="Feed" VideoFeed="$Required"/>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+    </Properties>
+    <Locals>
+      <ScrollingHandler Name="ScrollingHandler" HandlerStage="Bubbled" GesturePanEnabled="true"/>
+      <!-- The padding keeps the focused row off the edge of the screen. -->
+      <ScrollingData Name="ScrollingData" EndPadding="24"/>
+    </Locals>
+    <Rules>
+      <Default Target="[ScrollingHandler.ScrollingData]" Value="[ScrollingData]"/>
+      <Default Target="[ScrollingData.Repeater]" Value="[List]"/>
+      <!-- Coming back from a video: focus where the user was. -->
+      <Default Target="[List.DefaultFocusIndex]" Value="[Feed.FocusIndex]"/>
+      <Binding Source="[Feed.Message]" Target="[Message.Content]"/>
+    </Rules>
+    <Content>
+      <Panel Layout="Form">
+        <Children>
+          <Text Name="Message" Font="font://s:Body" Color="color://s:OffWhite" WordWrap="true">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0,43" Top="Parent,0,6" Right="Parent,1"/>
+            </LayoutInput>
+          </Text>
+          <Scroller Orientation="Vertical" FadeSize="12" NearOffset="-12" FarOffset="0" ScrollingData="[ScrollingData]"
+                    Navigation="RememberFocus,PreferFocusOrder">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+            <Children>
+              <Repeater Name="List" Source="[Feed.Items]">
+                <Layout><FlowLayout Orientation="Vertical" Spacing="4,0"/></Layout>
+                <Content>
+                  <me:PlaylistRow Item="[RepeatedItem!a:VideoItem]" Feed="[Feed]" Gallery="[Gallery]" Index="[RepeatedItemIndex]"/>
+                </Content>
+              </Repeater>
+            </Children>
+          </Scroller>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- The number is in the blank space to the left, so that the row is where it is in the related videos. -->
+  <UI Name="PlaylistRow">
+    <Properties>
+      <a:VideoItem Name="Item" VideoItem="$Required"/>
+      <a:VideoFeed Name="Feed" VideoFeed="$Required"/>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+      <Index Name="Index" Index="$Required"/>
+    </Properties>
+    <Content>
+      <Panel Layout="Form" MinimumSize="747,82" MaximumSize="747,82">
+        <Children>
+          <Text Content="[Item.Number]" Font="font://s:Small" Color="color://s:LightBlue">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0.5,-12"/>
+            </LayoutInput>
+          </Text>
+          <me:RelatedRow Item="[Item]" Feed="[Feed]" Gallery="[Gallery]" Index="[Index]">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0,31" Top="Parent,0"/>
+            </LayoutInput>
+          </me:RelatedRow>
         </Children>
       </Panel>
     </Content>

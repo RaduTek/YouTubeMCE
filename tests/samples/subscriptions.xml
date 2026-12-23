@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<feed xmlns:local="urn:youtube-win:local" xmlns:yt="http://gdata.youtube.com/schemas/2007" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+  <title>Subscriptions</title>
+  <entry>
+    <id>UC1ydE9gDHTdvbNVIgEKIKzw</id>
+    <title>VWestlife</title>
+    <published>0001-01-01T00:00:00</published>
+    <author>
+      <name>vwestlife</name>
+      <displayName>VWestlife</displayName>
+      <uri>http://localhost:5000/feeds/api/users/vwestlife</uri>
+      <yt:userId>UC1ydE9gDHTdvbNVIgEKIKzw</yt:userId>
+    </author>
+    <media:group>
+      <yt:uploaded>0001-01-01T00:00:00</yt:uploaded>
+      <yt:videoid id="UC1ydE9gDHTdvbNVIgEKIKzw" />
+    </media:group>
+    <local:added>2026-12-07T19:10:03.8083902+02:00</local:added>
+  </entry>
+</feed>

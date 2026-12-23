@@ -4,16 +4,14 @@ using Microsoft.MediaCenter.UI;
 namespace YouTubeMCE
 {
     /// <summary>The details panel: "synopsis", "comments" and "related" tabs.</summary>
-    public class VideoDetails : ModelItem
+    public class VideoDetails : DetailsPanel
     {
         private const int CommentsTab = 1;
         private const int RelatedTab = 2;
 
         private readonly App app;
         private readonly VideoItem item;
-        private readonly VideoDetails previous;
         private readonly Choice tabs;
-        private readonly Command back;
         private readonly Command play;
         private readonly VideoFeed related;
         private readonly ArrayListDataSet comments;
@@ -22,12 +20,11 @@ namespace YouTubeMCE
         private int nextComment = 1;
         private bool loadingComments;
 
-        /// <param name="previous">The details this video was opened from, or null.</param>
-        public VideoDetails(App app, VideoItem item, GalleryModel gallery, VideoDetails previous) : base(app, item.Title)
+        /// <param name="previous">The panel this video was opened from, or null.</param>
+        public VideoDetails(App app, VideoItem item, GalleryModel gallery, DetailsPanel previous) : base(gallery, item.Title, previous)
         {
             this.app = app;
             this.item = item;
-            this.previous = previous;
             comments = new ArrayListDataSet(this);
             tabs = new Choice(this, "tabs", new[] { "synopsis", "comments", "related" });
             tabs.Wrap = true;
@@ -37,18 +34,14 @@ namespace YouTubeMCE
                 if (tabs.ChosenIndex == CommentsTab && comments.Count == 0) LoadComments();
                 if (tabs.ChosenIndex == RelatedTab) related.EnsureLoaded();
             };
-            back = new Command(this, "back", delegate { gallery.LeaveDetails(); });
             play = new Command(this, "play", delegate { PlayTarget.Play.Invoke(); });
             LoadFullVideo();
         }
 
         public VideoItem Item { get { return item; } }
         public Choice Tabs { get { return tabs; } }
-        public VideoDetails Previous { get { return previous; } }
-        /// <summary>Returns to the video this one was opened from, or else to the gallery.</summary>
-        public Command Back { get { return back; } }
         /// <summary>For the Play key: plays the focused related video, or else this one.</summary>
-        public Command Play { get { return play; } }
+        public override Command Play { get { return play; } }
         public VideoFeed Related { get { return related; } }
         public ArrayListDataSet Comments { get { return comments; } }
 
@@ -62,7 +55,13 @@ namespace YouTubeMCE
 
         private VideoItem PlayTarget
         {
-            get { return (tabs.ChosenIndex == RelatedTab ? related.Focused : null) ?? item; }
+            get { return (tabs.ChosenIndex == RelatedTab ? related.Focused as VideoItem : null) ?? item; }
+        }
+
+        public override void OnShown()
+        {
+            // May have changed while another panel was open.
+            item.RefreshFavorite();
         }
 
         private void LoadFullVideo()

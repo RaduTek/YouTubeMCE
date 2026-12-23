@@ -1,0 +1,23 @@
+<Mcml xmlns="http://schemas.microsoft.com/2008/mcml"
+      xmlns:a="assembly://YouTubeMCE/YouTubeMCE"
+      xmlns:h="resx://YouTubeMCE/YouTubeMCE.Resources/Channel">
+
+  <!-- Dev-only: the playlists of a channel, in McmlPad, without Media Center or an install. -->
+  <UI Name="PreviewChannelPlaylists">
+    <Locals>
+      <a:PreviewModel Name="Model"/>
+    </Locals>
+    <Content>
+      <ColorFill Content="255,8,40,96" Layout="Form">
+        <Children>
+          <h:Channel Gallery="[Model.ChannelPlaylists]">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </h:Channel>
+        </Children>
+      </ColorFill>
+    </Content>
+  </UI>
+
+</Mcml>
