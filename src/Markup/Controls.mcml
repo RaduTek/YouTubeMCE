@@ -357,37 +357,43 @@
     <Content>
       <Panel Name="Tile" Layout="Form" MouseInteractive="true" MinimumSize="440,90" MaximumSize="440,90">
         <Children>
-          <Panel Name="ThumbArea" Layout="Form" CenterPointPercent="0.5,0.5,0" MinimumSize="160,90" MaximumSize="160,90">
+          <!-- Not directly in the tile: there Media Center doesn't draw the first video's thumbnail larger, -->
+          <!-- although its scale is set.                                                                  -->
+          <Panel>
             <LayoutInput>
               <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
             </LayoutInput>
-            <Animations>
-              <Animation Animation="animation://s:Grow"/>
-            </Animations>
             <Children>
-              <Graphic Name="Frame" Content="image://s:Selector" SizingPolicy="SizeToConstraint" Visible="false">
-                <LayoutInput>
-                  <FormLayoutInput Left="Parent,0,-4" Top="Parent,0,-4" Right="Parent,1,4" Bottom="Parent,1,4"/>
-                </LayoutInput>
-              </Graphic>
-              <me:VideoTileFace Item="[Item]" FaceSize="160,90">
-                <LayoutInput>
-                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
-                </LayoutInput>
-              </me:VideoTileFace>
-              <Graphic Name="Thumb" Content="[Item.Thumbnail]" Alpha="0.85" SizingPolicy="SizeToConstraint">
-                <LayoutInput>
-                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
-                </LayoutInput>
-              </Graphic>
-              <ColorFill Name="Fill" Content="color://s:ThumbFill">
-                <LayoutInput>
-                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
-                </LayoutInput>
+              <Panel Name="ThumbArea" Layout="Form" CenterPointPercent="0.5,0.5,0" MinimumSize="160,90" MaximumSize="160,90">
                 <Animations>
-                  <Animation Animation="animation://s:RecedeAlpha"/>
+                  <Animation Animation="animation://s:Grow"/>
                 </Animations>
-              </ColorFill>
+                <Children>
+                  <Graphic Name="Frame" Content="image://s:Selector" SizingPolicy="SizeToConstraint" Visible="false">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0,-4" Top="Parent,0,-4" Right="Parent,1,4" Bottom="Parent,1,4"/>
+                    </LayoutInput>
+                  </Graphic>
+                  <me:VideoTileFace Item="[Item]" FaceSize="160,90">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                    </LayoutInput>
+                  </me:VideoTileFace>
+                  <Graphic Name="Thumb" Content="[Item.Thumbnail]" Alpha="0.85" SizingPolicy="SizeToConstraint">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                    </LayoutInput>
+                  </Graphic>
+                  <ColorFill Name="Fill" Content="color://s:ThumbFill">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                    </LayoutInput>
+                    <Animations>
+                      <Animation Animation="animation://s:RecedeAlpha"/>
+                    </Animations>
+                  </ColorFill>
+                </Children>
+              </Panel>
             </Children>
           </Panel>
           <me:VideoCardText Item="[Item]">
