@@ -203,6 +203,7 @@ internal static class Tests
             True("live " + feed.Title, page.Items.Count > 0);
         }
         True("live comments", client.GetComments("dQw4w9WgXcQ", 1, 20).Items.Count > 0);
+        True("live related", client.GetVideos("videos/dQw4w9WgXcQ/related", 1, 20).Items.Count > 0);
         Console.WriteLine("live video: " + GDataClient.WaitForVideo(client.CreatePrepareRequest("dQw4w9WgXcQ", "hd720")));
     }
 

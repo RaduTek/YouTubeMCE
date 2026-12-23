@@ -54,7 +54,11 @@ namespace YouTubeMCE
             FirePropertyChanged("Preparing");
             FirePropertyChanged("PlayError");
             FirePropertyChanged("PlayStatus");
+            FirePropertyChanged("InfoOrPlayStatus");
         }
+
+        /// <summary>The line under the title in a list: progress or an error, or else the facts.</summary>
+        public string InfoOrPlayStatus { get { return PlayStatus.Length > 0 ? PlayStatus : Info; } }
 
         // ---- Facts ------------------------------------------------------------
 
@@ -141,7 +145,7 @@ namespace YouTubeMCE
             video = full;
             foreach (string property in new[]
             {
-                "Title", "HasTallTitle", "Author", "HasTallAuthor", "Duration", "HasDuration", "Synopsis", "Summary", "Info",
+                "Title", "HasTallTitle", "Author", "HasTallAuthor", "Duration", "HasDuration", "Synopsis", "Summary", "Info", "InfoOrPlayStatus",
                 "DateAndDuration", "Audience", "HasRating", "Star1", "Star2", "Star3", "Star4", "Star5"
             }) FirePropertyChanged(property);
         }

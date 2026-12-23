@@ -15,6 +15,7 @@ namespace YouTubeMCE
         private readonly App app;
         private readonly Command goSearch;
         private readonly Command goSettings;
+        private readonly Command close;
         private readonly ArrayListDataSet options;
         private readonly Choice feeds;
         private readonly TextField searchText;
@@ -29,6 +30,7 @@ namespace YouTubeMCE
             FocusVideos = true;
             goSearch = new Command(this, "search", delegate { this.app.ShowSearch(); });
             goSettings = new Command(this, "settings", delegate { this.app.ShowSettings(); });
+            close = new Command(this, "close", delegate { CloseDetails(); });
             options = new ArrayListDataSet(this);
             feeds = new Choice(this, "feeds");
             searchText = new TextField(this, app, "");
@@ -112,27 +114,44 @@ namespace YouTubeMCE
                 if (details == value) return;
                 details = value;
                 FirePropertyChanged("TakesInput");
+                FirePropertyChanged("HasDetails");
                 FirePropertyChanged("Details");
             }
         }
 
         /// <summary>Whether the gallery itself can have the focus: not while details cover it.</summary>
         public bool TakesInput { get { return details == null; } }
+        public bool HasDetails { get { return details != null; } }
 
+        /// <summary>Closes the details, however many videos were opened from each other.</summary>
+        public Command Close { get { return close; } }
+
+        /// <summary>Opens a video of the gallery, or one related to the video that is open.</summary>
         public void ShowDetails(VideoItem item)
         {
-            CloseDetails();
+            // A double click opens it only once.
+            if (details != null && details.Item == item) return;
             // The same video can go on: the panel shows that it is being prepared.
             app.Player.CancelOthers(item);
-            Details = new VideoDetails(app, item, this);
+            Details = new VideoDetails(app, item, this, details);
+        }
+
+        /// <summary>Goes back to the video the open one was opened from, or else to the gallery.</summary>
+        public void LeaveDetails()
+        {
+            if (details != null) ReplaceDetails(details.Previous);
         }
 
         public void CloseDetails()
         {
-            if (details == null) return;
+            if (details != null) ReplaceDetails(null);
+        }
+
+        private void ReplaceDetails(VideoDetails value)
+        {
             // Don't start playing a video the user has walked away from.
             app.Player.Cancel();
-            Details = null;
+            Details = value;
         }
 
         // ---- Now playing ------------------------------------------------------

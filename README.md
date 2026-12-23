@@ -4,7 +4,7 @@ A Media Center add-in for browsing, searching and watching YouTube videos. It ge
 
 - **Home:** featured and most popular videos, by category.
 - **Search:** sorted by relevance, upload date, view count or rating.
-- **Details:** a panel over the gallery, with a synopsis tab with Play, and a comments tab. Left and Right switch between them. Back, Esc or a click next to the panel closes it.
+- **Details:** a panel over the gallery, with a synopsis tab with Play, a comments tab, and a tab with related videos. Left and Right switch between them. Selecting a related video opens its details, and Back or Esc returns to the video before it. From the first video, Back or Esc closes the panel. A click next to the panel always closes it.
 - **Now playing:** backing out of a video keeps it playing in the bottom left corner, like everywhere in Media Center. Move down to it and press OK to go back to full screen.
 - **Settings:** the server's address (`http://localhost:5000` by default) and the video quality.
 

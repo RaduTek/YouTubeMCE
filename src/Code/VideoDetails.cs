@@ -3,36 +3,53 @@ using Microsoft.MediaCenter.UI;
 
 namespace YouTubeMCE
 {
-    /// <summary>The details panel: "synopsis" and "comments" tabs.</summary>
+    /// <summary>The details panel: "synopsis", "comments" and "related" tabs.</summary>
     public class VideoDetails : ModelItem
     {
+        private const int CommentsTab = 1;
+        private const int RelatedTab = 2;
+
         private readonly App app;
         private readonly VideoItem item;
-        private readonly GalleryModel gallery;
+        private readonly VideoDetails previous;
         private readonly Choice tabs;
-        private readonly Command close;
+        private readonly Command back;
+        private readonly Command play;
+        private readonly VideoFeed related;
         private readonly ArrayListDataSet comments;
 
         private string commentsMessage = "";
         private int nextComment = 1;
         private bool loadingComments;
 
-        public VideoDetails(App app, VideoItem item, GalleryModel gallery) : base(app, item.Title)
+        /// <param name="previous">The details this video was opened from, or null.</param>
+        public VideoDetails(App app, VideoItem item, GalleryModel gallery, VideoDetails previous) : base(app, item.Title)
         {
             this.app = app;
             this.item = item;
-            this.gallery = gallery;
+            this.previous = previous;
             comments = new ArrayListDataSet(this);
-            tabs = new Choice(this, "tabs", new[] { "synopsis", "comments" });
+            tabs = new Choice(this, "tabs", new[] { "synopsis", "comments", "related" });
             tabs.Wrap = true;
-            tabs.ChosenChanged += delegate { if (tabs.ChosenIndex == 1 && comments.Count == 0) LoadComments(); };
-            close = new Command(this, "close", delegate { this.gallery.CloseDetails(); });
+            related = new VideoFeed(gallery, "related", "videos/" + Uri.EscapeDataString(item.Id) + "/related", 20);
+            tabs.ChosenChanged += delegate
+            {
+                if (tabs.ChosenIndex == CommentsTab && comments.Count == 0) LoadComments();
+                if (tabs.ChosenIndex == RelatedTab) related.EnsureLoaded();
+            };
+            back = new Command(this, "back", delegate { gallery.LeaveDetails(); });
+            play = new Command(this, "play", delegate { PlayTarget.Play.Invoke(); });
             LoadFullVideo();
         }
 
         public VideoItem Item { get { return item; } }
         public Choice Tabs { get { return tabs; } }
-        public Command Close { get { return close; } }
+        public VideoDetails Previous { get { return previous; } }
+        /// <summary>Returns to the video this one was opened from, or else to the gallery.</summary>
+        public Command Back { get { return back; } }
+        /// <summary>For the Play key: plays the focused related video, or else this one.</summary>
+        public Command Play { get { return play; } }
+        public VideoFeed Related { get { return related; } }
         public ArrayListDataSet Comments { get { return comments; } }
 
         public string CommentsMessage
@@ -42,6 +59,11 @@ namespace YouTubeMCE
         }
 
         public bool HasComments { get { return comments.Count > 0; } }
+
+        private VideoItem PlayTarget
+        {
+            get { return (tabs.ChosenIndex == RelatedTab ? related.Focused : null) ?? item; }
+        }
 
         private void LoadFullVideo()
         {

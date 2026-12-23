@@ -15,19 +15,34 @@
       <Binding Source="[Gallery.Details]" Target="[Layer.Source]">
         <Transformer><a:SingleItemTransformer/></Transformer>
       </Binding>
+      <Binding Source="[Gallery.HasDetails]" Target="[Shade.Visible]"/>
     </Rules>
     <Content>
-      <!-- Contained, so that the arrow keys can't reach the gallery underneath. This has to be -->
-      <!-- outside the popup, which has the focus itself when a tab has nothing to focus.       -->
-      <Repeater Name="Layer" Layout="Form" Navigation="ContainAll">
-        <Content>
-          <me:DetailsPopup Details="[RepeatedItem!a:VideoDetails]">
+      <Panel Layout="Form">
+        <Children>
+          <!-- Contained, so that the arrow keys can't reach the gallery underneath. This has to be -->
+          <!-- outside the popup, which has the focus itself when a tab has nothing to focus.       -->
+          <Repeater Name="Layer" Layout="Form" Navigation="ContainAll">
             <LayoutInput>
               <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
             </LayoutInput>
-          </me:DetailsPopup>
-        </Content>
-      </Repeater>
+            <Content>
+              <me:DetailsPopup Details="[RepeatedItem!a:VideoDetails]">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </me:DetailsPopup>
+            </Content>
+          </Repeater>
+          <!-- A click next to the panel closes it. Not part of the popup, so that the gallery -->
+          <!-- stays dimmed when a related video replaces it.                                  -->
+          <me:Outside Name="Shade" Command="[Gallery.Close]" Visible="false">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </me:Outside>
+        </Children>
+      </Panel>
     </Content>
   </UI>
 
@@ -56,11 +71,11 @@
       <Default Target="[Input.KeyInteractive]" Value="true"/>
       <Default Target="[KeyLeft.Command]" Value="[PreviousTab]"/>
       <Default Target="[KeyRight.Command]" Value="[NextTab]"/>
-      <Default Target="[KeyEscape.Command]" Value="[Details.Close]"/>
-      <Default Target="[KeyBackspace.Command]" Value="[Details.Close]"/>
-      <Default Target="[Back.Command]" Value="[Details.Close]"/>
-      <Default Target="[Clear.Command]" Value="[Details.Close]"/>
-      <Default Target="[PlayKey.Command]" Value="[Details.Item.Play]"/>
+      <Default Target="[KeyEscape.Command]" Value="[Details.Back]"/>
+      <Default Target="[KeyBackspace.Command]" Value="[Details.Back]"/>
+      <Default Target="[Back.Command]" Value="[Details.Back]"/>
+      <Default Target="[Clear.Command]" Value="[Details.Back]"/>
+      <Default Target="[PlayKey.Command]" Value="[Details.Play]"/>
       <!-- The direction decides the animations, so they are attached before the tab changes. -->
       <Changed Source="[NextTab.Invoked]">
         <Actions>
@@ -68,6 +83,8 @@
           <Invoke Target="[SynopsisTab.AttachAnimation]" animation="animation://me:Tab.Right.Hide" InvokePolicy="Synchronous" ExclusiveApply="false"/>
           <Invoke Target="[CommentsTab.AttachAnimation]" animation="animation://me:Tab.Right.Show" InvokePolicy="Synchronous" ExclusiveApply="false"/>
           <Invoke Target="[CommentsTab.AttachAnimation]" animation="animation://me:Tab.Right.Hide" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+          <Invoke Target="[RelatedTab.AttachAnimation]" animation="animation://me:Tab.Right.Show" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+          <Invoke Target="[RelatedTab.AttachAnimation]" animation="animation://me:Tab.Right.Hide" InvokePolicy="Synchronous" ExclusiveApply="false"/>
           <Invoke Target="[Details.Tabs.NextValue]"/>
         </Actions>
       </Changed>
@@ -77,6 +94,8 @@
           <Invoke Target="[SynopsisTab.AttachAnimation]" animation="animation://me:Tab.Left.Hide" InvokePolicy="Synchronous" ExclusiveApply="false"/>
           <Invoke Target="[CommentsTab.AttachAnimation]" animation="animation://me:Tab.Left.Show" InvokePolicy="Synchronous" ExclusiveApply="false"/>
           <Invoke Target="[CommentsTab.AttachAnimation]" animation="animation://me:Tab.Left.Hide" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+          <Invoke Target="[RelatedTab.AttachAnimation]" animation="animation://me:Tab.Left.Show" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+          <Invoke Target="[RelatedTab.AttachAnimation]" animation="animation://me:Tab.Left.Hide" InvokePolicy="Synchronous" ExclusiveApply="false"/>
           <Invoke Target="[Details.Tabs.PreviousValue]"/>
         </Actions>
       </Changed>
@@ -100,6 +119,16 @@
           <Invoke Target="[CommentsTab.NavigateInto]" InvokePolicy="AsynchronousLowPri"/>
         </Actions>
       </Condition>
+      <Condition Source="[Details.Tabs.ChosenIndex]" SourceValue="2">
+        <Actions>
+          <Set Target="[RelatedTab.Visible]" Value="true"/>
+        </Actions>
+      </Condition>
+      <Condition Source="[RelatedTab.Visible]" SourceValue="true">
+        <Actions>
+          <Invoke Target="[RelatedTab.NavigateInto]" InvokePolicy="AsynchronousLowPri"/>
+        </Actions>
+      </Condition>
       <!-- After a mouse click the panel itself can end up with the focus: pass it on. -->
       <Rule>
         <Conditions>
@@ -119,6 +148,15 @@
           <Invoke Target="[CommentsTab.NavigateInto]" InvokePolicy="AsynchronousLowPri"/>
         </Actions>
       </Rule>
+      <Rule>
+        <Conditions>
+          <Equality Source="[Input.KeyFocus]" Value="true"/>
+          <Equality Source="[Details.Tabs.ChosenIndex]" Value="2"/>
+        </Conditions>
+        <Actions>
+          <Invoke Target="[RelatedTab.NavigateInto]" InvokePolicy="AsynchronousLowPri"/>
+        </Actions>
+      </Rule>
       <Changed Source="[Details.Tabs.ChosenIndex]">
         <Actions>
           <PlaySound Sound="res://ehres!Focus_a.wav"/>
@@ -133,6 +171,15 @@
           <Invoke Target="[CommentsTab.NavigateInto]" InvokePolicy="AsynchronousLowPri"/>
         </Actions>
       </Rule>
+      <Rule>
+        <Conditions>
+          <Equality Source="[Details.Related.HasItems]" Value="true"/>
+          <Equality Source="[Details.Tabs.ChosenIndex]" Value="2"/>
+        </Conditions>
+        <Actions>
+          <Invoke Target="[RelatedTab.NavigateInto]" InvokePolicy="AsynchronousLowPri"/>
+        </Actions>
+      </Rule>
     </Rules>
     <Content>
       <Panel Layout="Form">
@@ -143,6 +190,9 @@
             </LayoutInput>
             <Animations>
               <Animation Animation="animation://me:SwoopIn"/>
+              <!-- Without this, a tab's slide-out animation would keep the whole panel visible -->
+              <!-- until it ends, on top of the next video's panel.                             -->
+              <Animation Animation="animation://me:PanelOut"/>
             </Animations>
             <Children>
               <Panel>
@@ -198,14 +248,19 @@
                 <Children>
                   <me:Synopsis Name="SynopsisTab" Details="[Details]" Visible="false">
                     <LayoutInput>
-                      <FormLayoutInput Left="Parent,0,31" Top="Parent,0,275" Right="Parent,1,-27" Bottom="Parent,1,-42"/>
+                      <FormLayoutInput Left="Parent,0,31" Top="Parent,0,275" Right="Parent,1,-27" Bottom="Parent,1"/>
                     </LayoutInput>
                   </me:Synopsis>
                   <me:Comments Name="CommentsTab" Details="[Details]" Visible="false">
                     <LayoutInput>
-                      <FormLayoutInput Left="Parent,0,62" Top="Parent,0,287" Right="Parent,1,-27" Bottom="Parent,1,-30"/>
+                      <FormLayoutInput Left="Parent,0,62" Top="Parent,0,287" Right="Parent,1,-27" Bottom="Parent,1"/>
                     </LayoutInput>
                   </me:Comments>
+                  <me:Related Name="RelatedTab" Feed="[Details.Related]" Visible="false">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0,62" Top="Parent,0,287" Right="Parent,1,-27" Bottom="Parent,1"/>
+                    </LayoutInput>
+                  </me:Related>
                 </Children>
               </Clip>
 
@@ -226,13 +281,6 @@
               </Graphic>
             </Children>
           </Panel>
-
-          <!-- A click next to the panel closes it. -->
-          <me:Outside Command="[Details.Close]">
-            <LayoutInput>
-              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
-            </LayoutInput>
-          </me:Outside>
         </Children>
       </Panel>
     </Content>
@@ -261,7 +309,7 @@
   </UI>
 
 
-  <!-- "synopsis comments", with the chosen tab large and first. -->
+  <!-- "synopsis comments related", with the chosen tab large and first, and the others in turn. -->
   <UI Name="TabTitles">
     <Properties>
       <Choice Name="Tabs" Choice="$Required"/>
@@ -282,7 +330,15 @@
       <Condition Source="[Tabs.ChosenIndex]" SourceValue="1">
         <Actions>
           <Set Target="[Chosen.Content]" Value="comments"/>
-          <Set Target="[Other.Content]" Value="synopsis"/>
+          <Set Target="[Second.Content]" Value="related"/>
+          <Set Target="[Third.Content]" Value="synopsis"/>
+        </Actions>
+      </Condition>
+      <Condition Source="[Tabs.ChosenIndex]" SourceValue="2">
+        <Actions>
+          <Set Target="[Chosen.Content]" Value="related"/>
+          <Set Target="[Second.Content]" Value="synopsis"/>
+          <Set Target="[Third.Content]" Value="comments"/>
         </Actions>
       </Condition>
     </Rules>
@@ -291,8 +347,10 @@
         <Layout><FlowLayout Orientation="Horizontal" ItemAlignment="Far" Spacing="24,0"/></Layout>
         <Children>
           <Text Name="Chosen" Content="synopsis" Font="font://s:PageTitle" Color="color://s:OffWhite"/>
+          <Text Name="Second" Content="comments" Font="font://s:TabTitle" Color="color://s:OffWhite" Alpha="0.6"
+                Margins="0,0,0,6"/>
           <!-- The right margin keeps the faded edge of the clip around the titles off the text. -->
-          <Text Name="Other" Content="comments" Font="font://s:TabTitle" Color="color://s:OffWhite" Alpha="0.6"
+          <Text Name="Third" Content="related" Font="font://s:TabTitle" Color="color://s:OffWhite" Alpha="0.6"
                 Margins="0,0,40,6"/>
         </Children>
       </Panel>
@@ -432,7 +490,7 @@
       <Condition Source="[Input.KeyFocus]" SourceValue="true" Target="[Body.Color]" Value="color://s:OffWhite"/>
     </Rules>
     <Content>
-      <Scroller Orientation="Vertical" FadeSize="24" NearOffset="-24" ScrollingData="[ScrollingData]" MouseInteractive="true">
+      <Scroller Orientation="Vertical" FadeSize="24" NearOffset="-24" FarOffset="0" ScrollingData="[ScrollingData]" MouseInteractive="true">
         <Children>
           <Text Name="Body" Font="font://s:Body" Color="color://s:LightBlue" WordWrap="true" Margins="0,0,0,20"/>
         </Children>
@@ -447,7 +505,8 @@
     </Properties>
     <Locals>
       <ScrollingHandler Name="ScrollingHandler" HandlerStage="Bubbled"/>
-      <ScrollingData Name="ScrollingData"/>
+      <!-- The padding keeps the focused comment off the edge of the screen. -->
+      <ScrollingData Name="ScrollingData" EndPadding="24"/>
     </Locals>
     <Rules>
       <Default Target="[ScrollingHandler.ScrollingData]" Value="[ScrollingData]"/>
@@ -462,7 +521,7 @@
               <FormLayoutInput Left="Parent,0,12" Top="Parent,0,6" Right="Parent,1"/>
             </LayoutInput>
           </Text>
-          <Scroller Orientation="Vertical" FadeSize="24" NearOffset="-24" ScrollingData="[ScrollingData]"
+          <Scroller Orientation="Vertical" FadeSize="24" NearOffset="-24" FarOffset="0" ScrollingData="[ScrollingData]"
                     Navigation="ContainVertical,RememberFocus">
             <LayoutInput>
               <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
@@ -516,6 +575,105 @@
   </UI>
 
 
+  <!-- A list, because Left and Right switch tabs. -->
+  <UI Name="Related">
+    <Properties>
+      <a:VideoFeed Name="Feed" VideoFeed="$Required"/>
+    </Properties>
+    <Locals>
+      <ScrollingHandler Name="ScrollingHandler" HandlerStage="Bubbled"/>
+      <!-- The padding keeps the focused row off the edge of the screen. -->
+      <ScrollingData Name="ScrollingData" EndPadding="24"/>
+    </Locals>
+    <Rules>
+      <Default Target="[ScrollingHandler.ScrollingData]" Value="[ScrollingData]"/>
+      <Default Target="[ScrollingData.Repeater]" Value="[List]"/>
+      <!-- Coming back from a related video: focus where the user was. -->
+      <Default Target="[List.DefaultFocusIndex]" Value="[Feed.FocusIndex]"/>
+      <Binding Source="[Feed.Message]" Target="[Message.Content]"/>
+    </Rules>
+    <Content>
+      <Panel Layout="Form">
+        <Children>
+          <Text Name="Message" Font="font://s:Body" Color="color://s:OffWhite" WordWrap="true">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0,12" Top="Parent,0,6" Right="Parent,1"/>
+            </LayoutInput>
+          </Text>
+          <Scroller Orientation="Vertical" FadeSize="24" NearOffset="-24" FarOffset="0" ScrollingData="[ScrollingData]"
+                    Navigation="ContainVertical,RememberFocus,PreferFocusOrder">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+            <Children>
+              <Repeater Name="List" Source="[Feed.Items]">
+                <Layout><FlowLayout Orientation="Vertical" Spacing="4,0"/></Layout>
+                <Content>
+                  <me:RelatedRow Item="[RepeatedItem!a:VideoItem]" Feed="[Feed]" Index="[RepeatedItemIndex]"/>
+                </Content>
+              </Repeater>
+            </Children>
+          </Scroller>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <UI Name="RelatedRow">
+    <Properties>
+      <a:VideoItem Name="Item" VideoItem="$Required"/>
+      <a:VideoFeed Name="Feed" VideoFeed="$Required"/>
+      <Index Name="Index" Index="$Required"/>
+    </Properties>
+    <Locals>
+      <ClickHandler Name="Clicker"/>
+    </Locals>
+    <Rules>
+      <Default Target="[Clicker.Command]" Value="[Item.Open]"/>
+      <Binding Source="[Item.Title]" Target="[Title.Content]"/>
+      <Binding Source="[Item.InfoOrPlayStatus]" Target="[Info.Content]"/>
+      <Changed Source="[Clicker.Invoked]">
+        <Actions>
+          <PlaySound Sound="res://ehres!Select_a.wav"/>
+        </Actions>
+      </Changed>
+      <Condition Source="[Input.KeyFocus]" SourceValue="true">
+        <Actions>
+          <Set Target="[Feed.FocusIndex]" Value="[Index.Value]"/>
+          <Set Target="[Frame.Content]" Value="image://s:Selector"/>
+          <PlaySound Sound="res://ehres!Focus_a.wav"/>
+        </Actions>
+      </Condition>
+      <Condition Source="[Input.KeyFocus]" SourceValue="false" Target="[Frame.Content]" Value="null"/>
+    </Rules>
+    <Content>
+      <Graphic Name="Frame" SizingPolicy="SizeToConstraint" MouseInteractive="true"
+               MinimumSize="716,82" MaximumSize="716,82" Padding="12,5,12,5">
+        <Layout><FlowLayout Orientation="Horizontal" ItemAlignment="Center" Spacing="14,0"/></Layout>
+        <Children>
+          <ColorFill Content="color://s:ThumbFill" MinimumSize="128,72" MaximumSize="128,72" Layout="Form">
+            <Children>
+              <Graphic Content="[Item.Thumbnail]" SizingPolicy="SizeToConstraint">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </Graphic>
+            </Children>
+          </ColorFill>
+          <Panel>
+            <Layout><FlowLayout Orientation="Vertical"/></Layout>
+            <Children>
+              <Text Name="Title" Font="font://s:CommandFocus" Color="color://s:OffWhite" MaximumLines="1"/>
+              <Text Name="Info" Font="font://s:Small" Color="color://s:LightBlue" MaximumLines="1"/>
+            </Children>
+          </Panel>
+        </Children>
+      </Graphic>
+    </Content>
+  </UI>
+
+
   <!-- The shell's own animations, with the same distances and timing. -->
   <Animation Name="SwoopIn" Type="Show" CenterPointPercent="0.5,1,0">
     <Keyframes>
@@ -525,6 +683,12 @@
       <RotateKeyframe Time="0.2" Value="0deg;1,0,0"/>
       <ScaleKeyframe Time="0" Value="0.98,1,1" RelativeTo="Final"/>
       <ScaleKeyframe Time="0.2" Value="1,1,1"/>
+    </Keyframes>
+  </Animation>
+  <Animation Name="PanelOut" Type="Hide">
+    <Keyframes>
+      <AlphaKeyframe Time="0" Value="1" RelativeTo="Current"/>
+      <AlphaKeyframe Time="0.1" Value="0"/>
     </Keyframes>
   </Animation>
   <Animation Name="Tab.Right.Show" Type="Show">
