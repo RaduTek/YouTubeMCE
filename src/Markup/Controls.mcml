@@ -124,7 +124,7 @@
             <Animations>
               <Animation Animation="animation://s:Move"/>
             </Animations>
-            <Layout><FlowLayout Orientation="Horizontal"/></Layout>
+            <Layout><FlowLayout Orientation="Horizontal" Spacing="24,0"/></Layout>
             <Content>
               <me:FeedPivot Feed="[RepeatedItem!a:VideoFeed]" Gallery="[Gallery]" Index="[RepeatedItemIndex]"/>
             </Content>
