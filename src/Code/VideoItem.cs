@@ -26,6 +26,8 @@ namespace YouTubeMCE
         }
 
         public string Id { get { return video.Id; } }
+        /// <summary>What is known so far. The full details replace the feed's data when they arrive.</summary>
+        public Video Video { get { return video; } }
         public Command Open { get { return open; } }
 
         // ---- Playback ---------------------------------------------------------

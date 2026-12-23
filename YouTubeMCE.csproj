@@ -69,6 +69,7 @@
     <Compile Include="src\Code\GDataParser.cs" />
     <Compile Include="src\Code\HomeFeed.cs" />
     <Compile Include="src\Code\InsetWatcher.cs" />
+    <Compile Include="src\Code\NowPlayingInfo.cs" />
     <Compile Include="src\Code\PreviewModel.cs" />
     <Compile Include="src\Code\SettingsModel.cs" />
     <Compile Include="src\Code\ShellControls.cs" />

@@ -118,7 +118,7 @@ namespace YouTubeMCE
         }
 
         /// <summary>Plays a video full screen. Returns false if Media Center refused it.</summary>
-        public bool Play(string url)
+        public bool Play(string url, Video video)
         {
             if (host == null)
             {
@@ -126,7 +126,18 @@ namespace YouTubeMCE
                 return true;
             }
             MediaCenterEnvironment mce = host.MediaCenterEnvironment;
-            if (!mce.PlayMedia(MediaType.Video, url, false)) return false;
+            bool playing;
+            try
+            {
+                playing = mce.PlayMedia(MediaType.MediaCollection, NowPlayingInfo.Describe(url, video, true), false);
+            }
+            catch (Exception error)
+            {
+                // The details have to be copied to Media Center's own process, which may refuse them.
+                Debug.WriteLine("YouTubeMCE: playing without details: " + error);
+                playing = mce.PlayMedia(MediaType.MediaCollection, NowPlayingInfo.Describe(url, video, false), false);
+            }
+            if (!playing) return false;
             if (mce.MediaExperience != null) mce.MediaExperience.GoToFullScreen();
             return true;
         }

@@ -45,7 +45,7 @@ namespace YouTubeMCE
                 {
                     if (preparing != request) return;
                     Finish("");
-                    if (!app.Play(url)) video.SetPlayState(false, "Media Center couldn't play this video.");
+                    if (!app.Play(url, video.Video)) video.SetPlayState(false, "Media Center couldn't play this video.");
                 },
                 delegate(Exception error)
                 {
