@@ -5,10 +5,10 @@ A Media Center add-in for browsing, searching and watching YouTube videos. It ge
 - **Home:** featured and most popular videos, and videos by category.
 - **Search:** sorted by relevance, upload date, view count or rating.
 - **Details:** a panel over the gallery, with a synopsis tab with Play and Add to favorites, a comments tab, and a tab with related videos. Left and Right switch between them. Selecting a related video opens its details, and Back or Esc returns to the video before it. From the first video, Back or Esc closes the panel. A click next to the panel always closes it.
-- **View:** thumbnails, or a detailed view with the title, channel, views and age next to each video, in three rows. Switch with View detailed or View thumbnails in the context menu of a video. The choice is saved, and applies to all galleries.
+- **View:** thumbnails, or a detailed view with the title, channel, views and age next to each video, in three rows. Switch with View detailed or View thumbnails in the context menu of a video, or in the settings. The choice is saved, and applies to all galleries.
 - **Library:** your favorites and history, each with its own tile on the start menu. Every video you play is added to the history. To add a video to the favorites or remove it without opening its details, press Info on the remote, Ctrl+D or the right mouse button on it. The lists are the ones of YouTube for Windows, in `%APPDATA%\YouTube`, and videos added here show up in its videos mode. What was added in its music mode isn't shown here.
 - **Now playing:** backing out of a video keeps it playing in the bottom left corner, like everywhere in Media Center. Move down to it and press OK to go back to full screen.
-- **Settings:** the server's address (`http://localhost:5000` by default) and the video quality.
+- **Settings:** the server's address (`http://localhost:5000` by default), the video quality and the view. Like on Media Center's own settings pages, changes only apply after Save. Back discards them.
 
 To enter text with the remote, press the number keys to type letters like on a phone (Right accepts a letter at once), or OK for the on-screen keyboard. Double-clicking the box opens it too.
 
@@ -91,5 +91,7 @@ Things to know when changing the markup:
 - Default values under `Properties` are shared by all instances of a UI. Put a `Command` that belongs to one instance under `Locals`.
 - Media Center's own `Edit` control crashes add-ins when it opens the on-screen keyboard. Use `EditBox`.
 - `FlowLayout` silently drops children that don't fit.
+- Swiping on a touch screen only scrolls if the `ScrollingHandler` has `GesturePanEnabled="true"`. It is off by default. Pause a `Move` animation on the content while `IsPanning` is true, or the content lags behind the finger.
+- A `ScrollingHandler` with `HandlerStage="Bubbled"` gets the mouse wheel and swipes from the controls in its UI, but not from the text between them. For that, the content needs `MouseInteractive="true"`, and the UI a second handler with `HandlerStage="Direct"`. See `SettingsList`.
 - Markup has no handler for the Info button or the right mouse button, and Media Center opens a menu of its own for them, even if the add-in has handled them. `MenuKeys` deals with both.
 - `NowPlaying` never gives an add-in's UI the focus: `Input.DeepKeyFocus` stays false while the video in the corner has it. Use `Gallery.InsetFocused`, which `InsetWatcher` sets.

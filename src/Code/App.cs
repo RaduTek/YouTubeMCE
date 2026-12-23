@@ -115,7 +115,15 @@ namespace YouTubeMCE
 
         public void ShowSettings()
         {
+            settings.Reset();
             GoTo("Settings", "Settings", settings);
+        }
+
+        /// <summary>Returns to the page before this one, like the Back key.</summary>
+        public void GoBack()
+        {
+            if (session != null) session.BackPage();
+            else Debug.WriteLine("YouTubeMCE: go back");
         }
 
         public void OnNavigatedBack()
