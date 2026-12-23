@@ -841,6 +841,51 @@
       <Binding Source="[Feed.HasItems]" Target="[Counter.Visible]"/>
       <Binding Source="[Feed.Position]" Target="[Position.Content]"/>
       <Binding Source="[Feed.Total]" Target="[Total.Content]"/>
+      <!-- Slides in when the user moves here along the selector, and again when its videos arrive -->
+      <!-- after that. Slides out the way the user leaves.                                         -->
+      <Condition Source="[Feed.SlidesIn]" SourceValue="1">
+        <Actions>
+          <Invoke Target="[Slide.AttachAnimation]" animation="animation://s:FeedInRight" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+        </Actions>
+      </Condition>
+      <Rule>
+        <Conditions>
+          <Equality Source="[Feed.HasItems]" ConditionOp="ChangedTo" Value="true"/>
+          <Equality Source="[Feed.SlidesIn]" Value="1"/>
+        </Conditions>
+        <Actions>
+          <PlayAnimation Target="[Slide]" Animation="animation://s:FeedInRight"/>
+        </Actions>
+      </Rule>
+      <Condition Source="[Gallery.SlideDirection]" SourceValue="1">
+        <Actions>
+          <Invoke Target="[Slide.AttachAnimation]" animation="animation://s:FeedOutRight" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+        </Actions>
+      </Condition>
+      <Condition Source="[Feed.SlidesIn]" SourceValue="-1">
+        <Actions>
+          <Invoke Target="[Slide.AttachAnimation]" animation="animation://s:FeedInLeft" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+        </Actions>
+      </Condition>
+      <Rule>
+        <Conditions>
+          <Equality Source="[Feed.HasItems]" ConditionOp="ChangedTo" Value="true"/>
+          <Equality Source="[Feed.SlidesIn]" Value="-1"/>
+        </Conditions>
+        <Actions>
+          <PlayAnimation Target="[Slide]" Animation="animation://s:FeedInLeft"/>
+        </Actions>
+      </Rule>
+      <Condition Source="[Gallery.SlideDirection]" SourceValue="-1">
+        <Actions>
+          <Invoke Target="[Slide.AttachAnimation]" animation="animation://s:FeedOutLeft" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+        </Actions>
+      </Condition>
+      <Condition Source="[Gallery.SlideDirection]" SourceValue="0">
+        <Actions>
+          <Invoke Target="[Slide.DetachAnimation]" type="Hide" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+        </Actions>
+      </Condition>
       <!-- Everything here makes way while something else has the focus. The video in the corner -->
       <!-- even shows its own title in this place then.                                         -->
       <Condition Source="[Gallery.VideosStepBack]" SourceValue="true">
@@ -894,77 +939,84 @@
     <Content>
       <Panel Layout="Form">
         <Children>
-          <!-- Fades out towards what has the focus: the video in the corner, or the selector. -->
-          <Clip Name="GridArea" Orientation="Vertical" ShowNear="false" FadeSize="350" FadeAmount="0" Layout="Form"
-                CenterPointPercent="0.5,0.5,0">
+          <Panel Name="Slide" Layout="Form">
             <LayoutInput>
-              <!-- Exactly two rows: 2 x 144, the spacing, and room for the focused tile to grow. -->
-              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,0,339"/>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
             </LayoutInput>
-            <Animations>
-              <Animation Animation="animation://s:RecedeScaleCentered"/>
-              <Animation Animation="animation://s:RecedeAlpha"/>
-            </Animations>
             <Children>
-              <!-- All but one of these are empty, depending on the kind of feed and the view. -->
-              <Repeater Name="Thumbnails" Layout="Form">
+              <!-- Fades out towards what has the focus: the video in the corner, or the selector. -->
+              <Clip Name="GridArea" Orientation="Vertical" ShowNear="false" FadeSize="350" FadeAmount="0" Layout="Form"
+                    CenterPointPercent="0.5,0.5,0">
                 <LayoutInput>
-                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                  <!-- Exactly two rows: 2 x 144, the spacing, and room for the focused tile to grow. -->
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,0,339"/>
                 </LayoutInput>
-                <Content>
-                  <me:VideoGrid Feed="[RepeatedItem!a:VideoFeed]" Gallery="[Gallery]">
+                <Animations>
+                  <Animation Animation="animation://s:RecedeScaleCentered"/>
+                  <Animation Animation="animation://s:RecedeAlpha"/>
+                </Animations>
+                <Children>
+                  <!-- All but one of these are empty, depending on the kind of feed and the view. -->
+                  <Repeater Name="Thumbnails" Layout="Form">
                     <LayoutInput>
-                      <FormLayoutInput Left="Parent,0,224" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                      <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
                     </LayoutInput>
-                  </me:VideoGrid>
-                </Content>
-              </Repeater>
-              <Repeater Name="Detailed" Layout="Form">
+                    <Content>
+                      <me:VideoGrid Feed="[RepeatedItem!a:VideoFeed]" Gallery="[Gallery]">
+                        <LayoutInput>
+                          <FormLayoutInput Left="Parent,0,224" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                        </LayoutInput>
+                      </me:VideoGrid>
+                    </Content>
+                  </Repeater>
+                  <Repeater Name="Detailed" Layout="Form">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                    </LayoutInput>
+                    <Content>
+                      <me:VideoCardGrid Feed="[RepeatedItem!a:VideoFeed]" Gallery="[Gallery]">
+                        <LayoutInput>
+                          <FormLayoutInput Left="Parent,0,224" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                        </LayoutInput>
+                      </me:VideoCardGrid>
+                    </Content>
+                  </Repeater>
+                  <Repeater Name="Channels" Layout="Form">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                    </LayoutInput>
+                    <Content>
+                      <me:ChannelCardGrid Feed="[RepeatedItem!a:VideoFeed]" Gallery="[Gallery]">
+                        <LayoutInput>
+                          <FormLayoutInput Left="Parent,0,224" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                        </LayoutInput>
+                      </me:ChannelCardGrid>
+                    </Content>
+                  </Repeater>
+                  <Repeater Name="Playlists" Layout="Form">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                    </LayoutInput>
+                    <Content>
+                      <me:PlaylistCardGrid Feed="[RepeatedItem!a:VideoFeed]" Gallery="[Gallery]">
+                        <LayoutInput>
+                          <FormLayoutInput Left="Parent,0,224" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                        </LayoutInput>
+                      </me:PlaylistCardGrid>
+                    </Content>
+                  </Repeater>
+                </Children>
+              </Clip>
+              <Panel>
                 <LayoutInput>
-                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                  <FormLayoutInput Left="Parent,0,224" Top="Parent,0,40" Right="Parent,1,-100"/>
                 </LayoutInput>
-                <Content>
-                  <me:VideoCardGrid Feed="[RepeatedItem!a:VideoFeed]" Gallery="[Gallery]">
-                    <LayoutInput>
-                      <FormLayoutInput Left="Parent,0,224" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
-                    </LayoutInput>
-                  </me:VideoCardGrid>
-                </Content>
-              </Repeater>
-              <Repeater Name="Channels" Layout="Form">
-                <LayoutInput>
-                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
-                </LayoutInput>
-                <Content>
-                  <me:ChannelCardGrid Feed="[RepeatedItem!a:VideoFeed]" Gallery="[Gallery]">
-                    <LayoutInput>
-                      <FormLayoutInput Left="Parent,0,224" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
-                    </LayoutInput>
-                  </me:ChannelCardGrid>
-                </Content>
-              </Repeater>
-              <Repeater Name="Playlists" Layout="Form">
-                <LayoutInput>
-                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
-                </LayoutInput>
-                <Content>
-                  <me:PlaylistCardGrid Feed="[RepeatedItem!a:VideoFeed]" Gallery="[Gallery]">
-                    <LayoutInput>
-                      <FormLayoutInput Left="Parent,0,224" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
-                    </LayoutInput>
-                  </me:PlaylistCardGrid>
-                </Content>
-              </Repeater>
-            </Children>
-          </Clip>
-          <Panel>
-            <LayoutInput>
-              <FormLayoutInput Left="Parent,0,224" Top="Parent,0,40" Right="Parent,1,-100"/>
-            </LayoutInput>
-            <Layout><FlowLayout Orientation="Vertical" Spacing="20,0"/></Layout>
-            <Children>
-              <Text Name="Message" Font="font://s:Body" Color="color://s:OffWhite" WordWrap="true"/>
-              <me:CommandButton Name="Retry" Command="[Feed.Retry]" Visible="false" Margins="-38,0,0,0"/>
+                <Layout><FlowLayout Orientation="Vertical" Spacing="20,0"/></Layout>
+                <Children>
+                  <Text Name="Message" Font="font://s:Body" Color="color://s:OffWhite" WordWrap="true"/>
+                  <me:CommandButton Name="Retry" Command="[Feed.Retry]" Visible="false" Margins="-38,0,0,0"/>
+                </Children>
+              </Panel>
             </Children>
           </Panel>
           <Repeater Name="InfoRepeater">
@@ -1127,6 +1179,12 @@
       <Binding Source="[Gallery.Current]" Target="[FeedRepeater.Source]">
         <Transformer><a:SingleItemTransformer/></Transformer>
       </Binding>
+      <!-- Only after all other rules, or the old view would be gone before it can slide out. -->
+      <Changed Source="[Gallery.Feeds.ChosenIndex]">
+        <Actions>
+          <Invoke Target="[Gallery.ShowCurrent]" InvokePolicy="AsynchronousLowPri"/>
+        </Actions>
+      </Changed>
       <Condition Source="[Gallery.InsetFocused]" SourceValue="true">
         <Actions>
           <Set Target="[Selector.Margins]" Value="25,11,0,0"/>

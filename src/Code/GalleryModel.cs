@@ -12,6 +12,9 @@ namespace YouTubeMCE
         // Moving quickly along the selector shouldn't request every feed on the way.
         private const int ChooseDelayMs = 350;
 
+        // A little longer than the animations between two feeds, see FeedInRight in Styles.mcml.
+        private const int SlideMs = 600;
+
         /// <summary>The lists of the library, in the order of the selector.</summary>
         public const int FavoritesList = 0, ChannelsList = 1, PlaylistsList = 2, HistoryList = 3;
 
@@ -26,6 +29,9 @@ namespace YouTubeMCE
         private readonly Choice feeds;
         private readonly TextField searchText;
         private readonly Timer chooseTimer;
+        private readonly Timer slideTimer;
+        private int chosenIndex;
+        private int slideDirection;
         private string searchedText = "";
         private DetailsPanel details;
         private ChannelItem channel;
@@ -48,6 +54,10 @@ namespace YouTubeMCE
             chooseTimer.Interval = ChooseDelayMs;
             chooseTimer.AutoRepeat = false;
             chooseTimer.Tick += delegate { Current.EnsureLoaded(); };
+            slideTimer = new Timer(this);
+            slideTimer.Interval = SlideMs;
+            slideTimer.AutoRepeat = false;
+            slideTimer.Tick += delegate { SlideDirection = 0; };
             app.Settings.ViewChanged += OnViewChanged;
         }
 
@@ -130,14 +140,50 @@ namespace YouTubeMCE
         {
             feeds.Options = options;
             feeds.ChosenIndex = index;
+            chosenIndex = index;
             feeds.ChosenChanged += delegate
             {
+                SlideDirection = feeds.ChosenIndex > chosenIndex ? 1 : -1;
+                chosenIndex = feeds.ChosenIndex;
+                slideTimer.Stop();
                 Current.ResetIfOutdated();
-                FirePropertyChanged("Current");
                 chooseTimer.Stop();
-                if (!Current.HasItems) chooseTimer.Start();
+                if (Current.HasItems) slideTimer.Start();
+                else chooseTimer.Start();
             };
             Current.EnsureLoaded();
+        }
+
+        /// <summary>
+        /// Which way the user is moving along the selector: 1 for right, -1 for left. 0 when the
+        /// chosen feed is in place, so that nothing slides when the page opens or closes.
+        /// </summary>
+        public int SlideDirection
+        {
+            get { return slideDirection; }
+            private set
+            {
+                if (slideDirection == value) return;
+                slideDirection = value;
+                FirePropertyChanged("SlideDirection");
+            }
+        }
+
+        /// <summary>
+        /// Puts the chosen feed on the page. Called by the markup a moment after the choice, when
+        /// the view that leaves has got the animation for the direction.
+        /// </summary>
+        public void ShowCurrent()
+        {
+            FirePropertyChanged("Current");
+        }
+
+        /// <summary>Called when the first videos of a feed are there, or won't come.</summary>
+        public void OnFeedReady(VideoFeed feed)
+        {
+            if (slideDirection == 0 || feed != Current) return;
+            slideTimer.Stop();
+            slideTimer.Start();
         }
 
         /// <summary>Called when an entry of the selector gets the focus.</summary>

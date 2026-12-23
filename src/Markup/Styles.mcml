@@ -56,6 +56,46 @@
     </Keyframes>
   </Animation>
 
+  <!-- One feed making way for the next: the old one flies out against the direction in which the -->
+  <!-- user moves along the selector, and the new one follows. Browse.Gallery.Show.Right and so on -->
+  <!-- in BrowseAnimations.mcml in the shell.                                                      -->
+  <Animation Name="FeedInRight" Type="Show">
+    <Keyframes>
+      <PositionKeyframe Time="0" Value="400,0,0" RelativeTo="Final"/>
+      <PositionKeyframe Time="0.133" Value="400,0,0" RelativeTo="Final" Interpolation="Log,2"/>
+      <PositionKeyframe Time="0.5" RelativeTo="Final"/>
+      <AlphaKeyframe Time="0" Value="0"/>
+      <AlphaKeyframe Time="0.133" Value="0" Interpolation="Log"/>
+      <AlphaKeyframe Time="0.5" Value="1"/>
+    </Keyframes>
+  </Animation>
+  <Animation Name="FeedInLeft" Type="Show">
+    <Keyframes>
+      <PositionKeyframe Time="0" Value="-400,0,0" RelativeTo="Final"/>
+      <PositionKeyframe Time="0.133" Value="-400,0,0" RelativeTo="Final" Interpolation="Log,2"/>
+      <PositionKeyframe Time="0.5" RelativeTo="Final"/>
+      <AlphaKeyframe Time="0" Value="0"/>
+      <AlphaKeyframe Time="0.133" Value="0" Interpolation="Log"/>
+      <AlphaKeyframe Time="0.5" Value="1"/>
+    </Keyframes>
+  </Animation>
+  <Animation Name="FeedOutRight" Type="Hide">
+    <Keyframes>
+      <PositionKeyframe Time="0" RelativeTo="Current" Interpolation="Exp"/>
+      <PositionKeyframe Time="0.2" Value="-400,0,0"/>
+      <AlphaKeyframe Time="0" RelativeTo="Current" Interpolation="Log,2"/>
+      <AlphaKeyframe Time="0.2" Value="0"/>
+    </Keyframes>
+  </Animation>
+  <Animation Name="FeedOutLeft" Type="Hide">
+    <Keyframes>
+      <PositionKeyframe Time="0" RelativeTo="Current" Interpolation="Exp"/>
+      <PositionKeyframe Time="0.2" Value="400,0,0"/>
+      <AlphaKeyframe Time="0" RelativeTo="Current" Interpolation="Log,2"/>
+      <AlphaKeyframe Time="0.2" Value="0"/>
+    </Keyframes>
+  </Animation>
+
   <Animation Name="CaretBlink" Type="Show" Loop="-1">
     <Keyframes>
       <AlphaKeyframe Time="0" Value="0" Interpolation="SCurve"/>

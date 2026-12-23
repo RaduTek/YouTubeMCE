@@ -112,6 +112,12 @@ namespace YouTubeMCE
             get { return loading && !HasItems && (isPlaylist || (gallery.FocusVideos && gallery.Current == this)); }
         }
 
+        /// <summary>
+        /// Which way the user moved to this feed, while it slides into place, or else 0. Only read
+        /// when its view or its videos appear, so it doesn't notify.
+        /// </summary>
+        public int SlidesIn { get { return gallery.Current == this ? gallery.SlideDirection : 0; } }
+
         private void SetLoading(bool value)
         {
             loading = value;
@@ -190,6 +196,8 @@ namespace YouTubeMCE
 
         public void EnsureLoaded()
         {
+            // Nothing to wait for.
+            if (path == null) gallery.OnFeedReady(this);
             if (items.Count > 0 || path == null) return;
             nextStartIndex = 1;
             LoadMore();
@@ -269,6 +277,7 @@ namespace YouTubeMCE
                 Debug.WriteLine("YouTubeMCE: can't read a list: " + error);
                 Message = items.Count == 0 ? "This list couldn't be read." : "";
                 Failed = items.Count == 0;
+                gallery.OnFeedReady(this);
             }
         }
 
@@ -324,6 +333,7 @@ namespace YouTubeMCE
             {
                 FirePropertyChanged("HasItems");
                 FireFocusChanged();
+                gallery.OnFeedReady(this);
             }
             else FirePropertyChanged("Total");
         }
@@ -335,6 +345,7 @@ namespace YouTubeMCE
             if (items.Count > 0) return;
             Message = GDataClient.Describe(error);
             Failed = true;
+            gallery.OnFeedReady(this);
         }
     }
 }
