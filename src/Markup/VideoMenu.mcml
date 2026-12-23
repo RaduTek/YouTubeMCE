@@ -1,0 +1,173 @@
+<Mcml xmlns="http://schemas.microsoft.com/2008/mcml"
+      xmlns:a="assembly://YouTubeMCE/YouTubeMCE"
+      xmlns:s="resx://YouTubeMCE/YouTubeMCE.Resources/Styles"
+      xmlns:me="Me">
+
+  <!-- The context menu of a video, over the page and over the details panel. Artwork, sizes and -->
+  <!-- animations follow ContextMenu.mcml and Animations.mcml in the shell. MenuKeys opens it.    -->
+  <UI Name="MenuLayer">
+    <Properties>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+    </Properties>
+    <Rules>
+      <Binding Source="[Gallery.Menu]" Target="[Layer.Source]">
+        <Transformer><a:SingleItemTransformer/></Transformer>
+      </Binding>
+    </Rules>
+    <Content>
+      <Repeater Name="Layer" Layout="Form" Navigation="ContainAll">
+        <Content>
+          <me:MenuPopup Menu="[RepeatedItem!a:VideoMenu]" Gallery="[Gallery]">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </me:MenuPopup>
+        </Content>
+      </Repeater>
+    </Content>
+  </UI>
+
+
+  <UI Name="MenuPopup">
+    <Properties>
+      <a:VideoMenu Name="Menu" VideoMenu="$Required"/>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
+    </Properties>
+    <Locals>
+      <a:MenuKeys Name="MenuKeys"/>
+      <!-- A click next to the menu closes it. -->
+      <ClickHandler Name="Clicker" HandleEnterSpaceKeys="false"/>
+      <KeyHandler Name="KeyEscape" Key="Escape" HandlerStage="Bubbled" Handle="true"/>
+      <KeyHandler Name="KeyBackspace" Key="Backspace" HandlerStage="Bubbled" Handle="true"/>
+      <ShortcutHandler Name="Back" Shortcut="Back" HandlerStage="Bubbled" Handle="true"/>
+      <ShortcutHandler Name="Clear" Shortcut="Clear" HandlerStage="Bubbled" Handle="true"/>
+    </Locals>
+    <Rules>
+      <Default Target="[Input.KeyFocusOnMouseEnter]" Value="false"/>
+      <Default Target="[Clicker.Command]" Value="[Menu.Close]"/>
+      <Default Target="[KeyEscape.Command]" Value="[Menu.Close]"/>
+      <Default Target="[KeyBackspace.Command]" Value="[Menu.Close]"/>
+      <Default Target="[Back.Command]" Value="[Menu.Close]"/>
+      <Default Target="[Clear.Command]" Value="[Menu.Close]"/>
+      <!-- What opens the menu also closes it. -->
+      <Rule>
+        <Actions>
+          <Invoke Target="[MenuKeys.Close]" view="[Page]" gallery="[Gallery]"/>
+          <Invoke Target="[Items.NavigateInto]" InvokePolicy="AsynchronousLowPri"/>
+        </Actions>
+      </Rule>
+      <!-- After a click the popup itself can end up with the focus: pass it on. -->
+      <Condition Source="[Input.KeyFocus]" SourceValue="true">
+        <Actions>
+          <Invoke Target="[Items.NavigateInto]" InvokePolicy="AsynchronousLowPri"/>
+        </Actions>
+      </Condition>
+    </Rules>
+    <Content>
+      <Panel Name="Page" Layout="Form" MouseInteractive="true">
+        <Children>
+          <Panel Layout="Form" Margins="[Menu.Position]" MinimumSize="307,0" MaximumSize="307,0">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
+            </LayoutInput>
+            <Animations>
+              <Animation Animation="animation://me:MenuShow"/>
+              <Animation Animation="animation://me:MenuHide"/>
+            </Animations>
+            <Children>
+              <Graphic Name="Outline" Content="image://me:Outline" SizingPolicy="SizeToChildren" Padding="5,5,5,5">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
+                </LayoutInput>
+                <Children>
+                  <Graphic Content="image://me:Background" SizingPolicy="SizeToChildren" Padding="9,9,9,9">
+                    <Children>
+                      <Repeater Name="Items" Source="[Menu.Commands]" Navigation="ContainAll,WrapVertical">
+                        <Layout><FlowLayout Orientation="Vertical"/></Layout>
+                        <Content>
+                          <me:MenuButton Command="[RepeatedItem!ICommand]"/>
+                        </Content>
+                        <Divider>
+                          <Graphic Content="res://ehres!Overlays.Divider.Horizontal.png" SizingPolicy="SizeToConstraint"
+                                   MinimumSize="279,2" MaximumSize="279,2" Margins="0,1,0,1"/>
+                        </Divider>
+                      </Repeater>
+                    </Children>
+                  </Graphic>
+                </Children>
+              </Graphic>
+              <Graphic Content="image://me:Shadow" SizingPolicy="SizeToConstraint">
+                <LayoutInput>
+                  <FormLayoutInput Left="Outline,0" Top="Outline,0" Right="Outline,1,37" Bottom="Outline,1,45"/>
+                </LayoutInput>
+              </Graphic>
+            </Children>
+          </Panel>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <UI Name="MenuButton">
+    <Properties>
+      <ICommand Name="Command" ICommand="$Required"/>
+    </Properties>
+    <Locals>
+      <ClickHandler Name="Clicker"/>
+    </Locals>
+    <Rules>
+      <Default Target="[Clicker.Command]" Value="[Command]"/>
+      <Changed Source="[Clicker.Invoked]">
+        <Actions>
+          <PlaySound Sound="res://ehres!Select_a.wav"/>
+        </Actions>
+      </Changed>
+      <Condition Source="[Input.KeyFocus]" SourceValue="true">
+        <Actions>
+          <Set Target="[Frame.Content]" Value="image://me:ButtonFocus"/>
+          <PlaySound Sound="res://ehres!Focus_a.wav"/>
+        </Actions>
+      </Condition>
+    </Rules>
+    <Content>
+      <Graphic Name="Frame" Content="null" SizingPolicy="SizeToConstraint" MouseInteractive="true"
+               MinimumSize="279,46" MaximumSize="279,46" Layout="Form">
+        <Children>
+          <Text Content="[Command.Description]" Font="font://s:CommandFocus" Color="color://s:OffWhite" MaximumLines="1">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0,15" Top="Parent,0,10" Right="Parent,1,-10"/>
+            </LayoutInput>
+          </Text>
+        </Children>
+      </Graphic>
+    </Content>
+  </UI>
+
+
+  <Image Name="Outline" Source="res://ehres!Overlays.Outline.png" NineGrid="4,4,4,4"/>
+  <Image Name="Background" Source="res://ehres!Overlays.Background.Dark.png" NineGrid="4,4,4,4"/>
+  <Image Name="Shadow" Source="res://ehres!Overlays.Shadow.png" NineGrid="40,40,40,48"/>
+  <Image Name="ButtonFocus" Source="res://ehres!Common.Button.Left.Focus.png" NineGrid="20,12,20,10"/>
+
+  <Animation Name="MenuShow" Type="Show" CenterPointPercent="0.5,0.5,0">
+    <Keyframes>
+      <ScaleKeyframe Time="0" Value="0.25,0.1,1" Interpolation="Log,0.25"/>
+      <ScaleKeyframe Time="0.09" Value="1,0.1,1" Interpolation="Log,4"/>
+      <ScaleKeyframe Time="0.2" Value="1,0.9,1" Interpolation="Log,4"/>
+      <ScaleKeyframe Time="0.3" Value="1,1,1"/>
+      <AlphaKeyframe Time="0" Value="0" Interpolation="Log,0.5"/>
+      <AlphaKeyframe Time="0.09" Value="0.5"/>
+      <AlphaKeyframe Time="0.2" Value="1"/>
+    </Keyframes>
+  </Animation>
+  <Animation Name="MenuHide" Type="Hide" CenterPointPercent="0.5,0.5,0">
+    <Keyframes>
+      <ScaleKeyframe Time="0" RelativeTo="Current" Interpolation="Exp"/>
+      <ScaleKeyframe Time="0.25" Value="0.65,0.65,0.65"/>
+      <AlphaKeyframe Time="0" RelativeTo="Current" Interpolation="Exp"/>
+      <AlphaKeyframe Time="0.25" Value="0"/>
+    </Keyframes>
+  </Animation>
+
+</Mcml>

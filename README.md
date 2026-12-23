@@ -2,9 +2,10 @@
 
 A Media Center add-in for browsing, searching and watching YouTube videos. It gets everything from a [BackTube](https://github.com/RaduTek/BackTube) server through its GData v2 feeds, and follows the layout of Media Center's own galleries and details panel.
 
-- **Home:** featured and most popular videos, by category.
+- **Home:** featured and most popular videos, and videos by category.
 - **Search:** sorted by relevance, upload date, view count or rating.
-- **Details:** a panel over the gallery, with a synopsis tab with Play, a comments tab, and a tab with related videos. Left and Right switch between them. Selecting a related video opens its details, and Back or Esc returns to the video before it. From the first video, Back or Esc closes the panel. A click next to the panel always closes it.
+- **Details:** a panel over the gallery, with a synopsis tab with Play and Add to favorites, a comments tab, and a tab with related videos. Left and Right switch between them. Selecting a related video opens its details, and Back or Esc returns to the video before it. From the first video, Back or Esc closes the panel. A click next to the panel always closes it.
+- **Library:** your favorites and history, each with its own tile on the start menu. Every video you play is added to the history. To add a video to the favorites or remove it without opening its details, press Info on the remote, Ctrl+D or the right mouse button on it. The lists are the ones of YouTube for Windows, in `%APPDATA%\YouTube`, and videos added here show up in its videos mode. What was added in its music mode isn't shown here.
 - **Now playing:** backing out of a video keeps it playing in the bottom left corner, like everywhere in Media Center. Move down to it and press OK to go back to full screen.
 - **Settings:** the server's address (`http://localhost:5000` by default) and the video quality.
 
@@ -25,7 +26,7 @@ On Windows 7, use an `http://` server address. `https://` only works once Window
 
 ## Install
 
-Run `YouTubeMCE-Setup-<version>.exe`, enter the address of your BackTube server, then open Media Center. The start menu has a **YouTube** row with tiles for browsing videos and for searching, and YouTube is also in **Extras**. If you don't want the row, hide it in Media Center's start menu settings.
+Run `YouTubeMCE-Setup-<version>.exe`, enter the address of your BackTube server, then open Media Center. The start menu has a **YouTube** row with tiles for browsing videos, for searching, and for your favorites and history, and YouTube is also in **Extras**. If you don't want the row, hide it in Media Center's start menu settings.
 
 The plugin looks for a new version once a day. When there is one, **update available** appears on the home page and in the settings. Selecting it downloads and installs the update, after Windows asks for permission. Media Center closes and reopens. You can also run a newer installer over an old one.
 
@@ -61,7 +62,7 @@ A debug build looks for updates at the address in the string value `UpdateUrl` i
 
 ## Tests
 
-`test.ps1` checks the feed parsing and formatting against the saved feeds in `tests\samples`. `test.ps1 -Live` also calls the server from your settings.
+`test.ps1` checks the feed parsing, the formatting, and the favorites and history files against the saved feeds in `tests\samples`. `test.ps1 -Live` also calls the server from your settings.
 
 ## Development
 
@@ -69,14 +70,18 @@ A debug build looks for updates at the address in the string value `UpdateUrl` i
 | --- | --- |
 | `src\Code\GData*.cs` | Server requests and feed parsing, without any Media Center types |
 | `src\Code\*Model.cs`, `Video*.cs` | Models the pages bind to |
-| `src\Markup` | Pages (`Home`, `Search`, `Settings`), the `Details` panel on top of the galleries, and shared `Controls` and `Styles` |
+| `src\Code\LocalFeed.cs` | The favorites and history files, shared with YouTube for Windows |
+| `src\Markup` | Pages (`Home`, also used for the library, `Search`, `Settings`), the `Details` panel on top of the galleries, and shared `Controls` and `Styles` |
 | `src\Registration.xml` | What Media Center shows: the entry in Extras, and the start menu row. A new tile needs an entry point here, and a page for its `context` in `App.Start` |
+| `src\Tile.*.png` | The tiles, 258x145 with the focus and 162x91 without. The `.svg` or `.pdn` file next to one is its source |
 | `tools\pack-markup.ps1`, `finish-build.ps1` | Build steps shared by `build.ps1` and the Visual Studio project |
 | `src\Preview` | Pages for McmlPad only |
 
-`build.ps1 -DebugBuild` followed by `tools\preview.ps1` shows the home page in McmlPad without installing anything. `-Page PreviewDetails` shows it with the details open, and `-Page PreviewInset` as if the video in the corner had the focus. That video itself only shows up in Media Center. Search and Settings can't be shown there: the edit box (`EditBox.mcml`) and Media Center's own spinner (`ShellControls.cs`) need Media Center's shell DLL, which McmlPad can't load.
+`build.ps1 -DebugBuild` followed by `tools\preview.ps1` shows the home page in McmlPad without installing anything. `-Page PreviewLibrary` shows the library, `-Page PreviewDetails` the home page with the details open, and `-Page PreviewInset` as if the video in the corner had the focus. That video itself only shows up in Media Center. Search and Settings can't be shown there: the edit box (`EditBox.mcml`) and Media Center's own spinner (`ShellControls.cs`) need Media Center's shell DLL, which McmlPad can't load.
 
 An installed debug build can load the pages from the source folder. Set the string value `DevMarkup` in `HKCU\Software\YouTubeMCE` to `file://<repo>\src\Markup\`, and changes show up when a page is reopened. `Details`, `Controls` and `Styles` still come from the DLL.
+
+A debug build keeps the favorites and history in the folder in the string value `DataFolder`, if there is one, so that trying things out doesn't change the real lists.
 
 Things to know when changing the markup:
 
@@ -85,4 +90,5 @@ Things to know when changing the markup:
 - Default values under `Properties` are shared by all instances of a UI. Put a `Command` that belongs to one instance under `Locals`.
 - Media Center's own `Edit` control crashes add-ins when it opens the on-screen keyboard. Use `EditBox`.
 - `FlowLayout` silently drops children that don't fit.
+- Markup has no handler for the Info button or the right mouse button, and Media Center opens a menu of its own for them, even if the add-in has handled them. `MenuKeys` deals with both.
 - `NowPlaying` never gives an add-in's UI the focus: `Input.DeepKeyFocus` stays false while the video in the corner has it. Use `Gallery.InsetFocused`, which `InsetWatcher` sets.

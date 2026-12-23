@@ -3,7 +3,7 @@ using Microsoft.MediaCenter.UI;
 
 namespace YouTubeMCE
 {
-    /// <summary>A page with a horizontal selector and a grid of videos: home or search.</summary>
+    /// <summary>A page with a horizontal selector and a grid of videos: home, search or library.</summary>
     public class GalleryModel : ModelItem
     {
         // Moving quickly along the selector shouldn't request every feed on the way.
@@ -22,6 +22,7 @@ namespace YouTubeMCE
         private readonly Timer chooseTimer;
         private string searchedText = "";
         private VideoDetails details;
+        private VideoMenu menu;
         private bool insetFocused;
         private bool navigationFocused;
 
@@ -44,14 +45,25 @@ namespace YouTubeMCE
         public static GalleryModel CreateHome(App app)
         {
             var model = new GalleryModel(app, "YouTube");
-            foreach (HomeFeed feed in HomeFeed.All) model.options.Add(new VideoFeed(model, feed.Title, feed.Path, 50));
-            model.Begin();
+            foreach (HomeFeed feed in HomeFeed.All)
+                model.options.Add(new VideoFeed(model, feed.Title, feed.Path, 50));
+            model.Begin(0);
             // A new server means new videos.
             app.Settings.ServerChanged += delegate
             {
-                for (int i = 0; i < HomeFeed.All.Length; i++) model.FeedAt(i).Reset(HomeFeed.All[i].Path);
+                foreach (VideoFeed feed in model.options) feed.Reset();
                 model.Current.EnsureLoaded();
             };
+            return model;
+        }
+
+        /// <summary>The user's own lists.</summary>
+        public static GalleryModel CreateLibrary(App app, bool showHistory)
+        {
+            var model = new GalleryModel(app, "library");
+            model.options.Add(new VideoFeed(model, "favorites", app.Favorites, "There are no favorites yet.", 50));
+            model.options.Add(new VideoFeed(model, "history", app.History, "No videos have been watched yet.", 50));
+            model.Begin(showHistory ? 1 : 0);
             return model;
         }
 
@@ -60,16 +72,17 @@ namespace YouTubeMCE
             var model = new GalleryModel(app, "search");
             foreach (string name in SortNames) model.options.Add(new VideoFeed(model, name, null, 20));
             model.searchText.Submitted += delegate { model.Search(); };
-            model.Begin();
+            model.Begin(0);
             return model;
         }
 
-        private void Begin()
+        private void Begin(int index)
         {
             feeds.Options = options;
-            feeds.ChosenIndex = 0;
+            feeds.ChosenIndex = index;
             feeds.ChosenChanged += delegate
             {
+                Current.ResetIfOutdated();
                 FirePropertyChanged("Current");
                 chooseTimer.Stop();
                 if (!Current.HasItems) chooseTimer.Start();
@@ -114,6 +127,8 @@ namespace YouTubeMCE
             {
                 if (details == value) return;
                 details = value;
+                // May have changed while another video's details were open.
+                if (details != null) details.Item.RefreshFavorite();
                 FirePropertyChanged("TakesInput");
                 FirePropertyChanged("HasDetails");
                 FireFocusChanged();
@@ -121,8 +136,8 @@ namespace YouTubeMCE
             }
         }
 
-        /// <summary>Whether the gallery itself can have the focus: not while details cover it.</summary>
-        public bool TakesInput { get { return details == null; } }
+        /// <summary>Whether the gallery itself can have the focus: not while details or a menu cover it.</summary>
+        public bool TakesInput { get { return details == null && menu == null; } }
         public bool HasDetails { get { return details != null; } }
 
         /// <summary>Closes the details, however many videos were opened from each other.</summary>
@@ -154,6 +169,38 @@ namespace YouTubeMCE
             // Don't start playing a video the user has walked away from.
             app.Player.Cancel();
             Details = value;
+        }
+
+        // ---- Context menu -----------------------------------------------------
+
+        /// <summary>The open context menu of a video, or null.</summary>
+        public VideoMenu Menu
+        {
+            get { return menu; }
+            private set
+            {
+                if (menu == value) return;
+                menu = value;
+                // The videos take the focus again when it closes.
+                if (menu != null) FocusVideos = true;
+                FirePropertyChanged("TakesInput");
+                FirePropertyChanged("HasNoMenu");
+                FirePropertyChanged("Menu");
+            }
+        }
+
+        public bool HasNoMenu { get { return menu == null; } }
+
+        /// <param name="item">The video.</param>
+        /// <param name="target">Where it is on the page, or null when that isn't known.</param>
+        public void ShowMenu(VideoItem item, MenuTarget target)
+        {
+            if (menu == null) Menu = new VideoMenu(item, this, target);
+        }
+
+        public void CloseMenu()
+        {
+            Menu = null;
         }
 
         // ---- Now playing ------------------------------------------------------

@@ -34,6 +34,24 @@ namespace YouTubeMCE
             return ReadVideo(XDocument.Parse(xml).Root, served);
         }
 
+        /// <summary>Reads an entry of a <see cref="LocalFeed"/>.</summary>
+        /// <param name="added">When the entry was saved, which was soon after the server sent it.</param>
+        public static Video ReadLocalVideo(XElement entry, string added)
+        {
+            DateTime date;
+            if (!DateTime.TryParse(added, CultureInfo.InvariantCulture,
+                    DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out date)) date = DateTime.UtcNow;
+            return ReadVideo(entry, date);
+        }
+
+        public static string ReadId(XElement entry)
+        {
+            XElement group = entry.Element(Media + "group");
+            XElement id = group == null ? null : group.Element(Yt + "videoid");
+            string text = Text(id);
+            return text.Length > 0 ? text : Attr(id, "id");
+        }
+
         public static FeedPage<Comment> ParseCommentFeed(string xml, DateTime served)
         {
             XElement feed = XDocument.Parse(xml).Root;
@@ -71,7 +89,8 @@ namespace YouTubeMCE
             XElement likes = entry.Element(Yt + "rating");
 
             var video = new Video();
-            video.Id = Text(group.Element(Yt + "videoid"));
+            video.Source = entry;
+            video.Id = ReadId(entry);
             video.Title = Text(entry.Element(Atom + "title"));
             video.Description = Text(group.Element(Media + "description"));
             video.Author = AuthorName(entry);
@@ -109,6 +128,8 @@ namespace YouTubeMCE
             DateTime date;
             if (!DateTime.TryParse(text, CultureInfo.InvariantCulture,
                     DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out date)) return null;
+            // What YouTube for Windows saves when there was no date.
+            if (date.Year < 1990) return null;
             if (Math.Abs((served.ToUniversalTime() - date).TotalSeconds) < 90) return null;
             return date;
         }

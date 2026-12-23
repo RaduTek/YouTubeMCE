@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using Microsoft.MediaCenter.UI;
 
 namespace YouTubeMCE
@@ -11,12 +12,15 @@ namespace YouTubeMCE
     public class VideoFeed : ModelItem
     {
         private readonly GalleryModel gallery;
+        private readonly LocalFeed local;
+        private readonly string emptyMessage = "No videos found.";
         private readonly int pageSize;
         private readonly ArrayListDataSet items;
         private readonly HashSet<string> ids = new HashSet<string>();
         private readonly Command retry;
 
         private string path;
+        private DateTime localVersion;
         private int nextStartIndex = 1;
         private int request;
         private bool loading;
@@ -33,6 +37,16 @@ namespace YouTubeMCE
             items = new ArrayListDataSet(this);
             if (path == null) message = "Enter something to search for.";
             retry = new Command(this, "try again", delegate { EnsureLoaded(); });
+        }
+
+        /// <summary>A list saved on this PC.</summary>
+        public VideoFeed(GalleryModel gallery, string title, LocalFeed local, string emptyMessage, int pageSize)
+            : this(gallery, title, "", pageSize)
+        {
+            this.local = local;
+            this.emptyMessage = emptyMessage;
+            local.Added += OnLocalAdded;
+            local.Removed += OnLocalRemoved;
         }
 
         public string Title { get { return Description; } }
@@ -93,6 +107,7 @@ namespace YouTubeMCE
         public void Reset(string newPath)
         {
             path = newPath;
+            localVersion = DateTime.MinValue;
             request++;
             loading = false;
             nextStartIndex = 1;
@@ -106,6 +121,21 @@ namespace YouTubeMCE
             FireFocusChanged();
         }
 
+        /// <summary>Forgets what it had loaded.</summary>
+        public void Reset()
+        {
+            Reset(path);
+        }
+
+        /// <summary>
+        /// Called when the feed is chosen. Forgets a list that has changed since it was loaded.
+        /// While it is on screen its order stays the same, so that the focus doesn't jump.
+        /// </summary>
+        public void ResetIfOutdated()
+        {
+            if (local != null && localVersion != local.Version) Reset();
+        }
+
         public void EnsureLoaded()
         {
             if (items.Count > 0 || path == null) return;
@@ -116,6 +146,11 @@ namespace YouTubeMCE
         private void LoadMore()
         {
             if (loading || nextStartIndex <= 0) return;
+            if (local != null)
+            {
+                LoadMoreLocal();
+                return;
+            }
             loading = true;
             Failed = false;
             if (items.Count == 0) Message = "Loading...";
@@ -130,6 +165,59 @@ namespace YouTubeMCE
                 delegate(Exception error) { if (current == request) OnFailed(error); });
         }
 
+        private void LoadMoreLocal()
+        {
+            Failed = false;
+            try
+            {
+                int start = nextStartIndex;
+                if (items.Count == 0) localVersion = local.Version;
+                OnLoaded(local.GetVideos(start, pageSize), start);
+            }
+            catch (Exception error)
+            {
+                Debug.WriteLine("YouTubeMCE: can't read a list: " + error);
+                Message = items.Count == 0 ? "This list couldn't be read." : "";
+                Failed = items.Count == 0;
+            }
+        }
+
+        private bool IsLoadedAndCurrent
+        {
+            get { return localVersion != DateTime.MinValue && gallery.Current == this; }
+        }
+
+        private void OnLocalAdded(Video video)
+        {
+            // Any other feed is loaded again when it is chosen.
+            if (!IsLoadedAndCurrent || ids.Contains(video.Id)) return;
+            bool first = items.Count == 0;
+            if (!first) focusIndex++;
+            if (nextStartIndex > 0) nextStartIndex++;
+            ids.Add(video.Id);
+            items.Insert(0, new VideoItem(gallery, video));
+            OnLocalChanged(first);
+        }
+
+        private void OnLocalRemoved(string id)
+        {
+            if (!IsLoadedAndCurrent || !ids.Remove(id)) return;
+            int index = 0;
+            while (((VideoItem)items[index]).Id != id) index++;
+            items.RemoveAt(index);
+            if (nextStartIndex > 1) nextStartIndex--;
+            if (index < focusIndex || focusIndex == items.Count) focusIndex = Math.Max(0, focusIndex - 1);
+            OnLocalChanged(items.Count == 0);
+        }
+
+        private void OnLocalChanged(bool firstOrLast)
+        {
+            Message = items.Count == 0 ? emptyMessage : "";
+            if (firstOrLast) FirePropertyChanged("HasItems");
+            FirePropertyChanged("FocusIndex");
+            FireFocusChanged();
+        }
+
         private void OnLoaded(FeedPage<Video> page, int start)
         {
             loading = false;
@@ -141,7 +229,7 @@ namespace YouTubeMCE
             }
             // An empty page, or one that doesn't move forward, is the end whatever the link says.
             nextStartIndex = page.Items.Count > 0 && page.NextStartIndex > start ? page.NextStartIndex : 0;
-            Message = items.Count == 0 ? "No videos found." : "";
+            Message = items.Count == 0 ? emptyMessage : "";
             if (first)
             {
                 FirePropertyChanged("HasItems");

@@ -16,6 +16,8 @@ namespace YouTubeMCE
         private readonly AddInHost host;
         private readonly SettingsModel settings;
         private readonly VideoPlayer player;
+        private readonly LocalFeed favorites;
+        private readonly LocalFeed history;
         private GalleryModel search;
 
         /// <summary>Used by the McmlPad preview, where there is no Media Center.</summary>
@@ -27,14 +29,66 @@ namespace YouTubeMCE
             this.host = host;
             settings = new SettingsModel(this);
             player = new VideoPlayer(this);
+            favorites = LocalFeed.CreateFavorites(DataFolder);
+            history = LocalFeed.CreateHistory(DataFolder);
         }
 
         public SettingsModel Settings { get { return settings; } }
         public VideoPlayer Player { get { return player; } }
 
+        public LocalFeed Favorites { get { return favorites; } }
+        public LocalFeed History { get { return history; } }
+
         public GDataClient CreateClient()
         {
             return new GDataClient(settings.ServerAddress);
+        }
+
+        // ---- Favorites and history --------------------------------------------
+
+        private static string DataFolder
+        {
+            get
+            {
+#if DEBUG
+                // So that trying things out doesn't change the real lists.
+                string folder = AppSettings.Read("DataFolder");
+                if (folder.Length > 0) return folder;
+#endif
+                return LocalFeed.DefaultFolder;
+            }
+        }
+
+        public bool IsFavorite(string id)
+        {
+            try { return favorites.Contains(id); }
+            catch (Exception error)
+            {
+                Debug.WriteLine("YouTubeMCE: can't read the favorites: " + error);
+                return false;
+            }
+        }
+
+        public void ToggleFavorite(VideoItem item)
+        {
+            try
+            {
+                if (favorites.Contains(item.Id)) favorites.Remove(item.Id);
+                else favorites.Add(item.Video);
+            }
+            catch (Exception error)
+            {
+                Debug.WriteLine("YouTubeMCE: can't save the favorites: " + error);
+                Tell("The favorites couldn't be saved.", "YouTube");
+            }
+            item.RefreshFavorite();
+        }
+
+        public void AddToHistory(Video video)
+        {
+            // The video is already playing, so a failure isn't worth interrupting for.
+            try { history.Add(video); }
+            catch (Exception error) { Debug.WriteLine("YouTubeMCE: can't save the history: " + error); }
         }
 
         // ---- Navigation -------------------------------------------------------
@@ -42,8 +96,14 @@ namespace YouTubeMCE
         /// <summary>Opens the first page: the one named by the start menu tile, or else the home page.</summary>
         public void Start(string page)
         {
-            if (page == "search") ShowSearch();
-            else GoTo("Home", "Gallery", GalleryModel.CreateHome(this));
+            switch (page)
+            {
+                case "search": ShowSearch(); break;
+                // The library looks like the home page, with other lists.
+                case "favorites": GoTo("Home", "Gallery", GalleryModel.CreateLibrary(this, false)); break;
+                case "history": GoTo("Home", "Gallery", GalleryModel.CreateLibrary(this, true)); break;
+                default: GoTo("Home", "Gallery", GalleryModel.CreateHome(this)); break;
+            }
             settings.Updates.CheckDaily();
         }
 

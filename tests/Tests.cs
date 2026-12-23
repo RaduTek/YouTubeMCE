@@ -75,12 +75,89 @@ internal static class Tests
         Equal("server scheme", "http://media:5000", GDataClient.NormalizeServer(" media:5000/ "));
         Equal("server https", "https://media", GDataClient.NormalizeServer("https://media"));
 
+        LocalFeedTests(video, search);
         UpdateTests();
 
         if (args.Length > 1 && args[1] == "live") Live();
 
         Console.WriteLine(failures == 0 ? "All tests passed." : failures + " test(s) FAILED.");
         return failures == 0 ? 0 : 1;
+    }
+
+    /// <summary>Favorites and history, in files like the ones of YouTube for Windows.</summary>
+    private static void LocalFeedTests(Video video, FeedPage<Video> search)
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "YouTubeMCE-tests-" + Guid.NewGuid());
+        string file = Path.Combine(folder, "favorites.xml");
+        try
+        {
+            LocalFeed favorites = LocalFeed.CreateFavorites(folder);
+            Equal("no file", 0, favorites.GetVideos(1, 50).Items.Count);
+            True("no file made by reading", !Directory.Exists(folder));
+
+            favorites.Add(video);
+            True("favorite added", favorites.Contains(video.Id));
+            string xml = File.ReadAllText(file);
+            True("tagged as a video", xml.Contains("<local:mode>videos</local:mode>"));
+            True("date added", xml.Contains("<local:added>" + DateTime.Now.Year));
+            Video saved = LocalFeed.CreateFavorites(folder).GetVideos(1, 50).Items[0];
+            Equal("saved title", video.Title, saved.Title);
+            Equal("saved author", video.Author, saved.Author);
+            Equal("saved description", video.Description, saved.Description);
+            Equal("saved date", video.Published, saved.Published);
+            Equal("saved duration", video.DurationSeconds, saved.DurationSeconds);
+            Equal("saved thumbnail", video.ThumbnailUrl, saved.ThumbnailUrl);
+
+            favorites.Add(search.Items[2]);
+            Equal("newest first", search.Items[2].Id, favorites.GetVideos(1, 50).Items[0].Id);
+            Equal("unknown date stays unknown", null, favorites.GetVideos(1, 50).Items[0].Published);
+            True("made-up date not saved", !favorites.GetVideos(1, 1).Items[0].Source.ToString().Contains("published>"));
+            favorites.Add(saved);
+            Equal("added again", 2, favorites.GetVideos(1, 50).Items.Count);
+            Equal("added again is first", video.Id, favorites.GetVideos(1, 50).Items[0].Id);
+
+            // YouTube for Windows adds a song and an entry without a tag, and changes nothing else.
+            const string Entry = "<entry><title>{0}</title><media:group xmlns:media=\"http://search.yahoo.com/mrss/\">" +
+                "<yt:videoid xmlns:yt=\"http://gdata.youtube.com/schemas/2007\"{1}</media:group>{2}</entry>";
+            xml = File.ReadAllText(file);
+            int first = xml.IndexOf("<entry", StringComparison.Ordinal);
+            File.WriteAllText(file, xml.Insert(first,
+                string.Format(Entry, "Song", ">song0000001</yt:videoid>", "<local:mode>music</local:mode>") +
+                string.Format(Entry, "Old", " id=\"old00000001\"/>", "")));
+            File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddSeconds(5));
+            FeedPage<Video> page = favorites.GetVideos(1, 2);
+            Equal("other program's entry", "old00000001", page.Items[0].Id);
+            Equal("songs left out", 3L, page.TotalResults);
+            Equal("local next page", 3, page.NextStartIndex);
+            page = favorites.GetVideos(3, 2);
+            Equal("local last page", 1, page.Items.Count);
+            Equal("local last page next", 0, page.NextStartIndex);
+            True("song is a favorite", favorites.Contains("song0000001"));
+            favorites.Remove(video.Id);
+            True("removed", !favorites.Contains(video.Id));
+            True("song kept", File.ReadAllText(file).Contains("<local:mode>music</local:mode>"));
+
+            File.WriteAllText(file, "<feed");
+            File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddSeconds(10));
+            Throws("damaged file", delegate { favorites.Add(video); });
+            Equal("damaged file kept", "<feed", File.ReadAllText(file));
+
+            LocalFeed history = LocalFeed.CreateHistory(folder);
+            for (int i = 0; i < 502; i++)
+            {
+                var watched = new Video();
+                watched.Id = "video" + i;
+                watched.Title = "Video & " + i;
+                history.Add(watched);
+            }
+            page = history.GetVideos(1, 1000);
+            Equal("history limit", 500, page.Items.Count);
+            Equal("history newest", "Video & 501", page.Items[0].Title);
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
     }
 
     /// <summary>Publishes signed updates on a local web server, then tampers with them.</summary>

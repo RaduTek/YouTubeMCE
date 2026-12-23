@@ -30,4 +30,24 @@
               InactiveImageUrl="__INSTALLDIR__\Tile.Search.Unfocused.png">
     <category category="Custom Start Menu\YouTubeMCE" order="2"/>
   </entrypoint>
+  <entrypoint id="{ab319036-d14a-4925-8cfc-861e0230ed01}"
+              addin="YouTubeMCE.AddIn, YouTubeMCE, Culture=Neutral, Version=__VERSION__, PublicKeyToken=__TOKEN__"
+              title="favorites"
+              description="Watch your favorite YouTube videos."
+              context="favorites"
+              order="3"
+              ImageUrl="__INSTALLDIR__\Tile.Favorites.Focused.png"
+              InactiveImageUrl="__INSTALLDIR__\Tile.Favorites.Unfocused.png">
+    <category category="Custom Start Menu\YouTubeMCE" order="3"/>
+  </entrypoint>
+  <entrypoint id="{cbfc1186-7e6b-44a8-b9f1-36eb423237ee}"
+              addin="YouTubeMCE.AddIn, YouTubeMCE, Culture=Neutral, Version=__VERSION__, PublicKeyToken=__TOKEN__"
+              title="history"
+              description="See the YouTube videos you have watched."
+              context="history"
+              order="4"
+              ImageUrl="__INSTALLDIR__\Tile.History.Focused.png"
+              InactiveImageUrl="__INSTALLDIR__\Tile.History.Unfocused.png">
+    <category category="Custom Start Menu\YouTubeMCE" order="4"/>
+  </entrypoint>
 </application>

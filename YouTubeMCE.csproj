@@ -69,6 +69,8 @@
     <Compile Include="src\Code\GDataParser.cs" />
     <Compile Include="src\Code\HomeFeed.cs" />
     <Compile Include="src\Code\InsetWatcher.cs" />
+    <Compile Include="src\Code\LocalFeed.cs" />
+    <Compile Include="src\Code\MenuKeys.cs" />
     <Compile Include="src\Code\NowPlayingInfo.cs" />
     <Compile Include="src\Code\PreviewModel.cs" />
     <Compile Include="src\Code\SettingsModel.cs" />
@@ -82,6 +84,7 @@
     <Compile Include="src\Code\VideoDetails.cs" />
     <Compile Include="src\Code\VideoFeed.cs" />
     <Compile Include="src\Code\VideoItem.cs" />
+    <Compile Include="src\Code\VideoMenu.cs" />
     <Compile Include="src\Code\VideoPlayer.cs" />
     <Compile Include="src\Code\Worker.cs" />
   </ItemGroup>
@@ -95,14 +98,24 @@
     <Markup Include="src\Markup\Search.mcml" />
     <Markup Include="src\Markup\Settings.mcml" />
     <Markup Include="src\Markup\Styles.mcml" />
+    <Markup Include="src\Markup\VideoMenu.mcml" />
   </ItemGroup>
   <ItemGroup>
     <None Include="src\Application.png" />
     <None Include="src\Preview\Preview.mcml" />
     <None Include="src\Preview\PreviewDetails.mcml" />
     <None Include="src\Preview\PreviewInset.mcml" />
+    <None Include="src\Preview\PreviewLibrary.mcml" />
     <None Include="src\Registration.xml" />
+    <None Include="src\Tile.Favorites.Focused.png" />
+    <None Include="src\Tile.Favorites.Focused.svg" />
+    <None Include="src\Tile.Favorites.Unfocused.png" />
+    <None Include="src\Tile.Favorites.Unfocused.svg" />
     <None Include="src\Tile.Focused.png" />
+    <None Include="src\Tile.History.Focused.png" />
+    <None Include="src\Tile.History.Focused.svg" />
+    <None Include="src\Tile.History.Unfocused.png" />
+    <None Include="src\Tile.History.Unfocused.svg" />
     <None Include="src\Tile.Search.Focused.png" />
     <None Include="src\Tile.Search.Unfocused.png" />
     <None Include="src\Tile.Unfocused.png" />

@@ -5,7 +5,7 @@
       xmlns:s="resx://YouTubeMCE/YouTubeMCE.Resources/Styles"
       xmlns:me="Me">
 
-  <!-- Standard feeds, with "search" and "settings" at the top. -->
+  <!-- Standard feeds, or the favorites and history in the library, with "search" and "settings" at the top. -->
   <UI Name="Home">
     <Properties>
       <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>

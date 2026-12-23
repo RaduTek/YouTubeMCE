@@ -7,15 +7,19 @@ namespace YouTubeMCE
     public class VideoItem : ModelItem
     {
         private const string PlayText = "Play";
+        private const string AddFavoriteText = "Add to favorites";
+        private const string RemoveFavoriteText = "Remove from favorites";
         private const string PreparingText = "Preparing video... (select to cancel)";
 
         private readonly GalleryModel gallery;
         private readonly Command open;
         private readonly Command play;
+        private readonly Command favorite;
         private Video video;
         private Image thumbnail;
         private bool preparing;
         private string playError = "";
+        private bool isFavorite;
 
         public VideoItem(GalleryModel gallery, Video video) : base(gallery, video.Title)
         {
@@ -23,6 +27,7 @@ namespace YouTubeMCE
             this.video = video;
             open = new Command(this, video.Title, delegate { this.gallery.ShowDetails(this); });
             play = new Command(this, PlayText, delegate { this.gallery.App.Player.Toggle(this); });
+            favorite = new Command(this, AddFavoriteText, delegate { this.gallery.App.ToggleFavorite(this); });
         }
 
         public string Id { get { return video.Id; } }
@@ -61,6 +66,25 @@ namespace YouTubeMCE
 
         /// <summary>The line under the title in a list: progress or an error, or else the facts.</summary>
         public string InfoOrPlayStatus { get { return PlayStatus.Length > 0 ? PlayStatus : Info; } }
+
+        // ---- Favorites --------------------------------------------------------
+
+        /// <summary>Adds the video to the favorites, or removes it.</summary>
+        public Command Favorite { get { return favorite; } }
+
+        /// <summary>As of the last RefreshFavorite.</summary>
+        public bool IsFavorite { get { return isFavorite; } }
+
+        /// <summary>
+        /// Looks up whether the video is a favorite. Only needed where that shows, so not for
+        /// every video in a gallery.
+        /// </summary>
+        public void RefreshFavorite()
+        {
+            isFavorite = gallery.App.IsFavorite(Id);
+            favorite.Description = isFavorite ? RemoveFavoriteText : AddFavoriteText;
+            FirePropertyChanged("IsFavorite");
+        }
 
         // ---- Facts ------------------------------------------------------------
 

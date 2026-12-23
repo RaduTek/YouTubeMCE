@@ -2,6 +2,7 @@
       xmlns:cor="assembly://MsCorLib/System"
       xmlns:a="assembly://YouTubeMCE/YouTubeMCE"
       xmlns:c="resx://YouTubeMCE/YouTubeMCE.Resources/Controls"
+      xmlns:m="resx://YouTubeMCE/YouTubeMCE.Resources/VideoMenu"
       xmlns:s="resx://YouTubeMCE/YouTubeMCE.Resources/Styles"
       xmlns:me="Me">
 
@@ -20,6 +21,11 @@
     <Content>
       <Panel Layout="Form">
         <Children>
+          <m:MenuLayer Gallery="[Gallery]">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+            </LayoutInput>
+          </m:MenuLayer>
           <!-- Contained, so that the arrow keys can't reach the gallery underneath. This has to be -->
           <!-- outside the popup, which has the focus itself when a tab has nothing to focus.       -->
           <Repeater Name="Layer" Layout="Form" Navigation="ContainAll">
@@ -27,7 +33,7 @@
               <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
             </LayoutInput>
             <Content>
-              <me:DetailsPopup Details="[RepeatedItem!a:VideoDetails]">
+              <me:DetailsPopup Details="[RepeatedItem!a:VideoDetails]" Gallery="[Gallery]">
                 <LayoutInput>
                   <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
                 </LayoutInput>
@@ -52,6 +58,7 @@
   <UI Name="DetailsPopup">
     <Properties>
       <a:VideoDetails Name="Details" VideoDetails="$Required"/>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
     </Properties>
     <Locals>
       <Command Name="PreviousTab"/>
@@ -77,6 +84,17 @@
       <Default Target="[Back.Command]" Value="[Details.Back]"/>
       <Default Target="[Clear.Command]" Value="[Details.Back]"/>
       <Default Target="[PlayKey.Command]" Value="[Details.Play]"/>
+      <!-- A related video's menu keeps the focus, and gives it back when it closes. -->
+      <Binding Source="[Gallery.HasNoMenu]" Target="[Input.Enabled]"/>
+      <Rule>
+        <Conditions>
+          <Equality Source="[Gallery.HasNoMenu]" Value="true"/>
+          <Equality Source="[Details.Tabs.ChosenIndex]" Value="2"/>
+        </Conditions>
+        <Actions>
+          <Invoke Target="[RelatedTab.NavigateInto]" InvokePolicy="AsynchronousLowPri"/>
+        </Actions>
+      </Rule>
       <!-- The direction decides the animations, so they are attached before the tab changes. -->
       <Changed Source="[NextTab.Invoked]">
         <Actions>
@@ -269,7 +287,7 @@
                       <FormLayoutInput Left="Parent,0,62" Top="Parent,0,287" Right="Parent,1,-27" Bottom="Parent,1"/>
                     </LayoutInput>
                   </me:Comments>
-                  <me:Related Name="RelatedTab" Feed="[Details.Related]" Visible="false">
+                  <me:Related Name="RelatedTab" Feed="[Details.Related]" Gallery="[Gallery]" Visible="false">
                     <LayoutInput>
                       <FormLayoutInput Left="Parent,0,62" Top="Parent,0,287" Right="Parent,1,-27" Bottom="Parent,1"/>
                     </LayoutInput>
@@ -496,6 +514,18 @@
     </Properties>
     <Rules>
       <Binding Source="[Details.Item.PlayError]" Target="[Status.Content]"/>
+      <Condition Source="[Details.Item.IsFavorite]" SourceValue="true">
+        <Actions>
+          <Set Target="[FavoriteButton.Icon]" Value="res://ehres!Details.Cmd.Remove.png"/>
+          <Set Target="[FavoriteButton.IconFocus]" Value="res://ehres!Details.Cmd.Remove.Focus.png"/>
+        </Actions>
+      </Condition>
+      <Condition Source="[Details.Item.IsFavorite]" SourceValue="false">
+        <Actions>
+          <Set Target="[FavoriteButton.Icon]" Value="res://ehres!Details.Cmd.Add.png"/>
+          <Set Target="[FavoriteButton.IconFocus]" Value="res://ehres!Details.Cmd.Add.Focus.png"/>
+        </Actions>
+      </Condition>
     </Rules>
     <Content>
       <Panel Layout="Form" Navigation="Column">
@@ -507,14 +537,21 @@
               <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
             </LayoutInput>
           </c:CommandButton>
+          <c:CommandButton Name="FavoriteButton" Command="[Details.Item.Favorite]" IconSize="38,30"
+                           Icon="res://ehres!Details.Cmd.Add.png"
+                           IconFocus="res://ehres!Details.Cmd.Add.Focus.png">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0,36"/>
+            </LayoutInput>
+          </c:CommandButton>
           <Text Name="Status" Font="font://s:Command" Color="color://s:LightBlue" WordWrap="true" MaximumLines="2">
             <LayoutInput>
-              <FormLayoutInput Left="Parent,0,46" Top="Parent,0,36" Right="Parent,1"/>
+              <FormLayoutInput Left="Parent,0,46" Top="Parent,0,72" Right="Parent,1"/>
             </LayoutInput>
           </Text>
           <me:ScrollingText Item="[Details.Item]" FocusOrder="1">
             <LayoutInput>
-              <FormLayoutInput Left="Parent,0,43" Top="Parent,0,90" Right="Parent,1" Bottom="Parent,1"/>
+              <FormLayoutInput Left="Parent,0,43" Top="Status,1,14" Right="Parent,1" Bottom="Parent,1"/>
             </LayoutInput>
           </me:ScrollingText>
         </Children>
@@ -629,6 +666,7 @@
   <UI Name="Related">
     <Properties>
       <a:VideoFeed Name="Feed" VideoFeed="$Required"/>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
     </Properties>
     <Locals>
       <ScrollingHandler Name="ScrollingHandler" HandlerStage="Bubbled"/>
@@ -659,7 +697,7 @@
               <Repeater Name="List" Source="[Feed.Items]">
                 <Layout><FlowLayout Orientation="Vertical" Spacing="4,0"/></Layout>
                 <Content>
-                  <me:RelatedRow Item="[RepeatedItem!a:VideoItem]" Feed="[Feed]" Index="[RepeatedItemIndex]"/>
+                  <me:RelatedRow Item="[RepeatedItem!a:VideoItem]" Feed="[Feed]" Gallery="[Gallery]" Index="[RepeatedItemIndex]"/>
                 </Content>
               </Repeater>
             </Children>
@@ -674,12 +712,19 @@
     <Properties>
       <a:VideoItem Name="Item" VideoItem="$Required"/>
       <a:VideoFeed Name="Feed" VideoFeed="$Required"/>
+      <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
       <Index Name="Index" Index="$Required"/>
     </Properties>
     <Locals>
       <ClickHandler Name="Clicker"/>
+      <a:MenuKeys Name="MenuKeys"/>
     </Locals>
     <Rules>
+      <Rule>
+        <Actions>
+          <Invoke Target="[MenuKeys.Open]" view="[Frame]" item="[Item]" gallery="[Gallery]"/>
+        </Actions>
+      </Rule>
       <Default Target="[Clicker.Command]" Value="[Item.Open]"/>
       <Binding Source="[Item.Title]" Target="[Title.Content]"/>
       <Binding Source="[Item.InfoOrPlayStatus]" Target="[Info.Content]"/>

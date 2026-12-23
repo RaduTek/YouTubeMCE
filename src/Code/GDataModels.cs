@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Xml.Linq;
 
 namespace YouTubeMCE
 {
@@ -19,6 +20,8 @@ namespace YouTubeMCE
         public long Likes;
         public long Dislikes;
         public string ThumbnailUrl = "";
+        /// <summary>The feed entry it was read from, to save the video in a <see cref="LocalFeed"/>.</summary>
+        public XElement Source;
     }
 
     public class Comment

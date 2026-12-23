@@ -19,6 +19,12 @@
     <Rules>
       <Binding Source="[Command]" Target="[Clicker.Command]"/>
       <Binding Source="[Command.Description]" Target="[Label.Content]"/>
+      <!-- The icons can change, also while the button has the focus. -->
+      <Binding Source="[Icon]" Target="[IconView.Content]"/>
+      <Binding Source="[IconFocus]" Target="[IconFocusView.Content]"/>
+      <Binding Source="[Input.KeyFocus]" Target="[IconFocusView.Visible]"/>
+      <Condition Source="[Input.KeyFocus]" SourceValue="true" Target="[IconView.Visible]" Value="false"/>
+      <Condition Source="[Input.KeyFocus]" SourceValue="false" Target="[IconView.Visible]" Value="true"/>
       <Changed Source="[Clicker.Invoked]">
         <Actions>
           <PlaySound Sound="res://ehres!Select_a.wav"/>
@@ -28,7 +34,6 @@
         <Actions>
           <Set Target="[Label.Color]" Value="color://s:OffWhite"/>
           <Set Target="[Label.Font]" Value="font://s:CommandFocus"/>
-          <Set Target="[IconView.Content]" Value="[IconFocus]"/>
           <PlaySound Sound="res://ehres!Focus_a.wav"/>
         </Actions>
       </Condition>
@@ -40,6 +45,7 @@
           <Panel MinimumSize="38,32" MaximumSize="38,32" Layout="Center">
             <Children>
               <Graphic Name="IconView" Content="[Icon]" SizingPolicy="SizeToConstraint" MinimumSize="[IconSize]" MaximumSize="[IconSize]"/>
+              <Graphic Name="IconFocusView" Content="[IconFocus]" SizingPolicy="SizeToConstraint" MinimumSize="[IconSize]" MaximumSize="[IconSize]" Visible="false"/>
             </Children>
           </Panel>
           <Text Name="Label" Font="font://s:Command" Color="color://s:LightBlue" Margins="8,3,8,3"/>
@@ -137,6 +143,7 @@
     <Locals>
       <ClickHandler Name="Clicker"/>
       <a:TileRaiser Name="Raiser"/>
+      <a:MenuKeys Name="MenuKeys"/>
       <ShortcutHandler Name="PlayKey" Shortcut="Play" Handle="true"/>
       <!-- Not handled, so that it still pauses the video in the corner, if there is one. -->
       <ShortcutHandler Name="PlayPauseKey" Shortcut="PlayPause"/>
@@ -144,6 +151,11 @@
     <Rules>
       <Default Target="[Clicker.Command]" Value="[Item.Open]"/>
       <Default Target="[PlayKey.Command]" Value="[Item.Play]"/>
+      <Rule>
+        <Actions>
+          <Invoke Target="[MenuKeys.Open]" view="[Tile]" item="[Item]" gallery="[Gallery]"/>
+        </Actions>
+      </Rule>
       <Changed Source="[PlayPauseKey.Invoked]">
         <Actions>
           <Invoke Target="[Gallery.PlayPause]" item="[Item]"/>

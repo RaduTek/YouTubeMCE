@@ -7,6 +7,7 @@ namespace YouTubeMCE
     public class PreviewModel : ModelItem
     {
         private readonly GalleryModel home;
+        private readonly GalleryModel library;
         private readonly GalleryModel withDetails;
         private readonly GalleryModel withInset;
         private readonly Timer insetTimer;
@@ -15,6 +16,7 @@ namespace YouTubeMCE
         {
             var app = new App();
             home = GalleryModel.CreateHome(app);
+            library = GalleryModel.CreateLibrary(app, true);
             var video = new Video();
             video.Id = "dQw4w9WgXcQ";
             video.Title = "Loading";
@@ -30,6 +32,7 @@ namespace YouTubeMCE
         }
 
         public GalleryModel Home { get { return home; } }
+        public GalleryModel Library { get { return library; } }
         public GalleryModel WithDetails { get { return withDetails; } }
         public GalleryModel WithInset { get { return withInset; } }
     }
