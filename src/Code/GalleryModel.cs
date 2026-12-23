@@ -131,6 +131,8 @@ namespace YouTubeMCE
                 if (details != null) details.Item.RefreshFavorite();
                 FirePropertyChanged("TakesInput");
                 FirePropertyChanged("HasDetails");
+                FirePropertyChanged("PageAlpha");
+                FirePropertyChanged("PageScale");
                 FireFocusChanged();
                 FirePropertyChanged("Details");
             }
@@ -180,11 +182,16 @@ namespace YouTubeMCE
             private set
             {
                 if (menu == value) return;
+                if (menu != null) menu.Item.InFront = false;
                 menu = value;
+                if (menu != null) menu.Item.InFront = menu.ShowsItem;
                 // The videos take the focus again when it closes.
                 if (menu != null) FocusVideos = true;
                 FirePropertyChanged("TakesInput");
                 FirePropertyChanged("HasNoMenu");
+                FirePropertyChanged("PageAlpha");
+                FirePropertyChanged("PageScale");
+                FireFocusChanged();
                 FirePropertyChanged("Menu");
             }
         }
@@ -195,7 +202,7 @@ namespace YouTubeMCE
         /// <param name="target">Where it is on the page, or null when that isn't known.</param>
         public void ShowMenu(VideoItem item, MenuTarget target)
         {
-            if (menu == null) Menu = new VideoMenu(item, this, target);
+            if (menu == null) Menu = new VideoMenu(item, this, target, HasDetails);
         }
 
         public void CloseMenu()
@@ -245,10 +252,27 @@ namespace YouTubeMCE
         /// <summary>Whether they fade out towards the top, where the commands and the selector are.</summary>
         public bool VideosFadeUp { get { return navigationFocused && !insetFocused; } }
 
-        /// <summary>Whether the videos are see-through, for whatever reason.</summary>
-        public bool StepsBack { get { return HasDetails || VideosStepBack; } }
+        /// <summary>Whether the whole page steps back, because the details or a menu cover it.</summary>
+        private bool PageStepsBack { get { return !TakesInput; } }
 
-        public bool InsetDimmed { get { return HasDetails || VideosFadeUp; } }
+        /// <summary>
+        /// How visible the page is then, and how large. A menu over the details makes everything
+        /// step back as one, so the page does it a second time.
+        /// </summary>
+        public float PageAlpha { get { return (HasDetails ? 0.5f : 1f) * (menu != null ? 0.5f : 1f); } }
+        public Vector3 PageScale
+        {
+            get
+            {
+                float scale = (HasDetails ? 0.96f : 1f) * (menu != null ? 0.96f : 1f);
+                return new Vector3(scale, scale, 1f);
+            }
+        }
+
+        /// <summary>Whether the videos are see-through, for whatever reason.</summary>
+        public bool StepsBack { get { return PageStepsBack || VideosStepBack; } }
+
+        public bool InsetDimmed { get { return PageStepsBack || VideosFadeUp; } }
 
         private void FireFocusChanged()
         {

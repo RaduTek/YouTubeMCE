@@ -86,6 +86,18 @@
       <Default Target="[PlayKey.Command]" Value="[Details.Play]"/>
       <!-- A related video's menu keeps the focus, and gives it back when it closes. -->
       <Binding Source="[Gallery.HasNoMenu]" Target="[Input.Enabled]"/>
+      <Condition Source="[Gallery.HasNoMenu]" SourceValue="false">
+        <Actions>
+          <Set Target="[Popup.Scale]" Value="0.96,0.96,1"/>
+          <Set Target="[Popup.Alpha]" Value="0.5"/>
+        </Actions>
+      </Condition>
+      <Condition Source="[Gallery.HasNoMenu]" SourceValue="true">
+        <Actions>
+          <Set Target="[Popup.Scale]" Value="1,1,1"/>
+          <Set Target="[Popup.Alpha]" Value="1"/>
+        </Actions>
+      </Condition>
       <Rule>
         <Conditions>
           <Equality Source="[Gallery.HasNoMenu]" Value="true"/>
@@ -224,6 +236,8 @@
               <!-- Without this, a tab's slide-out animation would keep the whole panel visible -->
               <!-- until it ends, on top of the next video's panel.                             -->
               <Animation Animation="animation://me:PanelOut"/>
+              <Animation Animation="animation://s:RecedeScaleCentered"/>
+              <Animation Animation="animation://s:RecedeAlpha"/>
             </Animations>
             <Children>
               <Panel>
@@ -726,8 +740,20 @@
         </Actions>
       </Rule>
       <Default Target="[Clicker.Command]" Value="[Item.Open]"/>
-      <Binding Source="[Item.Title]" Target="[Title.Content]"/>
-      <Binding Source="[Item.InfoOrPlayStatus]" Target="[Info.Content]"/>
+      <!-- With its menu open, the menu layer shows the video, in front of the panel. -->
+      <!-- It goes at once, but comes back when the panel is nearly in place, or its text would be double. -->
+      <Condition Source="[Item.InFront]" SourceValue="true">
+        <Actions>
+          <Invoke Target="[Frame.DetachAnimation]" type="Alpha" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+          <Set Target="[Frame.Alpha]" Value="0"/>
+        </Actions>
+      </Condition>
+      <Condition Source="[Item.InFront]" SourceValue="false">
+        <Actions>
+          <Invoke Target="[Frame.AttachAnimation]" animation="animation://me:RowReturn" InvokePolicy="Synchronous" ExclusiveApply="false"/>
+          <Set Target="[Frame.Alpha]" Value="1"/>
+        </Actions>
+      </Condition>
       <Changed Source="[Clicker.Invoked]">
         <Actions>
           <PlaySound Sound="res://ehres!Select_a.wav"/>
@@ -744,25 +770,9 @@
     </Rules>
     <Content>
       <Graphic Name="Frame" SizingPolicy="SizeToConstraint" MouseInteractive="true"
-               MinimumSize="716,82" MaximumSize="716,82" Padding="12,5,12,5">
-        <Layout><FlowLayout Orientation="Horizontal" ItemAlignment="Center" Spacing="14,0"/></Layout>
+               MinimumSize="716,82" MaximumSize="716,82">
         <Children>
-          <ColorFill Content="color://s:ThumbFill" MinimumSize="128,72" MaximumSize="128,72" Layout="Form">
-            <Children>
-              <Graphic Content="[Item.Thumbnail]" SizingPolicy="SizeToConstraint">
-                <LayoutInput>
-                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
-                </LayoutInput>
-              </Graphic>
-            </Children>
-          </ColorFill>
-          <Panel>
-            <Layout><FlowLayout Orientation="Vertical"/></Layout>
-            <Children>
-              <Text Name="Title" Font="font://s:CommandFocus" Color="color://s:OffWhite" MaximumLines="1"/>
-              <Text Name="Info" Font="font://s:Small" Color="color://s:LightBlue" MaximumLines="1"/>
-            </Children>
-          </Panel>
+          <c:VideoRowFace Item="[Item]"/>
         </Children>
       </Graphic>
     </Content>
@@ -778,6 +788,14 @@
       <RotateKeyframe Time="0.2" Value="0deg;1,0,0"/>
       <ScaleKeyframe Time="0" Value="0.98,1,1" RelativeTo="Final"/>
       <ScaleKeyframe Time="0.2" Value="1,1,1"/>
+    </Keyframes>
+  </Animation>
+  <!-- Before ItemHide in VideoMenu.mcml fades out the one in front. -->
+  <Animation Name="RowReturn" Type="Alpha">
+    <Keyframes>
+      <AlphaKeyframe Time="0" RelativeTo="Current"/>
+      <AlphaKeyframe Time="0.1" RelativeTo="Current" Interpolation="SCurve"/>
+      <AlphaKeyframe Time="0.2" RelativeTo="Final"/>
     </Keyframes>
   </Animation>
   <Animation Name="PanelOut" Type="Hide">

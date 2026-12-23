@@ -1,5 +1,6 @@
 <Mcml xmlns="http://schemas.microsoft.com/2008/mcml"
       xmlns:a="assembly://YouTubeMCE/YouTubeMCE"
+      xmlns:c="resx://YouTubeMCE/YouTubeMCE.Resources/Controls"
       xmlns:s="resx://YouTubeMCE/YouTubeMCE.Resources/Styles"
       xmlns:me="Me">
 
@@ -66,7 +67,8 @@
     <Content>
       <Panel Name="Page" Layout="Form" MouseInteractive="true">
         <Children>
-          <Panel Layout="Form" Margins="[Menu.Position]" MinimumSize="307,0" MaximumSize="307,0">
+          <!-- With a fixed height, or it would fill the page and not open from its own middle. -->
+          <Panel Layout="Form" Margins="[Menu.Position]" MinimumSize="287,129" MaximumSize="287,129">
             <LayoutInput>
               <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
             </LayoutInput>
@@ -79,21 +81,29 @@
                 <LayoutInput>
                   <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
                 </LayoutInput>
+                <Layout><FlowLayout Orientation="Vertical"/></Layout>
                 <Children>
-                  <Graphic Content="image://me:Background" SizingPolicy="SizeToChildren" Padding="9,9,9,9">
+                  <Graphic Content="image://me:BackgroundTop" SizingPolicy="SizeToChildren" Padding="9,9,18,0">
                     <Children>
                       <Repeater Name="Items" Source="[Menu.Commands]" Navigation="ContainAll,WrapVertical">
+                        <Animations>
+                          <Animation Animation="animation://me:ItemsShow"/>
+                          <Animation Animation="animation://me:MenuHide"/>
+                        </Animations>
                         <Layout><FlowLayout Orientation="Vertical"/></Layout>
                         <Content>
                           <me:MenuButton Command="[RepeatedItem!ICommand]"/>
                         </Content>
                         <Divider>
                           <Graphic Content="res://ehres!Overlays.Divider.Horizontal.png" SizingPolicy="SizeToConstraint"
-                                   MinimumSize="279,2" MaximumSize="279,2" Margins="0,1,0,1"/>
+                                   MinimumSize="224,2" MaximumSize="224,2" Margins="0,0,0,-1"/>
                         </Divider>
                       </Repeater>
                     </Children>
                   </Graphic>
+                  <!-- The shell has the artwork in two parts. This one has the lower corners. -->
+                  <Graphic Content="image://me:BackgroundBottom" SizingPolicy="SizeToConstraint"
+                           MinimumSize="277,9" MaximumSize="277,9"/>
                 </Children>
               </Graphic>
               <Graphic Content="image://me:Shadow" SizingPolicy="SizeToConstraint">
@@ -101,6 +111,41 @@
                   <FormLayoutInput Left="Outline,0" Top="Outline,0" Right="Outline,1,37" Bottom="Outline,1,45"/>
                 </LayoutInput>
               </Graphic>
+            </Children>
+          </Panel>
+          <!-- The video itself, exactly over its place on the page, which it leaves meanwhile. As -->
+          <!-- large as with the focus.                                                              -->
+          <Panel Name="Tile" Margins="[Menu.ItemPosition]" Visible="[Menu.ShowsTile]" Scale="1.12,1.12,1" CenterPointPercent="0.5,0.5,0"
+                 MinimumSize="256,144" MaximumSize="256,144" Layout="Form">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
+            </LayoutInput>
+            <Animations>
+              <Animation Animation="animation://me:ItemHide"/>
+            </Animations>
+            <Children>
+              <!-- Without the black behind it, which would show while this fades out. -->
+              <c:VideoTileFace Item="[Menu.Item]">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </c:VideoTileFace>
+              <Graphic Content="[Menu.Item.Thumbnail]" SizingPolicy="SizeToConstraint">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </Graphic>
+            </Children>
+          </Panel>
+          <Panel Name="Row" Margins="[Menu.ItemPosition]" Visible="[Menu.ShowsRow]">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
+            </LayoutInput>
+            <Animations>
+              <Animation Animation="animation://me:ItemHide"/>
+            </Animations>
+            <Children>
+              <c:VideoRowFace Item="[Menu.Item]" Fill="0,0,0,0"/>
             </Children>
           </Panel>
         </Children>
@@ -132,11 +177,11 @@
     </Rules>
     <Content>
       <Graphic Name="Frame" Content="null" SizingPolicy="SizeToConstraint" MouseInteractive="true"
-               MinimumSize="279,46" MaximumSize="279,46" Layout="Form">
+               MinimumSize="250,50" MaximumSize="250,50" Layout="Form">
         <Children>
-          <Text Content="[Command.Description]" Font="font://s:CommandFocus" Color="color://s:OffWhite" MaximumLines="1">
+          <Text Content="[Command.Description]" Font="font://s:ItemTitle" Color="color://s:OffWhite" MaximumLines="1">
             <LayoutInput>
-              <FormLayoutInput Left="Parent,0,15" Top="Parent,0,10" Right="Parent,1,-10"/>
+              <FormLayoutInput Left="Parent,0,16" Top="Parent,0,9" Right="Parent,1,-8"/>
             </LayoutInput>
           </Text>
         </Children>
@@ -146,27 +191,44 @@
 
 
   <Image Name="Outline" Source="res://ehres!Overlays.Outline.png" NineGrid="4,4,4,4"/>
-  <Image Name="Background" Source="res://ehres!Overlays.Background.Dark.png" NineGrid="4,4,4,4"/>
+  <Image Name="BackgroundTop" Source="res://ehres!Overlays.Background.Top.Light.png" NineGrid="10,10,10,10"/>
+  <Image Name="BackgroundBottom" Source="res://ehres!Overlays.Background.Bottom.Light.png" NineGrid="10,0,10,5"/>
   <Image Name="Shadow" Source="res://ehres!Overlays.Shadow.png" NineGrid="40,40,40,48"/>
   <Image Name="ButtonFocus" Source="res://ehres!Common.Button.Left.Focus.png" NineGrid="20,12,20,10"/>
 
+  <!-- A strip as high as a button comes in from the middle, and then opens up and down. In the -->
+  <!-- shell it is a tenth of the menu, but those menus are longer. After that the items appear.  -->
   <Animation Name="MenuShow" Type="Show" CenterPointPercent="0.5,0.5,0">
     <Keyframes>
-      <ScaleKeyframe Time="0" Value="0.25,0.1,1" Interpolation="Log,0.25"/>
-      <ScaleKeyframe Time="0.09" Value="1,0.1,1" Interpolation="Log,4"/>
-      <ScaleKeyframe Time="0.2" Value="1,0.9,1" Interpolation="Log,4"/>
-      <ScaleKeyframe Time="0.3" Value="1,1,1"/>
+      <ScaleKeyframe Time="0" Value="0.25,0.31,1"/>
+      <ScaleKeyframe Time="0.1" Value="0.25,0.31,1" Interpolation="Log,0.25"/>
+      <ScaleKeyframe Time="0.19" Value="1,0.31,1" Interpolation="Log,4"/>
+      <ScaleKeyframe Time="0.3" Value="1,0.9,1" Interpolation="Log,4"/>
+      <ScaleKeyframe Time="0.4" Value="1,1,1"/>
       <AlphaKeyframe Time="0" Value="0" Interpolation="Log,0.5"/>
-      <AlphaKeyframe Time="0.09" Value="0.5"/>
-      <AlphaKeyframe Time="0.2" Value="1"/>
+      <AlphaKeyframe Time="0.19" Value="0.5"/>
+      <AlphaKeyframe Time="0.3" Value="1"/>
     </Keyframes>
   </Animation>
-  <Animation Name="MenuHide" Type="Hide" CenterPointPercent="0.5,0.5,0">
+  <Animation Name="ItemsShow" Type="Show">
     <Keyframes>
-      <ScaleKeyframe Time="0" RelativeTo="Current" Interpolation="Exp"/>
-      <ScaleKeyframe Time="0.25" Value="0.65,0.65,0.65"/>
-      <AlphaKeyframe Time="0" RelativeTo="Current" Interpolation="Exp"/>
+      <AlphaKeyframe Time="0" Value="0"/>
+      <AlphaKeyframe Time="0.25" Value="0" Interpolation="Exp"/>
+      <AlphaKeyframe Time="0.5" Value="1"/>
+    </Keyframes>
+  </Animation>
+  <Animation Name="MenuHide" Type="Hide">
+    <Keyframes>
+      <AlphaKeyframe Time="0" RelativeTo="Current" Interpolation="SCurve"/>
       <AlphaKeyframe Time="0.25" Value="0"/>
+    </Keyframes>
+  </Animation>
+  <!-- Turns into the video on the page, once that is nearly back in place. -->
+  <Animation Name="ItemHide" Type="Hide">
+    <Keyframes>
+      <AlphaKeyframe Time="0" RelativeTo="Current"/>
+      <AlphaKeyframe Time="0.15" RelativeTo="Current" Interpolation="SCurve"/>
+      <AlphaKeyframe Time="0.4" Value="0"/>
     </Keyframes>
   </Animation>
 

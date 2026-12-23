@@ -105,6 +105,8 @@
     <None Include="src\Preview\Preview.mcml" />
     <None Include="src\Preview\PreviewDetails.mcml" />
     <None Include="src\Preview\PreviewInset.mcml" />
+    <None Include="src\Preview\PreviewMenu.mcml" />
+    <None Include="src\Preview\PreviewRowMenu.mcml" />
     <None Include="src\Preview\PreviewLibrary.mcml" />
     <None Include="src\Registration.xml" />
     <None Include="src\Tile.Favorites.Focused.png" />

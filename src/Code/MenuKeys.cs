@@ -29,6 +29,9 @@ namespace YouTubeMCE
         public void Open(object view, VideoItem item, GalleryModel gallery)
         {
             this.item = item;
+#if DEBUG
+            Previewed[item] = this;
+#endif
             Watch(view, gallery);
         }
 
@@ -62,6 +65,18 @@ namespace YouTubeMCE
             info.GetAddMethod(true).Invoke(control, new object[] { Delegate.CreateDelegate(info.EventHandlerType, this, handler) });
             // Never removed: see InsetWatcher.
         }
+
+#if DEBUG
+        private static readonly System.Collections.Generic.Dictionary<VideoItem, MenuKeys> Previewed =
+            new System.Collections.Generic.Dictionary<VideoItem, MenuKeys>();
+
+        /// <summary>For McmlPad, which doesn't pass on the keys.</summary>
+        public static void OpenForPreview(VideoItem item)
+        {
+            MenuKeys keys;
+            if (Previewed.TryGetValue(item, out keys)) keys.gallery.ShowMenu(item, keys.FindTarget());
+        }
+#endif
 
         // ---- Input ------------------------------------------------------------
 

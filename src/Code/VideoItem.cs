@@ -20,6 +20,7 @@ namespace YouTubeMCE
         private bool preparing;
         private string playError = "";
         private bool isFavorite;
+        private bool inFront;
 
         public VideoItem(GalleryModel gallery, Video video) : base(gallery, video.Title)
         {
@@ -34,6 +35,21 @@ namespace YouTubeMCE
         /// <summary>What is known so far. The full details replace the feed's data when they arrive.</summary>
         public Video Video { get { return video; } }
         public Command Open { get { return open; } }
+
+        /// <summary>
+        /// Whether the video is shown in front of the page, next to its menu, and so not in its
+        /// usual place.
+        /// </summary>
+        public bool InFront
+        {
+            get { return inFront; }
+            set
+            {
+                if (inFront == value) return;
+                inFront = value;
+                FirePropertyChanged("InFront");
+            }
+        }
 
         // ---- Playback ---------------------------------------------------------
 

@@ -132,6 +132,77 @@
   </UI>
 
 
+  <!-- What a thumbnail looks like, in the gallery and in front of the page while its menu is open. -->
+  <UI Name="VideoTileFace">
+    <Properties>
+      <a:VideoItem Name="Item" VideoItem="$Required"/>
+    </Properties>
+    <Rules>
+      <Binding Source="[Item.Preparing]" Target="[PreparingBox.Visible]"/>
+      <Binding Source="[Item.HasDuration]" Target="[DurationBox.Visible]"/>
+    </Rules>
+    <Content>
+      <Panel Layout="Form" MinimumSize="256,144" MaximumSize="256,144">
+        <Children>
+          <ColorFill Name="DurationBox" Content="color://s:Shade" Padding="5,0,5,1">
+            <LayoutInput>
+              <FormLayoutInput Right="Parent,1,-5" Bottom="Parent,1,-5"/>
+            </LayoutInput>
+            <Children>
+              <Text Content="[Item.Duration]" Font="font://s:SmallBold" Color="color://s:OffWhite"/>
+            </Children>
+          </ColorFill>
+          <ColorFill Name="PreparingBox" Content="color://s:Shade" Padding="5,0,5,1" Visible="false">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0,5" Bottom="Parent,1,-5"/>
+            </LayoutInput>
+            <Children>
+              <Text Content="Preparing..." Font="font://s:SmallBold" Color="color://s:OffWhite"/>
+            </Children>
+          </ColorFill>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- What a row in a list of videos looks like, likewise. -->
+  <UI Name="VideoRowFace">
+    <Properties>
+      <!-- Behind the thumbnail. -->
+      <Color Name="Fill" Color="color://s:ThumbFill"/>
+      <a:VideoItem Name="Item" VideoItem="$Required"/>
+    </Properties>
+    <Rules>
+      <Binding Source="[Item.Title]" Target="[Title.Content]"/>
+      <Binding Source="[Item.InfoOrPlayStatus]" Target="[Info.Content]"/>
+    </Rules>
+    <Content>
+      <Panel MinimumSize="716,82" MaximumSize="716,82" Padding="12,5,12,5">
+        <Layout><FlowLayout Orientation="Horizontal" ItemAlignment="Center" Spacing="14,0"/></Layout>
+        <Children>
+          <ColorFill Content="[Fill]" MinimumSize="128,72" MaximumSize="128,72" Layout="Form">
+            <Children>
+              <Graphic Content="[Item.Thumbnail]" SizingPolicy="SizeToConstraint">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </Graphic>
+            </Children>
+          </ColorFill>
+          <Panel>
+            <Layout><FlowLayout Orientation="Vertical"/></Layout>
+            <Children>
+              <Text Name="Title" Font="font://s:CommandFocus" Color="color://s:OffWhite" MaximumLines="1"/>
+              <Text Name="Info" Font="font://s:Small" Color="color://s:LightBlue" MaximumLines="1"/>
+            </Children>
+          </Panel>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
   <!-- One thumbnail. -->
   <UI Name="VideoTile">
     <Properties>
@@ -161,8 +232,9 @@
           <Invoke Target="[Gallery.PlayPause]" item="[Item]"/>
         </Actions>
       </Changed>
-      <Binding Source="[Item.Preparing]" Target="[PreparingBox.Visible]"/>
-      <Binding Source="[Item.HasDuration]" Target="[DurationBox.Visible]"/>
+      <!-- With its menu open, the menu layer shows the video, in front of the page. -->
+      <Condition Source="[Item.InFront]" SourceValue="true" Target="[Tile.Alpha]" Value="0"/>
+      <Condition Source="[Item.InFront]" SourceValue="false" Target="[Tile.Alpha]" Value="1"/>
       <!-- Its black would show through a thumbnail that isn't opaque. -->
       <Condition Source="[Gallery.StepsBack]" SourceValue="true" Target="[Fill.Alpha]" Value="0"/>
       <Condition Source="[Gallery.StepsBack]" SourceValue="false" Target="[Fill.Alpha]" Value="1"/>
@@ -183,12 +255,17 @@
           <PlaySound Sound="res://ehres!Focus_a.wav"/>
         </Actions>
       </Condition>
-      <Condition Source="[Input.KeyFocus]" SourceValue="false">
+      <!-- Its menu takes the focus, but it stays large, to be exactly behind the one in front. -->
+      <Rule>
+        <Conditions>
+          <Equality Source="[Input.KeyFocus]" Value="false"/>
+          <Equality Source="[Item.InFront]" Value="false"/>
+        </Conditions>
         <Actions>
-          <Set Target="[Tile.Scale]" Value="1,1,1"/>
+          <Set Target="[Tile.Scale]" Value="1,1,1" InvokePolicy="AsynchronousLowPri"/>
           <Invoke Target="[Raiser.SetRaised]" tile="[Tile]" raised="false"/>
         </Actions>
-      </Condition>
+      </Rule>
     </Rules>
     <Content>
       <Panel Name="Tile" Layout="Form" MouseInteractive="true" CenterPointPercent="0.5,0.5,0"
@@ -202,22 +279,11 @@
               <FormLayoutInput Left="Parent,0,-4" Top="Parent,0,-4" Right="Parent,1,4" Bottom="Parent,1,4"/>
             </LayoutInput>
           </Graphic>
-          <ColorFill Name="DurationBox" Content="color://s:Shade" Padding="5,0,5,1">
+          <me:VideoTileFace Item="[Item]">
             <LayoutInput>
-              <FormLayoutInput Right="Parent,1,-5" Bottom="Parent,1,-5"/>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
             </LayoutInput>
-            <Children>
-              <Text Content="[Item.Duration]" Font="font://s:SmallBold" Color="color://s:OffWhite"/>
-            </Children>
-          </ColorFill>
-          <ColorFill Name="PreparingBox" Content="color://s:Shade" Padding="5,0,5,1" Visible="false">
-            <LayoutInput>
-              <FormLayoutInput Left="Parent,0,5" Bottom="Parent,1,-5"/>
-            </LayoutInput>
-            <Children>
-              <Text Content="Preparing..." Font="font://s:SmallBold" Color="color://s:OffWhite"/>
-            </Children>
-          </ColorFill>
+          </me:VideoTileFace>
           <Graphic Name="Thumb" Content="[Item.Thumbnail]" Alpha="0.85" SizingPolicy="SizeToConstraint">
             <LayoutInput>
               <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
@@ -546,19 +612,9 @@
     <Rules>
       <!-- Takes no input while the details are open, or it would get the focus now and then. -->
       <Binding Source="[Gallery.TakesInput]" Target="[Input.Enabled]"/>
-      <!-- Behind the details, the whole page steps back. -->
-      <Condition Source="[Gallery.HasDetails]" SourceValue="true">
-        <Actions>
-          <Set Target="[Page.Scale]" Value="0.96,0.96,1"/>
-          <Set Target="[Page.Alpha]" Value="0.5"/>
-        </Actions>
-      </Condition>
-      <Condition Source="[Gallery.HasDetails]" SourceValue="false">
-        <Actions>
-          <Set Target="[Page.Scale]" Value="1,1,1"/>
-          <Set Target="[Page.Alpha]" Value="1"/>
-        </Actions>
-      </Condition>
+      <!-- Behind the details or a menu, the whole page steps back. -->
+      <Binding Source="[Gallery.PageAlpha]" Target="[Page.Alpha]"/>
+      <Binding Source="[Gallery.PageScale]" Target="[Page.Scale]"/>
       <!-- Everything but the video in the corner does while that has the focus. The commands -->
       <!-- and the selector shrink towards the same point, like the shell's navigation area.  -->
       <Condition Source="[Gallery.InsetFocused]" SourceValue="true">
