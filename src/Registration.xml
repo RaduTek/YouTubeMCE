@@ -12,12 +12,12 @@
   <!-- The row on the start menu: up to five tiles, sorted by order. context tells App.Start which page to open. -->
   <entrypoint id="{c0a4f6d2-81e7-4b39-b6d5-2f9e3a714c08}"
               addin="YouTubeMCE.AddIn, YouTubeMCE, Culture=Neutral, Version=__VERSION__, PublicKeyToken=__TOKEN__"
-              title="browse videos"
-              description="Browse YouTube videos."
+              title="watch videos"
+              description="Watch YouTube videos."
               context="home"
               order="1"
-              ImageUrl="__INSTALLDIR__\Tile.Focused.png"
-              InactiveImageUrl="__INSTALLDIR__\Tile.Unfocused.png">
+              ImageUrl="__INSTALLDIR__\Tile.WatchVideos.Focused.png"
+              InactiveImageUrl="__INSTALLDIR__\Tile.WatchVideos.Unfocused.png">
     <category category="Custom Start Menu\YouTubeMCE" order="1"/>
   </entrypoint>
   <entrypoint id="{e7b3190d-46fc-4d8a-8c12-a95d0e6b27f3}"

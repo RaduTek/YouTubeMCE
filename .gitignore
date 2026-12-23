@@ -4,3 +4,4 @@ dist/
 .vs/
 *.user
 lib/
+temp/

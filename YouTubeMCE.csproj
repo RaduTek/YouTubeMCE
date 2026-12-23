@@ -106,6 +106,8 @@
     <None Include="src\Tile.Search.Focused.png" />
     <None Include="src\Tile.Search.Unfocused.png" />
     <None Include="src\Tile.Unfocused.png" />
+    <None Include="src\Tile.WatchVideos.Focused.png" />
+    <None Include="src\Tile.WatchVideos.Unfocused.png" />
     <None Include="src\YouTubeMCE.snk" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

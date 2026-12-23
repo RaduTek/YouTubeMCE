@@ -43,13 +43,18 @@ try {
     $installDir = Join-Path $env:ProgramFiles 'YouTubeMCE'
     $dll = Join-Path $installDir 'YouTubeMCE.dll'
     $xml = Join-Path $installDir 'Registration.xml'
-    $images = 'Application.png', 'Tile.Focused.png', 'Tile.Unfocused.png', 'Tile.Search.Focused.png', 'Tile.Search.Unfocused.png'
     [Reflection.Assembly]::LoadWithPartialName('System.EnterpriseServices') | Out-Null
     $gac = New-Object System.EnterpriseServices.Internal.Publish
 
     if (-not $Uninstall) {
-        foreach ($file in @('YouTubeMCE.dll', 'Registration.xml') + $images) {
+        foreach ($file in 'YouTubeMCE.dll', 'Registration.xml') {
             if (-not (Test-Path (Join-Path $source $file))) { throw "$file not found in $source - run build.ps1 first." }
+        }
+        # The images are the ones the registration mentions.
+        $text = [IO.File]::ReadAllText((Join-Path $source 'Registration.xml'))
+        $images = @([regex]::Matches($text, '__INSTALLDIR__\\([^"]+)') | ForEach-Object { $_.Groups[1].Value })
+        foreach ($file in $images) {
+            if (-not (Test-Path (Join-Path $source $file))) { throw "$file not found in $source, but Registration.xml uses it." }
         }
     }
     if (Get-Process ehshell -ErrorAction SilentlyContinue) {
@@ -70,7 +75,6 @@ try {
     } else {
         New-Item -ItemType Directory -Force $installDir | Out-Null
         foreach ($file in @('YouTubeMCE.dll') + $images) { Copy-Item (Join-Path $source $file) $installDir }
-        $text = [IO.File]::ReadAllText((Join-Path $source 'Registration.xml'))
         [IO.File]::WriteAllText($xml, $text.Replace('__INSTALLDIR__', $installDir))
 
         # GacInstall doesn't report errors, so look for the result.
