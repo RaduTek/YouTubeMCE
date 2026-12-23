@@ -5,10 +5,11 @@ namespace YouTubeMCE
     /// <summary>The context menu of an item in a gallery, or of a video in a details panel.</summary>
     public class VideoMenu : ModelItem
     {
-        // The size of the menu in VideoMenu.mcml, without and with the part for the page, what to
-        // leave between it and the item, and the margins that Media Center's own menus keep.
+        // The size of the menu in VideoMenu.mcml, with one command for the page and for each one
+        // more, what to leave between it and the item, and the margins that Media Center's own
+        // menus keep.
         private const int Width = 287;
-        private const int ShortHeight = 129, TallHeight = 197;
+        private const int BaseHeight = 197, CommandHeight = 51;
         private const int Gap = 20;
         private const int MarginLeft = 40, MarginTop = 34, MarginRight = 68, MarginBottom = 58;
 
@@ -47,15 +48,15 @@ namespace YouTubeMCE
             if (video != null)
             {
                 video.RefreshFavorite();
-                AddCommand(gallery, video.Preparing ? "Cancel" : "Play", video.Play);
+                AddCommand(commands, gallery, video.Preparing ? "Cancel" : "Play", video.Play);
                 // "Remove from favorites" is too long for a menu of the usual width.
-                AddCommand(gallery, video.IsFavorite ? "Remove favorite" : "Add to favorites", video.Favorite);
+                AddCommand(commands, gallery, video.IsFavorite ? "Remove favorite" : "Add to favorites", video.Favorite);
             }
             else
             {
                 saved.RefreshSaved();
-                AddCommand(gallery, "Open", saved.Open);
-                AddCommand(gallery, saved.Save.Description, saved.Save);
+                AddCommand(commands, gallery, "Open", saved.Open);
+                AddCommand(commands, gallery, saved.Save.Description, saved.Save);
             }
             // Channels and playlists have one view only.
             bool detailed = video == null || gallery.DetailedView;
@@ -64,6 +65,7 @@ namespace YouTubeMCE
             if (!isRow && video != null)
                 pageCommands.Add(new Command(this, detailed ? "View thumbnails" : "View detailed",
                     delegate { gallery.App.Settings.ChangeView(!detailed); gallery.CloseMenu(); }));
+            AddCommand(pageCommands, gallery, "YouTube Settings", gallery.GoSettings);
             if (target == null)
             {
                 position = new Inset(MarginLeft, MarginTop, 0, 0);
@@ -82,10 +84,10 @@ namespace YouTubeMCE
                 (target.Top + target.Bottom - itemHeight) / 2, 0, 0);
         }
 
-        private void AddCommand(GalleryModel gallery, string text, Command command)
+        private void AddCommand(ArrayListDataSet list, GalleryModel gallery, string text, Command command)
         {
             // Closed first, so that the focus is back on the page when the command changes it.
-            commands.Add(new Command(this, text, delegate { gallery.CloseMenu(); command.Invoke(); }));
+            list.Add(new Command(this, text, delegate { gallery.CloseMenu(); command.Invoke(); }));
         }
 
         public FeedItem Item { get { return item; } }
@@ -99,14 +101,13 @@ namespace YouTubeMCE
         public ArrayListDataSet Commands { get { return commands; } }
 
         /// <summary>
-        /// What applies to the whole page instead, in a darker part of its own at the bottom, as in
-        /// Media Center's own menus. Can be empty.
+        /// What applies to the whole page or program instead, in a darker part of its own at the
+        /// bottom, as in Media Center's own menus. Never empty.
         /// </summary>
         public ArrayListDataSet PageCommands { get { return pageCommands; } }
-        public bool HasPageCommands { get { return pageCommands.Count > 0; } }
         public Command Close { get { return close; } }
 
-        private int Height { get { return HasPageCommands ? TallHeight : ShortHeight; } }
+        private int Height { get { return BaseHeight + (pageCommands.Count - 1) * CommandHeight; } }
         public Size Size { get { return new Size(Width, Height); } }
 
         /// <summary>The distance from the left and top of the page.</summary>
