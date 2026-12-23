@@ -550,6 +550,8 @@
       <a:PlaylistDetails Name="Playlist" PlaylistDetails="$Required"/>
     </Properties>
     <Rules>
+      <!-- In a new panel, the focus is only here until the videos arrive. -->
+      <Binding Source="[Playlist.Videos.AwaitsFocus]" Target="[SaveButton.IsQuiet]"/>
       <Condition Source="[Playlist.Item.IsSaved]" SourceValue="true">
         <Actions>
           <Set Target="[SaveButton.Icon]" Value="res://ehres!Details.Cmd.Remove.png"/>
@@ -1104,12 +1106,21 @@
           <Set Target="[IsSelectableTimer.Enabled]" Value="false"/>
         </Actions>
       </Condition>
-      <Condition Source="[Input.KeyFocus]" SourceValue="true">
+      <!-- Only when the focus arrives. A condition that starts the timer runs again when it ticks, and -->
+      <!-- would play the sound twice.                                                                  -->
+      <Rule>
+        <Conditions>
+          <Equality Source="[Input.KeyFocus]" ConditionOp="ChangedTo" Value="true"/>
+        </Conditions>
         <Actions>
           <Invoke Target="[IsSelectableTimer.Start]"/>
+          <PlaySound Sound="res://ehres!Focus_a.wav"/>
+        </Actions>
+      </Rule>
+      <Condition Source="[Input.KeyFocus]" SourceValue="true">
+        <Actions>
           <Set Target="[Feed.FocusIndex]" Value="[Index.Value]"/>
           <Invoke Target="[Raiser.Enlarge]"/>
-          <PlaySound Sound="res://ehres!Focus_a.wav"/>
         </Actions>
       </Condition>
       <Binding Source="[Input.KeyFocus]" Target="[Face.IsFramed]"/>

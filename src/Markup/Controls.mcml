@@ -12,6 +12,8 @@
       <Image Name="Icon" Image="null"/>
       <Image Name="IconFocus" Image="null"/>
       <Size Name="IconSize" Size="29,24"/>
+      <!-- Whether it makes no sound when it gets the focus. -->
+      <cor:Boolean Name="IsQuiet" Boolean="false"/>
     </Properties>
     <Locals>
       <ClickHandler Name="Clicker"/>
@@ -34,9 +36,18 @@
         <Actions>
           <Set Target="[Label.Color]" Value="color://s:OffWhite"/>
           <Set Target="[Label.Font]" Value="font://s:CommandFocus"/>
-          <PlaySound Sound="res://ehres!Focus_a.wav"/>
         </Actions>
       </Condition>
+      <!-- ChangedTo, so that it stays quiet when only IsQuiet changes. -->
+      <Rule>
+        <Conditions>
+          <Equality Source="[Input.KeyFocus]" ConditionOp="ChangedTo" Value="true"/>
+          <Equality Source="[IsQuiet]" Value="false"/>
+        </Conditions>
+        <Actions>
+          <PlaySound Sound="res://ehres!Focus_a.wav"/>
+        </Actions>
+      </Rule>
     </Rules>
     <Content>
       <Panel MouseInteractive="true">
@@ -72,9 +83,18 @@
           <Set Target="[Label.Color]" Value="color://s:OffWhite"/>
           <Set Target="[LeftArrow.Content]" Value="res://ehres!Pivot.Arrow.Left.png"/>
           <Set Target="[RightArrow.Content]" Value="res://ehres!Pivot.Arrow.Right.png"/>
-          <PlaySound Sound="res://ehres!Focus_a.wav"/>
         </Actions>
       </Condition>
+      <!-- Not on a new page, where the focus is only here until the videos arrive. -->
+      <Rule>
+        <Conditions>
+          <Equality Source="[Input.KeyFocus]" ConditionOp="ChangedTo" Value="true"/>
+          <Equality Source="[Feed.AwaitsFocus]" Value="false"/>
+        </Conditions>
+        <Actions>
+          <PlaySound Sound="res://ehres!Focus_a.wav"/>
+        </Actions>
+      </Rule>
       <Condition Source="[Gallery.Feeds.ChosenIndex]" SourceValue="[Index.Value]">
         <Actions>
           <Set Target="[Label.Font]" Value="font://s:PivotChosen"/>
@@ -374,9 +394,19 @@
       </Condition>
       <Condition Source="[Raiser.IsLarge]" SourceValue="true" Target="[Tile.Scale]" Value="[FocusScale]"/>
       <Condition Source="[Raiser.IsLarge]" SourceValue="false" Target="[Tile.Scale]" Value="1,1,1"/>
-      <Condition Source="[Input.KeyFocus]" SourceValue="true">
+      <!-- Only when the focus arrives. A condition that starts the timer runs again when it ticks, and -->
+      <!-- would play the sound twice.                                                                  -->
+      <Rule>
+        <Conditions>
+          <Equality Source="[Input.KeyFocus]" ConditionOp="ChangedTo" Value="true"/>
+        </Conditions>
         <Actions>
           <Invoke Target="[IsSelectableTimer.Start]"/>
+          <PlaySound Sound="res://ehres!Focus_a.wav"/>
+        </Actions>
+      </Rule>
+      <Condition Source="[Input.KeyFocus]" SourceValue="true">
+        <Actions>
           <Set Target="[Gallery.FocusVideos]" Value="true"/>
           <Set Target="[Feed.FocusIndex]" Value="[Index.Value]"/>
           <Invoke Target="[Raiser.Enlarge]"/>
@@ -384,7 +414,6 @@
           <Invoke Target="[Raiser.SetRaised]" tile="[Tile]" raised="true"/>
           <Set Target="[Thumb.Alpha]" Value="1"/>
           <Set Target="[Frame.Visible]" Value="true"/>
-          <PlaySound Sound="res://ehres!Focus_a.wav"/>
         </Actions>
       </Condition>
       <!-- Its menu takes the focus, but it stays large, to be exactly behind the one in front. -->

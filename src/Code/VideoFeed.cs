@@ -103,6 +103,21 @@ namespace YouTubeMCE
             FirePropertyChanged("AsDetailed");
         }
 
+        /// <summary>
+        /// Whether the videos take the focus as soon as they arrive. What has it until then
+        /// makes no sound when it gets it, or opening a page would sound twice.
+        /// </summary>
+        public bool AwaitsFocus
+        {
+            get { return loading && !HasItems && (isPlaylist || (gallery.FocusVideos && gallery.Current == this)); }
+        }
+
+        private void SetLoading(bool value)
+        {
+            loading = value;
+            FirePropertyChanged("AwaitsFocus");
+        }
+
         public bool HasItems { get { return items.Count > 0; } }
 
         /// <summary>The focused video. Set by the gallery markup.</summary>
@@ -146,7 +161,7 @@ namespace YouTubeMCE
             path = newPath;
             localVersion = DateTime.MinValue;
             request++;
-            loading = false;
+            SetLoading(false);
             nextStartIndex = 1;
             items.Clear();
             ids.Clear();
@@ -188,7 +203,7 @@ namespace YouTubeMCE
                 LoadMoreLocal();
                 return;
             }
-            loading = true;
+            SetLoading(true);
             Failed = false;
             if (items.Count == 0) Message = "Loading...";
 
@@ -295,7 +310,7 @@ namespace YouTubeMCE
 
         private void OnLoaded(FeedPage<FeedEntry> page, int start)
         {
-            loading = false;
+            SetLoading(false);
             bool first = items.Count == 0;
             foreach (FeedEntry entry in page.Items)
             {
@@ -315,7 +330,7 @@ namespace YouTubeMCE
 
         private void OnFailed(Exception error)
         {
-            loading = false;
+            SetLoading(false);
             // With videos on screen, scrolling again retries, so there's no need to interrupt.
             if (items.Count > 0) return;
             Message = GDataClient.Describe(error);

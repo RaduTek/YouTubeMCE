@@ -91,6 +91,7 @@ A debug build keeps the library in the folder in the string value `DataFolder`, 
 Things to know when changing the markup:
 
 - A `Default` rule wins over a `Condition` that sets the same property. Put the normal value on the element, or set it from a second condition.
+- A `Condition` that starts a `Timer` runs all its actions again when the timer ticks. Start it, and play sounds, in a rule with `ConditionOp="ChangedTo"`.
 - A UI can't have the same name as one of its properties if other markup uses it.
 - Default values under `Properties` are shared by all instances of a UI. Put a `Command` that belongs to one instance under `Locals`.
 - Media Center's own `Edit` control crashes add-ins when it opens the on-screen keyboard. Use `EditBox`.
