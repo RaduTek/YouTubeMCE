@@ -66,6 +66,20 @@ namespace YouTubeMCE
             private set { if (failed != value) { failed = value; FirePropertyChanged("Failed"); } }
         }
 
+        /// <summary>
+        /// This feed, for the view that is chosen, and null for the other one. Each has its own
+        /// repeater in the markup, so that only one of them is built.
+        /// </summary>
+        public VideoFeed AsThumbnails { get { return gallery.DetailedView ? null : this; } }
+        public VideoFeed AsDetailed { get { return gallery.DetailedView ? this : null; } }
+
+        /// <summary>Called by the gallery.</summary>
+        public void OnViewChanged()
+        {
+            FirePropertyChanged("AsThumbnails");
+            FirePropertyChanged("AsDetailed");
+        }
+
         public bool HasItems { get { return items.Count > 0; } }
 
         /// <summary>The focused video. Set by the gallery markup.</summary>

@@ -732,6 +732,7 @@
     <Locals>
       <ClickHandler Name="Clicker"/>
       <a:MenuKeys Name="MenuKeys"/>
+      <a:TileRaiser Name="Raiser"/>
     </Locals>
     <Rules>
       <Rule>
@@ -762,19 +763,30 @@
       <Condition Source="[Input.KeyFocus]" SourceValue="true">
         <Actions>
           <Set Target="[Feed.FocusIndex]" Value="[Index.Value]"/>
-          <Set Target="[Frame.Content]" Value="image://s:Selector"/>
+          <Invoke Target="[Raiser.Enlarge]"/>
           <PlaySound Sound="res://ehres!Focus_a.wav"/>
         </Actions>
       </Condition>
-      <Condition Source="[Input.KeyFocus]" SourceValue="false" Target="[Frame.Content]" Value="null"/>
+      <Binding Source="[Input.KeyFocus]" Target="[Face.IsFramed]"/>
+      <Binding Source="[Raiser.IsLarge]" Target="[Face.IsLarge]"/>
+      <!-- Stays large while its menu has the focus, like a thumbnail in the gallery. -->
+      <Rule>
+        <Conditions>
+          <Equality Source="[Input.KeyFocus]" Value="false"/>
+          <Equality Source="[Item.InFront]" Value="false"/>
+        </Conditions>
+        <Actions>
+          <Invoke Target="[Raiser.LoseFocus]"/>
+          <Invoke Target="[Raiser.Shrink]" InvokePolicy="AsynchronousLowPri"/>
+        </Actions>
+      </Rule>
     </Rules>
     <Content>
-      <Graphic Name="Frame" SizingPolicy="SizeToConstraint" MouseInteractive="true"
-               MinimumSize="716,82" MaximumSize="716,82">
+      <Panel Name="Frame" MouseInteractive="true" MinimumSize="716,82" MaximumSize="716,82">
         <Children>
-          <c:VideoRowFace Item="[Item]"/>
+          <c:VideoRowFace Name="Face" Item="[Item]"/>
         </Children>
-      </Graphic>
+      </Panel>
     </Content>
   </UI>
 

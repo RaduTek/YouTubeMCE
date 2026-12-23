@@ -103,6 +103,8 @@
   <ItemGroup>
     <None Include="src\Application.png" />
     <None Include="src\Preview\Preview.mcml" />
+    <None Include="src\Preview\PreviewDetailed.mcml" />
+    <None Include="src\Preview\PreviewDetailedMenu.mcml" />
     <None Include="src\Preview\PreviewDetails.mcml" />
     <None Include="src\Preview\PreviewInset.mcml" />
     <None Include="src\Preview\PreviewMenu.mcml" />

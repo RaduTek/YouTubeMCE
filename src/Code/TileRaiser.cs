@@ -5,12 +5,45 @@ using Microsoft.MediaCenter.UI;
 namespace YouTubeMCE
 {
     /// <summary>
-    /// Draws a focused gallery tile in front of its neighbors, as Media Center's own gallery does.
+    /// Makes a focused gallery tile larger, and draws it in front of its neighbors, as Media
+    /// Center's own gallery does.
     /// The view properties for this aren't open to add-in markup, hence the reflection. Should
     /// they be missing, the tile simply stays behind its neighbors.
     /// </summary>
     public class TileRaiser : ModelItem
     {
+        private bool hasFocus;
+        private bool isLarge;
+
+        /// <summary>Whether the tile should have the size it has with the focus.</summary>
+        public bool IsLarge
+        {
+            get { return isLarge; }
+            private set
+            {
+                if (isLarge == value) return;
+                isLarge = value;
+                FirePropertyChanged("IsLarge");
+            }
+        }
+
+        public void Enlarge()
+        {
+            hasFocus = true;
+            IsLarge = true;
+        }
+
+        public void LoseFocus()
+        {
+            hasFocus = false;
+        }
+
+        /// <summary>Called a moment after LoseFocus. Does nothing if the tile has the focus again.</summary>
+        public void Shrink()
+        {
+            if (!hasFocus) IsLarge = false;
+        }
+
         public void SetRaised(object tile, bool raised)
         {
             try

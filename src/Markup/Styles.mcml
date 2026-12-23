@@ -20,6 +20,7 @@
   <Font Name="Command" FontName="Segoe Media Center" FontSize="18"/>
   <Font Name="CommandFocus" FontName="Segoe Media Center Semibold" FontSize="18"/>
   <Font Name="Small" FontName="Segoe Media Center" FontSize="16"/>
+  <Font Name="Smaller" FontName="Segoe Media Center" FontSize="14"/>
   <Font Name="SmallBold" FontName="Segoe Media Center Semibold" FontSize="14"/>
 
   <Image Name="Selector" Source="res://ehres!Selector.png" NineGrid="9,9,9,9"/>

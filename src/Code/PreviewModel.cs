@@ -12,6 +12,8 @@ namespace YouTubeMCE
         private readonly GalleryModel withInset;
         private readonly GalleryModel withMenu;
         private readonly GalleryModel withRowMenu;
+        private readonly GalleryModel detailed;
+        private readonly GalleryModel detailedWithMenu;
         private readonly Timer insetTimer;
         private readonly Timer menuTimer;
         private static int menuCount;
@@ -19,6 +21,7 @@ namespace YouTubeMCE
         public PreviewModel()
         {
             var app = new App();
+            app.Settings.ShowView(false);
             home = GalleryModel.CreateHome(app);
             library = GalleryModel.CreateLibrary(app, true);
             var video = new Video();
@@ -38,11 +41,18 @@ namespace YouTubeMCE
             withRowMenu = GalleryModel.CreateHome(app);
             withRowMenu.ShowDetails(new VideoItem(withRowMenu, video));
             withRowMenu.Details.Tabs.ChosenIndex = 2;
+            // The view is the same on all pages, so this takes an app of its own.
+            var detailedApp = new App();
+            detailedApp.Settings.ShowView(true);
+            detailed = GalleryModel.CreateHome(detailedApp);
+            detailedWithMenu = GalleryModel.CreateHome(detailedApp);
+            foreach (GalleryModel model in new[] { withMenu, detailed, detailedWithMenu }) model.Feeds.ChosenIndex = 1;
             menuTimer = new Timer(this);
             menuTimer.Interval = 2000;
             menuTimer.Tick += delegate
             {
                 ToggleMenu(withMenu, withMenu.Current, 1);
+                ToggleMenu(detailedWithMenu, detailedWithMenu.Current, 6);
                 ToggleMenu(withRowMenu, withRowMenu.Details.Related, 5);
             };
             menuTimer.Start();
@@ -61,6 +71,8 @@ namespace YouTubeMCE
         public GalleryModel WithInset { get { return withInset; } }
         public GalleryModel WithMenu { get { return withMenu; } }
         public GalleryModel WithRowMenu { get { return withRowMenu; } }
+        public GalleryModel Detailed { get { return detailed; } }
+        public GalleryModel DetailedWithMenu { get { return detailedWithMenu; } }
     }
 }
 #endif

@@ -57,6 +57,13 @@
           <Invoke Target="[Items.NavigateInto]" InvokePolicy="AsynchronousLowPri"/>
         </Actions>
       </Rule>
+      <Condition Source="[Menu.HasPageCommands]" SourceValue="true">
+        <Actions>
+          <Set Target="[Top.Padding]" Value="9,9,18,9"/>
+          <Set Target="[Bottom.Content]" Value="image://me:BackgroundBottomDark"/>
+          <Set Target="[Bottom.Padding]" Value="9,9,18,9"/>
+        </Actions>
+      </Condition>
       <!-- After a click the popup itself can end up with the focus: pass it on. -->
       <Condition Source="[Input.KeyFocus]" SourceValue="true">
         <Actions>
@@ -68,7 +75,7 @@
       <Panel Name="Page" Layout="Form" MouseInteractive="true">
         <Children>
           <!-- With a fixed height, or it would fill the page and not open from its own middle. -->
-          <Panel Layout="Form" Margins="[Menu.Position]" MinimumSize="287,129" MaximumSize="287,129">
+          <Panel Layout="Form" Margins="[Menu.Position]" MinimumSize="[Menu.Size]" MaximumSize="[Menu.Size]">
             <LayoutInput>
               <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
             </LayoutInput>
@@ -81,29 +88,51 @@
                 <LayoutInput>
                   <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
                 </LayoutInput>
-                <Layout><FlowLayout Orientation="Vertical"/></Layout>
                 <Children>
-                  <Graphic Content="image://me:BackgroundTop" SizingPolicy="SizeToChildren" Padding="9,9,18,0">
+                  <Panel Name="Items" Navigation="ContainAll,WrapVertical">
+                    <Layout><FlowLayout Orientation="Vertical"/></Layout>
                     <Children>
-                      <Repeater Name="Items" Source="[Menu.Commands]" Navigation="ContainAll,WrapVertical">
-                        <Animations>
-                          <Animation Animation="animation://me:ItemsShow"/>
-                          <Animation Animation="animation://me:MenuHide"/>
-                        </Animations>
-                        <Layout><FlowLayout Orientation="Vertical"/></Layout>
-                        <Content>
-                          <me:MenuButton Command="[RepeatedItem!ICommand]"/>
-                        </Content>
-                        <Divider>
-                          <Graphic Content="res://ehres!Overlays.Divider.Horizontal.png" SizingPolicy="SizeToConstraint"
-                                   MinimumSize="224,2" MaximumSize="224,2" Margins="0,0,0,-1"/>
-                        </Divider>
-                      </Repeater>
+                      <Graphic Name="Top" Content="image://me:BackgroundTop" SizingPolicy="SizeToChildren" Padding="9,9,18,0">
+                        <Children>
+                          <Repeater Name="Commands" Source="[Menu.Commands]">
+                            <Animations>
+                              <Animation Animation="animation://me:ItemsShow"/>
+                              <Animation Animation="animation://me:MenuHide"/>
+                            </Animations>
+                            <Layout><FlowLayout Orientation="Vertical"/></Layout>
+                            <Content>
+                              <me:MenuButton Command="[RepeatedItem!ICommand]"/>
+                            </Content>
+                            <Divider>
+                              <Graphic Content="res://ehres!Overlays.Divider.Horizontal.png" SizingPolicy="SizeToConstraint"
+                                       MinimumSize="224,2" MaximumSize="224,2" Margins="0,0,0,-1"/>
+                            </Divider>
+                          </Repeater>
+                        </Children>
+                      </Graphic>
+                      <!-- The shell has the artwork in two parts. This one has the lower corners, and what -->
+                      <!-- applies to the whole page, if there is anything.                                  -->
+                      <Graphic Name="Bottom" Content="image://me:BackgroundBottom" SizingPolicy="SizeToChildren"
+                               MinimumSize="277,9" Padding="9,9,18,0">
+                        <Children>
+                          <Repeater Name="PageCommands" Source="[Menu.PageCommands]">
+                            <Animations>
+                              <Animation Animation="animation://me:ItemsShow"/>
+                              <Animation Animation="animation://me:MenuHide"/>
+                            </Animations>
+                            <Layout><FlowLayout Orientation="Vertical"/></Layout>
+                            <Content>
+                              <me:MenuButton Command="[RepeatedItem!ICommand]"/>
+                            </Content>
+                            <Divider>
+                              <Graphic Content="res://ehres!Overlays.Divider.Horizontal.png" SizingPolicy="SizeToConstraint"
+                                       MinimumSize="224,2" MaximumSize="224,2" Margins="0,0,0,-1"/>
+                            </Divider>
+                          </Repeater>
+                        </Children>
+                      </Graphic>
                     </Children>
-                  </Graphic>
-                  <!-- The shell has the artwork in two parts. This one has the lower corners. -->
-                  <Graphic Content="image://me:BackgroundBottom" SizingPolicy="SizeToConstraint"
-                           MinimumSize="277,9" MaximumSize="277,9"/>
+                  </Panel>
                 </Children>
               </Graphic>
               <Graphic Content="image://me:Shadow" SizingPolicy="SizeToConstraint">
@@ -115,26 +144,66 @@
           </Panel>
           <!-- The video itself, exactly over its place on the page, which it leaves meanwhile. As -->
           <!-- large as with the focus.                                                              -->
-          <Panel Name="Tile" Margins="[Menu.ItemPosition]" Visible="[Menu.ShowsTile]" Scale="1.12,1.12,1" CenterPointPercent="0.5,0.5,0"
-                 MinimumSize="256,144" MaximumSize="256,144" Layout="Form">
+          <!-- The panel goes past the page, because a video that isn't completely in view wouldn't fit. -->
+          <Panel Layout="Form">
             <LayoutInput>
-              <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1,440" Bottom="Parent,1,144"/>
             </LayoutInput>
-            <Animations>
-              <Animation Animation="animation://me:ItemHide"/>
-            </Animations>
             <Children>
-              <!-- Without the black behind it, which would show while this fades out. -->
-              <c:VideoTileFace Item="[Menu.Item]">
+              <Panel Name="Tile" Margins="[Menu.ItemPosition]" Visible="[Menu.ShowsTile]" Scale="1.12,1.12,1" CenterPointPercent="0.5,0.5,0"
+                     MinimumSize="256,144" MaximumSize="256,144" Layout="Form">
                 <LayoutInput>
-                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
                 </LayoutInput>
-              </c:VideoTileFace>
-              <Graphic Content="[Menu.Item.Thumbnail]" SizingPolicy="SizeToConstraint">
+                <Animations>
+                  <Animation Animation="animation://me:ItemHide"/>
+                </Animations>
+                <Children>
+                  <!-- Without the black behind it, which would show while this fades out. -->
+                  <c:VideoTileFace Item="[Menu.Item]">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                    </LayoutInput>
+                  </c:VideoTileFace>
+                  <Graphic Content="[Menu.Item.Thumbnail]" SizingPolicy="SizeToConstraint">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                    </LayoutInput>
+                  </Graphic>
+                </Children>
+              </Panel>
+              <Panel Name="Card" Margins="[Menu.ItemPosition]" Visible="[Menu.ShowsCard]" MinimumSize="440,90" MaximumSize="440,90" Layout="Form">
                 <LayoutInput>
-                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
                 </LayoutInput>
-              </Graphic>
+                <Animations>
+                  <Animation Animation="animation://me:ItemHide"/>
+                </Animations>
+                <Children>
+                  <Panel Layout="Form" Scale="1.12,1.12,1" CenterPointPercent="0.5,0.5,0" MinimumSize="160,90" MaximumSize="160,90">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
+                    </LayoutInput>
+                    <Children>
+                      <c:VideoTileFace Item="[Menu.Item]" FaceSize="160,90">
+                        <LayoutInput>
+                          <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                        </LayoutInput>
+                      </c:VideoTileFace>
+                      <Graphic Content="[Menu.Item.Thumbnail]" SizingPolicy="SizeToConstraint">
+                        <LayoutInput>
+                          <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                        </LayoutInput>
+                      </Graphic>
+                    </Children>
+                  </Panel>
+                  <c:VideoCardText Item="[Menu.Item]">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0,178" Top="Parent,0"/>
+                    </LayoutInput>
+                  </c:VideoCardText>
+                </Children>
+              </Panel>
             </Children>
           </Panel>
           <Panel Name="Row" Margins="[Menu.ItemPosition]" Visible="[Menu.ShowsRow]">
@@ -145,7 +214,7 @@
               <Animation Animation="animation://me:ItemHide"/>
             </Animations>
             <Children>
-              <c:VideoRowFace Item="[Menu.Item]" Fill="0,0,0,0"/>
+              <c:VideoRowFace Item="[Menu.Item]" Fill="0,0,0,0" IsLarge="true"/>
             </Children>
           </Panel>
         </Children>
@@ -193,6 +262,7 @@
   <Image Name="Outline" Source="res://ehres!Overlays.Outline.png" NineGrid="4,4,4,4"/>
   <Image Name="BackgroundTop" Source="res://ehres!Overlays.Background.Top.Light.png" NineGrid="10,10,10,10"/>
   <Image Name="BackgroundBottom" Source="res://ehres!Overlays.Background.Bottom.Light.png" NineGrid="10,0,10,5"/>
+  <Image Name="BackgroundBottomDark" Source="res://ehres!Overlays.Background.Bottom.Dark.png" NineGrid="10,10,10,10"/>
   <Image Name="Shadow" Source="res://ehres!Overlays.Shadow.png" NineGrid="40,40,40,48"/>
   <Image Name="ButtonFocus" Source="res://ehres!Common.Button.Left.Focus.png" NineGrid="20,12,20,10"/>
 

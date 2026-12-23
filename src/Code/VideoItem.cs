@@ -122,10 +122,16 @@ namespace YouTubeMCE
         /// <summary>"Author | 3:47 | 317M views | 16 years ago".</summary>
         public string Info
         {
-            get { return Format.Join(video.Author, Duration, ShortViews, Format.Ago(video.Published, DateTime.UtcNow)); }
+            get { return Format.Join(video.Author, Duration, Views, Age); }
         }
 
-        private string ShortViews
+        /// <summary>"317M views  |  16 years ago", for the detailed view, which has the rest elsewhere.</summary>
+        public string ViewsAndDate { get { return Format.Join(Views, Age); } }
+
+        private string Age { get { return Format.Ago(video.Published, DateTime.UtcNow); } }
+
+        /// <summary>"317M views", or empty when that isn't known.</summary>
+        private string Views
         {
             get { return video.ViewCount > 0 ? Format.Short(video.ViewCount) + (video.ViewCount == 1 ? " view" : " views") : ""; }
         }
@@ -187,7 +193,7 @@ namespace YouTubeMCE
             video = full;
             foreach (string property in new[]
             {
-                "Title", "HasTallTitle", "Author", "HasTallAuthor", "Duration", "HasDuration", "Synopsis", "Summary", "Info", "InfoOrPlayStatus",
+                "Title", "HasTallTitle", "Author", "HasTallAuthor", "Duration", "HasDuration", "Synopsis", "Summary", "Info", "InfoOrPlayStatus", "ViewsAndDate",
                 "DateAndDuration", "Audience", "HasRating", "Star1", "Star2", "Star3", "Star4", "Star5"
             }) FirePropertyChanged(property);
         }

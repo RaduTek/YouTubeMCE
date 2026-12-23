@@ -12,6 +12,7 @@ namespace YouTubeMCE
         public const string DefaultServer = "http://localhost:5000";
         public const string DefaultQuality = "hd720";
 
+        private const string DetailedView = "detailed";
         private const string RegistryPath = @"Software\YouTubeMCE";
 
         /// <summary>BackTube quality tags, lowest first, and the names shown on screen.</summary>
@@ -36,6 +37,10 @@ namespace YouTubeMCE
             string quality = Read("Quality");
             return Array.IndexOf(Qualities, quality) >= 0 ? quality : DefaultQuality;
         }
+
+        /// <summary>Whether galleries show details next to each video, rather than only thumbnails.</summary>
+        public static bool ReadDetailedView() { return Read("View") == DetailedView; }
+        public static void WriteDetailedView(bool detailed) { Write("View", detailed ? DetailedView : "thumbnails"); }
 
         public static void WriteServer(string server) { Write("Server", server); }
         public static void WriteQuality(string quality) { Write("Quality", quality); }

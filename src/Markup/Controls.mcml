@@ -136,13 +136,14 @@
   <UI Name="VideoTileFace">
     <Properties>
       <a:VideoItem Name="Item" VideoItem="$Required"/>
+      <Size Name="FaceSize" Size="256,144"/>
     </Properties>
     <Rules>
       <Binding Source="[Item.Preparing]" Target="[PreparingBox.Visible]"/>
       <Binding Source="[Item.HasDuration]" Target="[DurationBox.Visible]"/>
     </Rules>
     <Content>
-      <Panel Layout="Form" MinimumSize="256,144" MaximumSize="256,144">
+      <Panel Layout="Form" MinimumSize="[FaceSize]" MaximumSize="[FaceSize]">
         <Children>
           <ColorFill Name="DurationBox" Content="color://s:Shade" Padding="5,0,5,1">
             <LayoutInput>
@@ -166,23 +167,61 @@
   </UI>
 
 
+  <!-- The text next to a thumbnail in the detailed view, likewise. -->
+  <UI Name="VideoCardText">
+    <Properties>
+      <a:VideoItem Name="Item" VideoItem="$Required"/>
+    </Properties>
+    <Rules>
+      <Binding Source="[Item.Title]" Target="[Title.Content]"/>
+      <Binding Source="[Item.Author]" Target="[Author.Content]"/>
+      <Binding Source="[Item.ViewsAndDate]" Target="[Facts.Content]"/>
+    </Rules>
+    <Content>
+      <Panel MaximumSize="262,90">
+        <Layout><FlowLayout Orientation="Vertical"/></Layout>
+        <Children>
+          <Text Name="Title" Font="font://s:CommandFocus" Color="color://s:OffWhite" MaximumLines="1"/>
+          <Text Name="Author" Font="font://s:Small" Color="color://s:LightBlue" MaximumLines="1"/>
+          <Text Name="Facts" Font="font://s:Smaller" Color="color://s:LightBlue" MaximumLines="1"/>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
   <!-- What a row in a list of videos looks like, likewise. -->
   <UI Name="VideoRowFace">
     <Properties>
       <!-- Behind the thumbnail. -->
       <Color Name="Fill" Color="color://s:ThumbFill"/>
       <a:VideoItem Name="Item" VideoItem="$Required"/>
+      <!-- What the thumbnail does with the focus. -->
+      <cor:Boolean Name="IsLarge" Boolean="false"/>
+      <cor:Boolean Name="IsFramed" Boolean="false"/>
     </Properties>
     <Rules>
       <Binding Source="[Item.Title]" Target="[Title.Content]"/>
       <Binding Source="[Item.InfoOrPlayStatus]" Target="[Info.Content]"/>
+      <Binding Source="[IsFramed]" Target="[ThumbFrame.Visible]"/>
+      <Condition Source="[IsLarge]" SourceValue="true" Target="[ThumbArea.Scale]" Value="1.12,1.12,1"/>
+      <Condition Source="[IsLarge]" SourceValue="false" Target="[ThumbArea.Scale]" Value="1,1,1"/>
     </Rules>
     <Content>
       <Panel MinimumSize="716,82" MaximumSize="716,82" Padding="12,5,12,5">
-        <Layout><FlowLayout Orientation="Horizontal" ItemAlignment="Center" Spacing="14,0"/></Layout>
+        <Layout><FlowLayout Orientation="Horizontal" ItemAlignment="Center" Spacing="20,0"/></Layout>
         <Children>
-          <ColorFill Content="[Fill]" MinimumSize="128,72" MaximumSize="128,72" Layout="Form">
+          <ColorFill Name="ThumbArea" Content="[Fill]" MinimumSize="128,72" MaximumSize="128,72" Layout="Form"
+                     CenterPointPercent="0.5,0.5,0">
+            <Animations>
+              <Animation Animation="animation://s:Grow"/>
+            </Animations>
             <Children>
+              <Graphic Name="ThumbFrame" Content="image://s:Selector" SizingPolicy="SizeToConstraint" Visible="false">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0,-4" Top="Parent,0,-4" Right="Parent,1,4" Bottom="Parent,1,4"/>
+                </LayoutInput>
+              </Graphic>
               <Graphic Content="[Item.Thumbnail]" SizingPolicy="SizeToConstraint">
                 <LayoutInput>
                   <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
@@ -210,6 +249,7 @@
       <a:VideoFeed Name="Feed" VideoFeed="$Required"/>
       <a:GalleryModel Name="Gallery" GalleryModel="$Required"/>
       <Index Name="Index" Index="$Required"/>
+      <Vector3 Name="FocusScale" Vector3="1.12,1.12,1"/>
     </Properties>
     <Locals>
       <ClickHandler Name="Clicker"/>
@@ -243,11 +283,13 @@
           <PlaySound Sound="res://ehres!Select_a.wav"/>
         </Actions>
       </Changed>
+      <Condition Source="[Raiser.IsLarge]" SourceValue="true" Target="[Tile.Scale]" Value="[FocusScale]"/>
+      <Condition Source="[Raiser.IsLarge]" SourceValue="false" Target="[Tile.Scale]" Value="1,1,1"/>
       <Condition Source="[Input.KeyFocus]" SourceValue="true">
         <Actions>
           <Set Target="[Gallery.FocusVideos]" Value="true"/>
           <Set Target="[Feed.FocusIndex]" Value="[Index.Value]"/>
-          <Set Target="[Tile.Scale]" Value="1.12,1.12,1"/>
+          <Invoke Target="[Raiser.Enlarge]"/>
           <!-- In front of its neighbors. -->
           <Invoke Target="[Raiser.SetRaised]" tile="[Tile]" raised="true"/>
           <Set Target="[Thumb.Alpha]" Value="1"/>
@@ -262,7 +304,9 @@
           <Equality Source="[Item.InFront]" Value="false"/>
         </Conditions>
         <Actions>
-          <Set Target="[Tile.Scale]" Value="1,1,1" InvokePolicy="AsynchronousLowPri"/>
+          <Invoke Target="[Raiser.LoseFocus]"/>
+          <!-- Later, because it can be about to get the focus back. -->
+          <Invoke Target="[Raiser.Shrink]" InvokePolicy="AsynchronousLowPri"/>
           <Invoke Target="[Raiser.SetRaised]" tile="[Tile]" raised="false"/>
         </Actions>
       </Rule>
@@ -297,6 +341,60 @@
               <Animation Animation="animation://s:RecedeAlpha"/>
             </Animations>
           </ColorFill>
+        </Children>
+      </Panel>
+    </Content>
+  </UI>
+
+
+  <!-- One video in the detailed view: a smaller thumbnail, with the details to its right. Only the -->
+  <!-- thumbnail gets the focus frame and grows. Same names as in VideoTile.                         -->
+  <UI Name="VideoCard" BaseUI="me:VideoTile">
+    <Rules>
+      <Condition Source="[Raiser.IsLarge]" SourceValue="true" Target="[ThumbArea.Scale]" Value="1.12,1.12,1"/>
+      <Condition Source="[Raiser.IsLarge]" SourceValue="false" Target="[ThumbArea.Scale]" Value="1,1,1"/>
+    </Rules>
+    <Content>
+      <Panel Name="Tile" Layout="Form" MouseInteractive="true" MinimumSize="440,90" MaximumSize="440,90">
+        <Children>
+          <Panel Name="ThumbArea" Layout="Form" CenterPointPercent="0.5,0.5,0" MinimumSize="160,90" MaximumSize="160,90">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0" Top="Parent,0"/>
+            </LayoutInput>
+            <Animations>
+              <Animation Animation="animation://s:Grow"/>
+            </Animations>
+            <Children>
+              <Graphic Name="Frame" Content="image://s:Selector" SizingPolicy="SizeToConstraint" Visible="false">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0,-4" Top="Parent,0,-4" Right="Parent,1,4" Bottom="Parent,1,4"/>
+                </LayoutInput>
+              </Graphic>
+              <me:VideoTileFace Item="[Item]" FaceSize="160,90">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </me:VideoTileFace>
+              <Graphic Name="Thumb" Content="[Item.Thumbnail]" Alpha="0.85" SizingPolicy="SizeToConstraint">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+              </Graphic>
+              <ColorFill Name="Fill" Content="color://s:ThumbFill">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+                <Animations>
+                  <Animation Animation="animation://s:RecedeAlpha"/>
+                </Animations>
+              </ColorFill>
+            </Children>
+          </Panel>
+          <me:VideoCardText Item="[Item]">
+            <LayoutInput>
+              <FormLayoutInput Left="Parent,0,178" Top="Parent,0"/>
+            </LayoutInput>
+          </me:VideoCardText>
         </Children>
       </Panel>
     </Content>
@@ -345,6 +443,30 @@
             </Layout>
             <Content>
               <me:VideoTile Item="[RepeatedItem!a:VideoItem]" Feed="[Feed]" Gallery="[Gallery]" Index="[RepeatedItemIndex]"/>
+            </Content>
+          </Repeater>
+        </Children>
+      </Scroller>
+    </Content>
+  </UI>
+
+
+  <!-- The same for the detailed view: three rows, and about two and a half videos next to each other. -->
+  <UI Name="VideoCardGrid" BaseUI="me:VideoGrid">
+    <Content>
+      <Scroller Orientation="Horizontal" FadeSize="70" NearOffset="-224" ScrollingData="[ScrollingData]"
+                Navigation="ContainHorizontal,RememberFocus,PreferFocusOrder">
+        <Children>
+          <Repeater Name="TileRepeater" Source="[Feed.Items]" Margins="0,24,0,24">
+            <Animations>
+              <Animation Animation="animation://s:Move"/>
+            </Animations>
+            <Layout>
+              <GridLayout Orientation="Vertical" AllowWrap="true" Spacing="16,10" MajorAlignment="Near" MinorAlignment="Near"/>
+            </Layout>
+            <Content>
+              <me:VideoCard Item="[RepeatedItem!a:VideoItem]" Feed="[Feed]" Gallery="[Gallery]" Index="[RepeatedItemIndex]"
+                            FocusScale="1,1,1"/>
             </Content>
           </Repeater>
         </Children>
@@ -459,6 +581,12 @@
       </Condition>
       <Condition Source="[Gallery.InsetFocused]" SourceValue="true" Target="[CounterArea.Visible]" Value="false"/>
       <Condition Source="[Gallery.InsetFocused]" SourceValue="false" Target="[CounterArea.Visible]" Value="true"/>
+      <Binding Source="[Feed.AsThumbnails]" Target="[Thumbnails.Source]">
+        <Transformer><a:SingleItemTransformer/></Transformer>
+      </Binding>
+      <Binding Source="[Feed.AsDetailed]" Target="[Detailed.Source]">
+        <Transformer><a:SingleItemTransformer/></Transformer>
+      </Binding>
       <Binding Source="[Feed.Focused]" Target="[InfoRepeater.Source]">
         <Transformer><a:SingleItemTransformer/></Transformer>
       </Binding>
@@ -478,11 +606,31 @@
               <Animation Animation="animation://s:RecedeAlpha"/>
             </Animations>
             <Children>
-              <me:VideoGrid Name="Grid" Feed="[Feed]" Gallery="[Gallery]">
+              <!-- One of these is empty, depending on the view. -->
+              <Repeater Name="Thumbnails" Layout="Form">
                 <LayoutInput>
-                  <FormLayoutInput Left="Parent,0,224" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
                 </LayoutInput>
-              </me:VideoGrid>
+                <Content>
+                  <me:VideoGrid Feed="[RepeatedItem!a:VideoFeed]" Gallery="[Gallery]">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0,224" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                    </LayoutInput>
+                  </me:VideoGrid>
+                </Content>
+              </Repeater>
+              <Repeater Name="Detailed" Layout="Form">
+                <LayoutInput>
+                  <FormLayoutInput Left="Parent,0" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                </LayoutInput>
+                <Content>
+                  <me:VideoCardGrid Feed="[RepeatedItem!a:VideoFeed]" Gallery="[Gallery]">
+                    <LayoutInput>
+                      <FormLayoutInput Left="Parent,0,224" Top="Parent,0" Right="Parent,1" Bottom="Parent,1"/>
+                    </LayoutInput>
+                  </me:VideoCardGrid>
+                </Content>
+              </Repeater>
             </Children>
           </Clip>
           <Panel>

@@ -40,6 +40,10 @@ namespace YouTubeMCE
             chooseTimer.Interval = ChooseDelayMs;
             chooseTimer.AutoRepeat = false;
             chooseTimer.Tick += delegate { Current.EnsureLoaded(); };
+            app.Settings.ViewChanged += delegate
+            {
+                foreach (VideoFeed feed in options) feed.OnViewChanged();
+            };
         }
 
         public static GalleryModel CreateHome(App app)
@@ -109,6 +113,8 @@ namespace YouTubeMCE
         public Command GoSettings { get { return goSettings; } }
         public UpdateModel Updates { get { return app.Settings.Updates; } }
         public Choice Feeds { get { return feeds; } }
+        /// <summary>Whether details are shown next to each video, rather than only thumbnails.</summary>
+        public bool DetailedView { get { return app.Settings.DetailedView; } }
         public VideoFeed Current { get { return (VideoFeed)feeds.Chosen; } }
 
         /// <summary>
